@@ -18,8 +18,97 @@ service cloud.firestore {
     }
 
     // ── Teams ────────────────────────────────────────────────────────────────
-    match /teams/{document=**} {
-      allow read, write: if signedIn();
+    // Only members can see or change a team. A join code opens teamCodes/{code},
+    // which holds nothing but the team's id, so nobody can browse other teams.
+    function team(teamId) {
+      return get(/databases/$(database)/documents/teams/$(teamId)).data;
+    }
+    function isMember(teamId) {
+      return signedIn() && request.auth.uid in team(teamId).members;
+    }
+    // The owner, or a member whose role has "manage settings"
+    function managesTeam(teamId, data) {
+      return data.ownerId == request.auth.uid
+        || (request.auth.uid in data.members
+            && request.auth.uid in data.get('memberRoles', {})
+            && get(/databases/$(database)/documents/teams/$(teamId)/roles/$(data.memberRoles[request.auth.uid])).data.permissions.manageSettings == true);
+    }
+    function isManager(teamId) {
+      return signedIn() && managesTeam(teamId, team(teamId));
+    }
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    // Adds only yourself to the member list
+    function joins() {
+      return changedKeys().hasOnly(['members'])
+        && !(request.auth.uid in resource.data.members)
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.hasAll(resource.data.members)
+        && request.resource.data.members.size() == resource.data.members.size() + 1;
+    }
+    // Removes only yourself. The owner deletes the team instead.
+    function leaves() {
+      return changedKeys().hasOnly(['members'])
+        && resource.data.ownerId != request.auth.uid
+        && resource.data.members.toSet().difference(request.resource.data.members.toSet()) == [request.auth.uid].toSet()
+        && resource.data.members.hasAll(request.resource.data.members);
+    }
+
+    match /teams/{teamId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'division', 'ownerId', 'members', 'joinCode'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.name is string
+        && request.resource.data.joinCode is string;
+      allow update: if signedIn() && (
+        joins()
+        || leaves()
+        || (request.auth.uid in resource.data.members && changedKeys().hasOnly(['name', 'bannerColor', 'themeColor']))
+        || (changedKeys().hasOnly(['memberRoles']) && managesTeam(teamId, resource.data))
+      );
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      match /subteams/{subteamId} {
+        allow read, create, update: if isMember(teamId);
+        allow delete: if isManager(teamId);
+      }
+      match /stream/{messageId} {
+        allow read: if isMember(teamId);
+        allow create: if isMember(teamId) && request.resource.data.authorId == request.auth.uid;
+        // Authors edit their own words. Managers can only pin or delete.
+        allow update: if isMember(teamId) && !('authorId' in changedKeys())
+          && (resource.data.authorId == request.auth.uid
+              || (changedKeys().hasOnly(['pinnedAt']) && isManager(teamId)));
+        allow delete: if isMember(teamId)
+          && (resource.data.authorId == request.auth.uid || isManager(teamId));
+      }
+      match /assignments/{assignmentId} {
+        allow read, create: if isMember(teamId);
+        allow update, delete: if isManager(teamId);
+      }
+      match /events/{eventId} {
+        allow read, write: if isMember(teamId);
+      }
+      match /eventConfig/{categoryId} {
+        allow read, write: if isMember(teamId);
+      }
+      match /roles/{roleId} {
+        allow read, create: if isMember(teamId);
+        allow update, delete: if isManager(teamId);
+      }
+    }
+
+    // Look up one code at a time. Listing codes is never allowed.
+    match /teamCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['teamId'])
+        && getAfter(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.joinCode == code
+        && request.auth.uid in getAfter(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.members;
+      allow delete: if signedIn() && team(resource.data.teamId).ownerId == request.auth.uid;
     }
 
     // ── Custom tests ─────────────────────────────────────────────────────────

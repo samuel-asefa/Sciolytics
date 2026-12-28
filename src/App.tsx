@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import PageLoadingScreen from './components/PageLoadingScreen';
 import { ToastProvider } from './components/Toast';
 import { useAuth } from './contexts/AuthContext';
+import { HOME, canonicalUrl, publicPage } from './lib/seo';
 import './styles/personality.css';
 import './styles/kit.css';
 
@@ -64,22 +65,27 @@ const PAGE_TITLES: Record<string, string> = {
   '/flashcards': 'Flashcards',
   '/cheatsheets': 'Cheat sheets',
   '/partner': 'Partner mode',
-  '/help': 'Help and FAQ',
-  '/about': 'About',
-  '/contact': 'Contact',
-  '/join': 'Join us',
 };
 
-/** Keeps document.title meaningful and resets scroll on navigation. */
+function setHead(selector: string, attribute: string, value: string) {
+  document.head.querySelector(selector)?.setAttribute(attribute, value);
+}
+
+/** Keeps the title and search tags in step with the page, and resets scroll on navigation. */
 function RouteEffects() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
+    const page = publicPage(pathname);
     const key = Object.keys(PAGE_TITLES)
       .sort((a, b) => b.length - a.length)
       .find(k => pathname === k || pathname.startsWith(k + '/'));
-    document.title = key
-      ? `${PAGE_TITLES[key]} · Sciolytics`
-      : 'Sciolytics | Free Science Olympiad Practice Tests, Flashcards & Analytics';
+    document.title = page?.title ?? (key ? `${PAGE_TITLES[key]} · Sciolytics` : HOME.title);
+
+    const { description } = page ?? HOME;
+    const url = canonicalUrl(page ?? HOME);
+    setHead('meta[name="description"]', 'content', description);
+    setHead('link[rel="canonical"]', 'href', url);
+    setHead('meta[property="og:url"]', 'content', url);
   }, [pathname]);
 
   useEffect(() => {

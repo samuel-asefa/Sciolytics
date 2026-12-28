@@ -4,9 +4,10 @@
  *
  * Priority: explicit choice > team membership > graduation year.
  */
+import type { Division } from './events';
 import { firestoreService } from '../services/firestoreService';
 
-export type Division = 'B' | 'C';
+export type { Division };
 export type DivisionSource = 'saved' | 'team' | 'gradYear';
 
 export interface DivisionGuess {

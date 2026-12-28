@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { GUIDE_COUNTS } from '../data/guides/counts';
-import type { Division } from './division';
+
+export type Division = 'B' | 'C';
 
 export type EventCategory =
   | 'Life, Personal & Social Science'

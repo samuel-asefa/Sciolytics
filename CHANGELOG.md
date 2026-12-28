@@ -2,6 +2,17 @@
 
 All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-28
+
+### Security
+- Teams can only be seen and changed by their members
+
+### Fixed
+- Every guide now has its own title, description and address in search results
+- The sitemap lists all 33 event guides (9 were missing)
+- Assignments can be created without attaching a test
+- Event blocks can be saved without an icon
+
 ## [2.0.0] - 2026-12-28
 
 A full rebuild of Sciolytics, with a complete guide for every 2027 event.
@@ -42,5 +53,6 @@ A full rebuild of Sciolytics, with a complete guide for every 2027 event.
 
 First release.
 
+[2.0.1]: https://github.com/samuel-asefa/Sciolytics/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/samuel-asefa/Sciolytics/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/samuel-asefa/Sciolytics/releases/tag/v1.0.0

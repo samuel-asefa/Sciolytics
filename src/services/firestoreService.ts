@@ -12,6 +12,10 @@ import {
   collectionGroup,
   Timestamp,
   serverTimestamp,
+  writeBatch,
+  arrayUnion,
+  arrayRemove,
+  deleteField,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import type { Question } from '../data/questionBank';
@@ -31,6 +35,25 @@ export interface Team {
   bannerColor?: string;
   themeColor?: string;
   memberRoles?: Record<string, string>; // uid -> roleId
+}
+
+const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I/L
+function newJoinCode(): string {
+  return Array.from(crypto.getRandomValues(new Uint32Array(6)), n => CODE_LETTERS[n % CODE_LETTERS.length]).join('');
+}
+
+/** Teams made before join codes had their own lookup get one the first time a member loads the team. */
+const codesChecked = new Set<string>();
+async function registerJoinCode(team: Team): Promise<void> {
+  if (!team.joinCode || codesChecked.has(team.id)) return;
+  codesChecked.add(team.id);
+  try {
+    const ref = doc(db, 'teamCodes', team.joinCode);
+    if (!(await getDoc(ref)).exists()) await setDoc(ref, { teamId: team.id });
+  } catch (err) {
+    codesChecked.delete(team.id);
+    console.warn('Could not register the join code:', err);
+  }
 }
 
 export interface Subteam {
@@ -413,15 +436,17 @@ export const firestoreService = {
 
   // --- Teams Methods ---
   async createTeam(uid: string, name: string, division: string): Promise<Team> {
-    const joinCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const docRef = await addDoc(collection(db, 'teams'), {
-      name,
-      division,
-      ownerId: uid,
-      members: [uid],
-      joinCode,
-    });
-    
+    const docRef = doc(collection(db, 'teams'));
+    let joinCode = '';
+    for (let attempt = 1; ; attempt++) {
+      joinCode = newJoinCode();
+      const batch = writeBatch(db);
+      batch.set(docRef, { name, division, ownerId: uid, members: [uid], joinCode });
+      batch.set(doc(db, 'teamCodes', joinCode), { teamId: docRef.id });
+      // The rules refuse a code another team already uses, so try a new one
+      try { await batch.commit(); break; } catch (err) { if (attempt === 3) throw err; }
+    }
+
     // Create default subteam
     await addDoc(collection(db, 'teams', docRef.id, 'subteams'), {
       name: 'Team A',
@@ -432,27 +457,24 @@ export const firestoreService = {
   },
 
   async joinTeam(uid: string, joinCode: string): Promise<Team | null> {
-    const q = query(collection(db, 'teams'), where('joinCode', '==', joinCode));
-    const snap = await getDocs(q);
-    if (snap.empty) return null;
-    
-    const teamDoc = snap.docs[0];
-    const teamData = teamDoc.data() as Team;
-    
-    if (!teamData.members.includes(uid)) {
-      await updateDoc(doc(db, 'teams', teamDoc.id), {
-        members: [...teamData.members, uid]
-      });
-      teamData.members.push(uid);
-    }
-    
-    return { ...teamData, id: teamDoc.id };
+    const code = joinCode.trim().toUpperCase();
+    if (!/^[A-Z0-9]{1,8}$/.test(code)) return null;
+    const codeSnap = await getDoc(doc(db, 'teamCodes', code));
+    if (!codeSnap.exists()) return null;
+
+    const teamRef = doc(db, 'teams', codeSnap.data().teamId as string);
+    // Only members can read a team, so join first and read it after
+    await updateDoc(teamRef, { members: arrayUnion(uid) });
+    const teamSnap = await getDoc(teamRef);
+    return teamSnap.exists() ? ({ ...teamSnap.data(), id: teamSnap.id } as Team) : null;
   },
 
   async getUserTeams(uid: string): Promise<Team[]> {
     const q = query(collection(db, 'teams'), where('members', 'array-contains', uid));
     const snap = await getDocs(q);
-    return snap.docs.map(d => ({ ...d.data(), id: d.id } as Team));
+    const teams = snap.docs.map(d => ({ ...d.data(), id: d.id } as Team));
+    teams.forEach(t => void registerJoinCode(t));
+    return teams;
   },
 
   async getTeamSubteams(teamId: string): Promise<Subteam[]> {
@@ -477,16 +499,20 @@ export const firestoreService = {
   },
 
   async leaveTeam(uid: string, teamId: string): Promise<void> {
-    const d = await getDoc(doc(db, 'teams', teamId));
-    if (d.exists()) {
-      const data = d.data() as Team;
-      const newMembers = data.members.filter(m => m !== uid);
-      await updateDoc(doc(db, 'teams', teamId), { members: newMembers });
-    }
+    await updateDoc(doc(db, 'teams', teamId), { members: arrayRemove(uid) });
   },
 
   async deleteTeam(teamId: string): Promise<void> {
-    await deleteDoc(doc(db, 'teams', teamId));
+    const teamRef = doc(db, 'teams', teamId);
+    const joinCode = (await getDoc(teamRef)).data()?.joinCode as string | undefined;
+    const batch = writeBatch(db);
+    if (joinCode) {
+      const codeRef = doc(db, 'teamCodes', joinCode);
+      const codeSnap = await getDoc(codeRef);
+      if (codeSnap.data()?.teamId === teamId) batch.delete(codeRef);
+    }
+    batch.delete(teamRef);
+    await batch.commit();
   },
 
   // Stream methods
@@ -552,8 +578,11 @@ export const firestoreService = {
   },
 
   async addAssignment(teamId: string, assignment: Omit<TeamAssignment, 'id' | 'createdAt'>): Promise<void> {
+    const { customTestId, ...rest } = assignment;
     await addDoc(collection(db, 'teams', teamId, 'assignments'), {
-      ...assignment,
+      ...rest,
+      // Firestore rejects undefined, so leave the field out when no test is attached
+      ...(customTestId ? { customTestId } : {}),
       createdAt: serverTimestamp(),
     });
   },
@@ -711,7 +740,9 @@ export const firestoreService = {
   },
 
   async updateEventCategory(teamId: string, catId: string, data: Partial<EventCategory>): Promise<void> {
-    await updateDoc(doc(db, 'teams', teamId, 'eventConfig', catId), data as any);
+    // An emptied field (such as a removed icon) arrives as undefined
+    const fields = Object.fromEntries(Object.entries(data).map(([k, v]) => [k, v === undefined ? deleteField() : v]));
+    await updateDoc(doc(db, 'teams', teamId, 'eventConfig', catId), fields);
   },
 
   async deleteEventCategory(teamId: string, catId: string): Promise<void> {
