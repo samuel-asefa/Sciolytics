@@ -36,8 +36,8 @@ export default function AboutUs() {
       <section className="info-story">
         <Bunsen size={150} mood="cheer" />
         <div>
-          <p>Hey! I’m Sammy. I built Sciolytics to give Science Olympiad competitors the high-quality, centralized practice platform I always wished I had.</p>
-          <div className="info-row"><a className="ui-btn ui-btn-ink" href="https://github.com/samuel-asefa/Sciolytics" target="_blank" rel="noreferrer">See the code</a><Link to="/join" className="ui-btn ui-btn-outline">Help build it</Link></div>
+          <p>Hey! I built Sciolytics to give Science Olympiad competitors the high-quality, centralized practice platform I always wished I had.</p>
+          <div className="info-row"><Link to="/join" className="ui-btn ui-btn-ink">Help build it</Link></div>
         </div>
       </section>
 

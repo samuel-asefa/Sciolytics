@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Github, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { PageHead } from '../components/PageHead';
 import { SUPPORT_EMAIL } from '../lib/site';
@@ -31,7 +31,6 @@ export default function ContactUs() {
         </form>
         <aside className="info-side">
           <a href={`mailto:${SUPPORT_EMAIL}`}><Mail size={20} /><span><b>Email</b>{SUPPORT_EMAIL}</span></a>
-          <a href="https://github.com/samuel-asefa/Sciolytics/issues" target="_blank" rel="noreferrer"><Github size={20} /><span><b>GitHub issues</b>Best for bugs and feature ideas</span></a>
         </aside>
       </div>
     </div>

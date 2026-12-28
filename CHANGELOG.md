@@ -2,6 +2,16 @@
 
 All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Contact and Join forms use a working email address
+- Browsers and search engines that ask for `favicon.ico` get the current logo
+
+### Improved
+- New preview image when a Sciolytics link is shared
+- Simpler About and Contact pages
+
 ## [2.1.0] - 2026-12-28
 
 ### Questions
