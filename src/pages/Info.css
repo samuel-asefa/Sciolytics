@@ -8,6 +8,7 @@
 .info-hero { position: relative; isolation: isolate; display: flex; align-items: flex-start; justify-content: center; min-height: 400px; padding: 56px 24px; border-radius: 32px; overflow: hidden; }
 .info-hero .scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .info-hero h1 { max-width: 15ch; font-size: clamp(38px, 5.6vw, 64px); letter-spacing: -0.06em; line-height: 1; text-align: center; color: #0d2033; text-wrap: balance; }
+:root:is([data-brightness="slightly-dark"], [data-brightness="dark"], [data-brightness="darker"]) .info-hero h1 { color: #fff; }
 .info-story { display: flex; align-items: center; gap: 40px; max-width: 860px; margin: 8px auto; }
 .info-story .bunsen { flex-shrink: 0; }
 .info-story p { font-family: var(--font-display); font-size: clamp(20px, 2.4vw, 27px); font-weight: 450; line-height: 1.4; letter-spacing: -0.035em; margin-bottom: 22px; text-wrap: pretty; }

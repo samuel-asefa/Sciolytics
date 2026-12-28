@@ -1,0 +1,98 @@
+/* ── Footer: sky, valley, soil, rock, magma. One picture, top to bottom ──
+   Earth tones lean toward the active theme and cool down with the dark modes. */
+.pf {
+  --night: 0%;
+  --night-ink: #0e1526;
+  --earth: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.5), color-mix(in oklab, #7d5233 92%, var(--deep)));
+  --rock: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.55), color-mix(in oklab, #573a31 90%, var(--deep)));
+  --deep-rock: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.6), color-mix(in oklab, #402b35 82%, var(--deep)));
+  --base-rock: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.6), color-mix(in oklab, #24171f 88%, var(--deep)));
+  position: relative;
+  color: #fff;
+  overflow: hidden;
+}
+:root[data-brightness="slightly-dark"] .pf { --night: 52%; }
+:root[data-brightness="dark"] .pf { --night: 64%; }
+:root[data-brightness="darker"] .pf { --night: 76%; }
+
+/* above ground */
+.pf-above {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 40%, #fff)) 46%, color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 22%, #fff6e2)) 72%);
+}
+.pf-above .scene { width: 100%; height: clamp(370px, 38.9vw, 760px); overflow: visible; }
+.pf-close { position: relative; z-index: 1; padding: clamp(110px, 12vw, 170px) 24px 0; text-align: center; color: #0b2036; }
+.pf-close + .scene { margin-top: clamp(-90px, -5vw, -20px); }
+.pf-close h2 { font-size: clamp(42px, 6vw, 80px); line-height: 1; letter-spacing: -0.06em; text-wrap: balance; }
+.pf-close p { margin: 16px 0 28px; font-size: 20px; letter-spacing: -0.02em; color: #17324c; }
+:root:is([data-brightness="slightly-dark"], [data-brightness="dark"], [data-brightness="darker"]) .pf-close :is(h2, p) { color: #fff; }
+
+/* soil, in the scene itself */
+.so-earth { fill: var(--earth); } .so-rock { fill: var(--rock); }
+.so-turf { fill: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--accent-2) 14%, #2f7d45)); }
+.so-root { fill: none; stroke: color-mix(in oklab, #f0d9b5 62%, var(--earth)); stroke-linecap: round; stroke-linejoin: round; }
+.so-stone { fill: color-mix(in oklab, #fff 17%, var(--earth)); } .so-stone-b { fill: color-mix(in oklab, #000 20%, var(--earth)); }
+.so-worm { fill: none; stroke: #f2a0a0; stroke-width: 9; stroke-linecap: round; } .so-worm-lit { fill: none; stroke: #ffc4bf; stroke-width: 2.500; stroke-linecap: round; }
+.so-gem { fill: var(--bright); } .so-gem-lit { fill: #fff; opacity: 0.45; }
+
+/* links */
+.pf-rock { position: relative; background: var(--rock); }
+.pf-inner { max-width: 1216px; margin: 0 auto; padding: 26px 32px 54px; display: grid; grid-template-columns: 1.9fr repeat(4, 1fr); gap: 40px 32px; }
+.pf-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 280px; }
+.pf-brand p { font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, 0.82); }
+.pf nav { display: flex; flex-direction: column; gap: 12px; }
+.pf nav h2 { font-size: 16px; font-weight: 500; letter-spacing: -0.02em; color: rgba(255, 255, 255, 0.72); margin-bottom: 4px; }
+.pf nav a { width: fit-content; font-size: 15px; font-weight: 500; text-decoration: none; text-underline-offset: 4px; }
+.pf nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--bright); }
+
+/* fossils */
+.pf-seam { fill: color-mix(in oklab, #ffcf9a 34%, var(--rock)); } .pf-base .pf-seam { fill: color-mix(in oklab, #e58f8f 26%, var(--deep-rock)); }
+.pf-bed { position: absolute; left: 0; bottom: calc(100% - 1px); display: block; width: 100%; height: 42px; }
+.pf-deep { position: relative; background: var(--deep-rock); } .pf-deep > .pf-bed .pf-top { fill: var(--deep-rock); }
+.pf-dig { position: relative; max-width: 1216px; margin: 0 auto; padding: 6px 32px 62px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.fossil { --bone: color-mix(in oklab, #f3e6cd 50%, var(--deep-rock)); --bone-line: color-mix(in oklab, #9a8465 46%, var(--deep-rock)); position: relative; flex: 0 1 auto; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.fossil svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fossil-art { display: block; transition: transform 0.5s var(--ease-spring); }
+.fossil-fish { width: 214px; margin-top: 4px; } .fossil-fish .fossil-art { rotate: -7deg; }
+.fossil-ammonite { width: 138px; margin-top: 12px; } .fossil-ammonite .fossil-art { rotate: 12deg; }
+.fossil-geode { width: 122px; margin-top: 30px; }
+.fossil-fern { width: 172px; margin-top: 10px; } .fossil-fern .fossil-art { rotate: 5deg; }
+.fossil-trilobite { width: 102px; margin-top: 16px; } .fossil-trilobite .fossil-art { rotate: -16deg; }
+.fossil :is(path, rect, circle, ellipse) { transition: fill 0.4s, stroke 0.4s; }
+.fo-bone { fill: var(--bone); } .fo-bone-line { stroke: var(--bone); }
+.fo-line { stroke: var(--bone-line); } .fo-dark { fill: var(--deep-rock); }
+.fo-slab { fill: color-mix(in oklab, #cabfae 42%, var(--deep-rock)); stroke: color-mix(in oklab, #cabfae 42%, var(--deep-rock)); }
+.fo-slab-edge { fill: color-mix(in oklab, #000 26%, var(--deep-rock)); stroke: color-mix(in oklab, #000 26%, var(--deep-rock)); }
+.fo-carbon { stroke: color-mix(in oklab, #14141a 70%, var(--deep-rock)); }
+.ge-crust { fill: color-mix(in oklab, #a98d74 48%, var(--deep-rock)); } .ge-band-a { fill: color-mix(in oklab, #fff 62%, var(--deep-rock)); } .ge-band-b { fill: var(--bright); } .ge-hollow { fill: color-mix(in oklab, #000 45%, var(--deep)); }
+.ge-x0 { fill: var(--primary-color); } .ge-x1 { fill: color-mix(in oklab, var(--primary-color) 60%, var(--bright)); } .ge-x2 { fill: color-mix(in oklab, var(--deep) 40%, var(--primary-color)); }
+.ge-lit { fill: color-mix(in oklab, var(--bright) 72%, #fff); }
+.fossil:is(:hover, :focus-visible) .fossil-art { transform: translateY(-8px) rotate(-3deg) scale(1.05); }
+.fossil:is(:hover, :focus-visible, .is-found) { --bone: #f6ead3; --bone-line: #a8916f; }
+.fossil:is(:hover, :focus-visible, .is-found) .fo-slab { fill: #cdc3b3; stroke: #cdc3b3; }
+.fossil:is(:hover, :focus-visible, .is-found) .fo-carbon { stroke: #22232b; }
+
+.fossil-tag { position: absolute; left: 50%; bottom: calc(100% + 16px); z-index: 3; width: max-content; max-width: 272px; padding: 9px 14px; border-radius: 14px; background: #fff; color: #37424e; font-size: 13px; line-height: 1.4; text-align: center; opacity: 0; transform: translate(-50%, 8px); transition: opacity 0.18s, transform 0.25s var(--ease-out); pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+.fossil-tag b { display: block; color: #10161d; font-size: 14px; font-weight: 600; }
+.fossil:is(:hover, :focus-visible) .fossil-tag { opacity: 1; transform: translate(-50%, 0); }
+.fossil-fish .fossil-tag { left: 42%; }
+.pf-found { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.85); }
+
+/* bedrock and magma */
+.pf-base { position: relative; padding: 16px 32px 58px; background: linear-gradient(transparent 30%, color-mix(in srgb, #ff7a2e 26%, transparent)), var(--base-rock); } .pf-base > .pf-bed .pf-top { fill: var(--base-rock); }
+.pf-base p { max-width: 760px; margin: 0 auto; text-align: center; font-size: 12.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.78); text-wrap: balance; }
+.pf-magma { position: absolute; left: 0; bottom: 0; width: 100%; height: 32px; }
+.pf-magma-a { fill: #ee5a24; animation: magma 11s linear infinite; } .pf-magma-b { fill: #ffb03a; animation: magma 7s linear infinite reverse; }
+@keyframes magma { from { transform: translateX(0); } to { transform: translateX(240px); } }
+
+@media (max-width: 960px) {
+  .pf-inner { grid-template-columns: 1fr 1fr; padding: 22px 20px 58px; }
+  .pf-brand { grid-column: 1 / -1; max-width: none; }
+  .pf-dig { flex-wrap: wrap; justify-content: space-evenly; gap: 12px 24px; padding: 8px 20px 64px; }
+  .fossil { margin-top: 0; }
+  .fossil-fish { width: 170px; } .fossil-ammonite { width: 98px; } .fossil-geode { width: 88px; } .fossil-fern { width: 124px; } .fossil-trilobite { width: 74px; }
+  .fossil-tag { max-width: 190px; }
+  .pf-base { padding-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .pf-magma path { animation: none; } }

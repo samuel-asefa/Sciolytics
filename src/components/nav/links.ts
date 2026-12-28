@@ -1,0 +1,47 @@
+import type { LucideIcon } from 'lucide-react';
+import {
+  Bookmark, BookOpen, Calendar, CalendarCheck, ChartColumn, CircleHelp, FileText, Globe, Handshake,
+  House, KeyRound, Layers, SquarePen, Users, Zap,
+} from 'lucide-react';
+import type { StickerName } from '../Sticker';
+
+export interface NavItem { to: string; label: string; text: string; icon: LucideIcon; sticker: StickerName; isNew?: boolean }
+export interface NavTab { id: string; label: string; icon: LucideIcon; to?: string; items?: NavItem[] }
+
+export const TABS: NavTab[] = [
+  { id: 'home', label: 'Home', icon: House, to: '/dashboard' },
+  {
+    id: 'practice', label: 'Practice', icon: CircleHelp, items: [
+      { to: '/practice', label: 'Question bank', text: 'Pick an event and build a test', icon: CircleHelp, sticker: 'questions' },
+      { to: '/rush', label: 'Question Rush', text: 'Beat the clock for three stars', icon: Zap, sticker: 'rush', isNew: true },
+      { to: '/partner', label: 'Partner mode', text: 'One answer sheet, two people', icon: Handshake, sticker: 'partner' },
+      { to: '/community', label: 'Community tests', text: 'Take what other teams wrote', icon: Globe, sticker: 'medal' },
+    ],
+  },
+  {
+    id: 'study', label: 'Study', icon: BookOpen, items: [
+      { to: '/planner', label: 'Study planner', text: 'A week built around tournament day', icon: CalendarCheck, sticker: 'planner', isNew: true },
+      { to: '/flashcards', label: 'Flashcards', text: 'Your misses come back sooner', icon: Layers, sticker: 'cards' },
+      { to: '/wiki', label: 'Event wiki', text: 'Notes you can highlight', icon: BookOpen, sticker: 'wiki' },
+      { to: '/cheatsheets', label: 'Cheat sheets', text: 'Fill one page, both sides', icon: FileText, sticker: 'notes' },
+      { to: '/bookmarks', label: 'Bookmarks', text: 'Questions you saved', icon: Bookmark, sticker: 'bookmark' },
+    ],
+  },
+  {
+    id: 'team', label: 'Team', icon: Users, items: [
+      { to: '/teams', label: 'Team HQ', text: 'Rosters, stream and assignments', icon: Users, sticker: 'team' },
+      { to: '/upcoming', label: 'Team calendar', text: 'Practices, meetings and due dates', icon: Calendar, sticker: 'calendar' },
+      { to: '/create', label: 'Create a test', text: 'Write one, or draft it from notes', icon: SquarePen, sticker: 'builder' },
+      { to: '/load-test', label: 'Open a shared test', text: 'Paste the link or code', icon: KeyRound, sticker: 'key' },
+    ],
+  },
+  { id: 'analytics', label: 'Analytics', icon: ChartColumn, to: '/analytics' },
+];
+
+const under = (path: string, to: string) => path === to || path.startsWith(`${to}/`);
+
+/** Which tab a page belongs to. */
+export function tabOf(path: string): string | null {
+  if (under(path, '/test')) return 'practice';
+  return TABS.find(t => (t.to ? under(path, t.to) : t.items!.some(i => under(path, i.to))))?.id ?? null;
+}

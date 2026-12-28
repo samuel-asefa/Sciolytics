@@ -6,7 +6,6 @@ function Loader({ size, label }: { size: number; label?: string }) {
   return (
     <div className="loader">
       <Bunsen size={size} />
-      <span className="loader-bar" />
       {label && <span className="loader-label">{label}</span>}
     </div>
   );

@@ -10,6 +10,8 @@ interface BunsenProps {
   shadow?: boolean;
   /** Accessible label; omitted = decorative. */
   label?: string;
+  /** How full he is, 0 to 1. Leave out for his usual two thirds. */
+  level?: number;
 }
 
 const NIGHT = '#15183f';
@@ -51,7 +53,7 @@ const BODY = 'M48 18V41C48 47.5 45.6 51.8 42.2 57L20.6 89.6C11.2 104 18.4 118 35
  * Bunsen, the Sciolytics lab mascot: a chubby Erlenmeyer flask filled with the
  * active theme colour, with a gold bubble that never quite leaves the neck.
  */
-export default function Bunsen({ size = 120, mood = 'happy', className = '', shadow = true, label }: BunsenProps) {
+export default function Bunsen({ size = 120, mood = 'happy', className = '', shadow = true, label, level }: BunsenProps) {
   const id = useId().replace(/:/g, '');
   return (
     <svg
@@ -81,8 +83,11 @@ export default function Bunsen({ size = 120, mood = 'happy', className = '', sha
 
       <path d={BODY} fill={`url(#g-${id})`} />
       <g clipPath={`url(#b-${id})`}>
-        <path d="M0 71C14 64 27 75 43 70.5C60 65.6 72 76 90 70C104 65.4 112 71 124 69V124H0Z" fill={`url(#l-${id})`} />
+        {/* a few drops at 0, up to the neck at 1 */}
+        <g className="bunsen-liquid" style={level === undefined ? undefined : { transform: `translateY(${31 - Math.max(0, Math.min(1, level)) * 52}px)` }}>
+        <path d="M0 71C14 64 27 75 43 70.5C60 65.6 72 76 90 70C104 65.4 112 71 124 69V160H0Z" fill={`url(#l-${id})`} />
         <path d="M0 71C14 64 27 75 43 70.5C60 65.6 72 76 90 70C104 65.4 112 71 124 69V74C112 76 104 70.4 90 75C72 81 60 70.6 43 75.5C27 80 14 69 0 76Z" fill="#fff" opacity="0.38" />
+        </g>
         <path d="M14 118C22 105 38 111 60 111C82 111 98 105 106 118V128H14Z" style={{ fill: 'var(--primary-color)' }} opacity="0.35" />
         <circle cx="30" cy="103" r="3" fill="#fff" opacity="0.42" />
         <circle cx="88" cy="80" r="2.4" fill="#fff" opacity="0.5" />

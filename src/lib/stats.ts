@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { firestoreService } from '../services/firestoreService';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
@@ -71,11 +71,16 @@ export function streakOf(days: { count: number }[]): number {
 }
 
 const GOAL_KEY = 'sciolytics:dailyGoal';
-export function readGoal() {
+const goalListeners = new Set<() => void>();
+function readGoal() {
   try { return Math.max(5, parseInt(localStorage.getItem(GOAL_KEY) || '20', 10) || 20); } catch { return 20; }
 }
 export function writeGoal(g: number) {
   const v = Math.max(5, Math.min(500, g || 20));
   try { localStorage.setItem(GOAL_KEY, String(v)); } catch { /* storage unavailable */ }
-  return v;
+  goalListeners.forEach(l => l());
+}
+/** Questions per day, shared by the home page and the flask in the menu bar. */
+export function useGoal() {
+  return useSyncExternalStore(cb => { goalListeners.add(cb); return () => goalListeners.delete(cb); }, readGoal);
 }

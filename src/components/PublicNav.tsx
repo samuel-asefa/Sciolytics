@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import Logo from './Logo';
 import Sticker, { type StickerName } from './Sticker';
+import LiquidTube from './nav/LiquidTube';
+import { useHoverMenu } from './nav/useHoverMenu';
+import { useScrolled } from './nav/useScrolled';
 import '../styles/layout.css';
+import '../styles/nav.css';
 
 interface MenuEntry { to: string; title: string; text: string; sticker: StickerName; isNew?: boolean }
 
@@ -22,44 +26,38 @@ const STUDY: MenuEntry[] = [
   { to: '/cheatsheets', title: 'Cheat sheets', text: 'Fill one page, front and back', sticker: 'notes' },
 ];
 
+const PLAIN: { id: string; to: string; label: string }[] = [
+  { id: 'events', to: '/#events', label: 'Events' },
+  { id: 'teams', to: '/#teams', label: 'For teams' },
+  { id: 'about', to: '/about', label: 'About' },
+];
+
 export default function PublicNav({ onSearch, onSignIn, signingIn }: { onSearch?: () => void; onSignIn?: () => void; signingIn?: boolean }) {
   const { isDark, toggleDark } = useTheme();
-  const location = useLocation();
-  const [open, setOpen] = useState<null | 'practice' | 'study'>(null);
+  const { pathname, hash } = useLocation();
+  const { open, lean, area, toggle, close } = useHoverMenu(pathname + hash);
   const [menu, setMenu] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const scrolled = useScrolled();
 
-  useEffect(() => { setOpen(null); setMenu(false); }, [location.pathname, location.hash]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(null); setMenu(false); } };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('keydown', onKey);
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey); };
-  }, []);
+  useEffect(() => { setMenu(false); }, [pathname, hash]);
 
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
+    window.addEventListener('keydown', esc);
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', esc); };
   }, [menu]);
 
-  const hover = (k: 'practice' | 'study') => ({
-    onMouseEnter: () => { clearTimeout(closeTimer.current); setOpen(k); },
-    onMouseLeave: () => { closeTimer.current = setTimeout(() => setOpen(null), 140); },
-  });
+  // the tube fills for the open menu, or for the page you're reading
+  const active = open ?? (pathname.startsWith('/wiki') ? 'study' : pathname === '/about' ? 'about' : null);
 
-  const dropdown = (k: 'practice' | 'study', label: string, items: MenuEntry[]) => (
-    <div className="pn-drop" {...hover(k)}>
-      <button className={`pn-link${open === k ? ' is-open' : ''}`} aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)}>
-        {label}<span className="ui-new">New</span><ChevronDown size={14} />
-      </button>
-      {open === k && (
-        <div className="pn-panel">
+  const dropdown = (id: string, label: string, items: MenuEntry[]) => (
+    <div className="tube-drop" {...area(id)}>
+      <button data-tab={id} className={`tube-tab${active === id ? ' is-active' : ''}`} aria-expanded={open === id} onClick={toggle(id)}>{label}<ChevronDown size={14} /></button>
+      {open === id && (
+        <div className="tube-panel">
           {items.map(i => (
-            <Link key={i.to} to={i.to} className="pn-item">
+            <Link key={i.to} to={i.to} className="pn-item" onClick={close}>
               <Sticker name={i.sticker} size={46} />
               <span><span className="pn-item-title">{i.title}{i.isNew && <span className="ui-new">New</span>}</span><span className="pn-item-text">{i.text}</span></span>
             </Link>
@@ -71,19 +69,17 @@ export default function PublicNav({ onSearch, onSignIn, signingIn }: { onSearch?
 
   const signIn = (cls: string, label: string) => onSignIn
     ? <button className={cls} onClick={onSignIn} disabled={signingIn}>{label}</button>
-    : <Link className={cls} to="/login" state={{ from: location.pathname }}>{label}</Link>;
+    : <Link className={cls} to="/login" state={{ from: pathname }}>{label}</Link>;
 
   return (
-    <header className={`pn${scrolled || menu ? ' is-scrolled' : ''}`}>
+    <header className={`pn${scrolled ? ' is-scrolled' : ''}${menu ? ' is-open' : ''}`}>
       <div className="pn-inner">
         <Link to="/" aria-label="Sciolytics home" className="pn-logo"><Logo size={30} /></Link>
-        <nav className="pn-links" aria-label="Main">
+        <LiquidTube active={active} lean={lean} label="Main" className="pn-tube">
           {dropdown('practice', 'Practice', PRACTICE)}
           {dropdown('study', 'Study', STUDY)}
-          <Link className="pn-link" to="/#events">Events</Link>
-          <Link className="pn-link" to="/#teams">For teams</Link>
-          <Link className="pn-link" to="/about">About</Link>
-        </nav>
+          {PLAIN.map(l => <Link key={l.id} data-tab={l.id} className={`tube-tab${active === l.id ? ' is-active' : ''}`} to={l.to} {...area(l.id, false)}>{l.label}</Link>)}
+        </LiquidTube>
         <div className="pn-actions">
           {onSearch && <button className="pn-icon" onClick={onSearch} aria-label="Search"><Search size={18} /></button>}
           <button className="pn-icon" onClick={toggleDark} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>

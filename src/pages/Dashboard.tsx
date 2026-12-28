@@ -10,7 +10,7 @@ import Sticker, { type StickerName } from '../components/Sticker';
 import { SkillList, TrendBars } from '../components/StudyBits';
 import { eventMeta } from '../lib/events';
 import { TASK_LABEL, taskLink, toKey, toggleTask, usePlanner } from '../lib/planner';
-import { estimateScore, rankSkills, readGoal, streakOf, useAnswers, writeGoal } from '../lib/stats';
+import { estimateScore, rankSkills, streakOf, useAnswers, useGoal, writeGoal } from '../lib/stats';
 import './Dashboard.css';
 
 type ChartRange = 7 | 30 | 90;
@@ -37,7 +37,7 @@ export default function Dashboard() {
   const { plan, daysLeft } = usePlanner();
   const [view, setView] = useState<'bars' | 'heatmap'>('bars');
   const [range, setRange] = useState<ChartRange>(30);
-  const [goal, setGoal] = useState(readGoal);
+  const goal = useGoal();
   const [editingGoal, setEditingGoal] = useState(false);
 
   const favorites = summary?.favorites ?? [];
@@ -54,7 +54,7 @@ export default function Dashboard() {
   const total = summary?.questionsAnswered ?? 0;
   const first = currentUser?.displayName?.split(' ')[0];
   const goalPct = Math.min(100, (dailyStats.answered / goal) * 100);
-  const saveGoal = (g: number) => { setGoal(writeGoal(g)); setEditingGoal(false); };
+  const saveGoal = (g: number) => { writeGoal(g); setEditingGoal(false); };
 
   const today = toKey(new Date());
   const todays = plan.tasks.filter(t => t.date === today);
@@ -67,7 +67,7 @@ export default function Dashboard() {
   return (
     <div className="dash ui-page">
       <header className="dash-hello">
-        <Bunsen size={84} mood={goalPct >= 100 ? 'cheer' : 'happy'} />
+        <Bunsen size={84} mood={goalPct >= 100 ? 'cheer' : 'happy'} level={goalPct / 100} className="is-filling" />
         <div>
           <h1>{hello()}{first ? `, ${first}` : ''}</h1>
           <p>

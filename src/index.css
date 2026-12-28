@@ -422,7 +422,6 @@ textarea:focus {
 
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
-@keyframes barSlide { 0% { transform: translateX(-2.5rem); } 100% { transform: translateX(8rem); } }
 @keyframes floaty { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -616,6 +615,26 @@ a.ui-stat:hover .ui-stat-ghost { color: var(--border-strong); }
 .ui-btn-ink { background: var(--ink); color: var(--on-ink); }
 .ui-btn-ink:not(:disabled):hover { background: var(--ink-hover); }
 
+/* the main button fills with liquid when pointed at */
+.ui-btn-ink { position: relative; isolation: isolate; overflow: hidden; }
+.ui-btn-ink::before {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5C8 0 16 0 24 5S40 10 48 5V10H0Z'/%3E%3C/svg%3E");
+  content: '';
+  position: absolute;
+  inset: -9px -48px 0 0;
+  z-index: -1;
+  background: var(--primary-color);
+  -webkit-mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% 100% no-repeat;
+  mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% 100% no-repeat;
+  transform: translateY(101%);
+  transition: transform 0.5s var(--ease-out);
+}
+@media (hover: hover) {
+  .ui-btn-ink:not(:disabled):hover { background: var(--ink); color: #fff; }
+  .ui-btn-ink:not(:disabled):hover::before { transform: none; animation: btnWave 0.9s linear infinite; }
+}
+@keyframes btnWave { from { left: -48px; } to { left: 0; } }
+
 .ui-btn-primary { background: var(--primary-color); color: #fff; }
 .ui-btn-primary:not(:disabled):hover { background: var(--primary-color-dark); }
 
@@ -780,19 +799,20 @@ textarea.ui-input {
   border-radius: 8px;
 }
 
+/* a glass tube: rounded end, open end, liquid with a bright edge */
 .ui-progress {
-  height: 6px;
-  border-radius: 999px;
+  height: 9px;
+  border-radius: 999px 3px 3px 999px;
   background: var(--ghost-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-primary) 9%, transparent);
   overflow: hidden;
 }
 
 .ui-progress > span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--bright);
-  transition: width 0.6s var(--ease-out);
+  background: linear-gradient(rgba(255, 255, 255, 0.42), transparent 55%) var(--bright);
+  transition: width 0.7s var(--ease-spring);
 }
 
 .ui-modal-backdrop {

@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 export type ColorTheme = 'blue' | 'green' | 'orange' | 'purple' | 'red' | 'teal' | 'pink' | 'yellow' | 'indigo';
 export type BrightnessMode = 'light' | 'default' | 'paper' | 'slightly-dark' | 'dark' | 'darker';
 export type BackgroundStyle = 'dynamic-gradient' | 'static-gradient' | 'stars' | 'particles' | 'wind' | 'circuits' | 'city' | 'contours' | 'valley';
+/** `top`: the glass tube across the page. `side`: every page listed down the left. */
+export type NavStyle = 'top' | 'side';
 
 const THEMES: ColorTheme[] = ['blue', 'green', 'orange', 'purple', 'red', 'teal', 'pink', 'yellow', 'indigo'];
 const BRIGHTNESS: BrightnessMode[] = ['light', 'default', 'paper', 'slightly-dark', 'dark', 'darker'];
@@ -13,10 +15,12 @@ interface ThemeContextType {
   theme: ColorTheme;
   brightness: BrightnessMode;
   bgStyle: BackgroundStyle;
+  navStyle: NavStyle;
   isDark: boolean;
   setTheme: (theme: ColorTheme) => void;
   setBrightness: (mode: BrightnessMode) => void;
   setBgStyle: (style: BackgroundStyle) => void;
+  setNavStyle: (style: NavStyle) => void;
   /** Flip between the user's light and dark preference. */
   toggleDark: () => void;
 }
@@ -60,6 +64,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return BG_STYLES.includes(saved) ? saved : 'dynamic-gradient';
   });
 
+  const [navStyle, setNavStyle] = useState<NavStyle>(() => (read('navStyle') === 'side' ? 'side' : 'top'));
+
   const [explicitBrightness, setExplicitBrightness] = useState(() => read('brightness') !== null);
 
   useEffect(() => {
@@ -76,6 +82,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.setAttribute('data-bg-style', bgStyle);
     write('bgStyle', bgStyle);
   }, [bgStyle]);
+
+  useEffect(() => { write('navStyle', navStyle); }, [navStyle]);
 
   // Track OS changes until the user picks a mode themselves.
   useEffect(() => {
@@ -113,10 +121,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         theme,
         brightness,
         bgStyle,
+        navStyle,
         isDark,
         setTheme: setThemeState,
         setBrightness,
         setBgStyle: setBgStyleState,
+        setNavStyle,
         toggleDark,
       }}
     >

@@ -1,5 +1,5 @@
 import { Check, Settings as SettingsIcon } from 'lucide-react';
-import { useTheme, type BackgroundStyle, type BrightnessMode, type ColorTheme } from '../contexts/ThemeContext';
+import { useTheme, type BackgroundStyle, type BrightnessMode, type ColorTheme, type NavStyle } from '../contexts/ThemeContext';
 import BackgroundRenderer, { BackgroundThumb } from '../components/BackgroundRenderer';
 import { PageHead } from '../components/PageHead';
 import Bunsen from '../components/Bunsen';
@@ -38,8 +38,16 @@ const BACKGROUNDS: { id: BackgroundStyle; name: string; desc: string }[] = [
   { id: 'static-gradient', name: 'None', desc: 'Just the page' },
 ];
 
+const MENUS: { id: NavStyle; name: string; desc: string }[] = [
+  { id: 'top', name: 'Test tube', desc: 'Tabs across the top, so the page gets the full width' },
+  { id: 'side', name: 'Sidebar', desc: 'Every page listed down the left' },
+];
+
+/** The tube in miniature. */
+const MiniTube = () => <span className="set-tube"><i /><i /><i /><i /></span>;
+
 export default function Settings() {
-  const { theme, brightness, bgStyle, setTheme, setBrightness, setBgStyle } = useTheme();
+  const { theme, brightness, bgStyle, navStyle, setTheme, setBrightness, setBgStyle, setNavStyle } = useTheme();
   const t = THEMES.find(x => x.id === theme) ?? THEMES[0];
   const Tick = () => <span className="set-tick"><Check size={14} strokeWidth={3.4} /></span>;
 
@@ -49,8 +57,8 @@ export default function Settings() {
 
       <section className="set-stage" aria-label="Preview">
         <BackgroundRenderer hero />
-        <div className="set-window">
-          <div className="set-window-side"><i /><i /><i /><i /></div>
+        <div className={`set-window is-${navStyle}`}>
+          {navStyle === 'side' ? <div className="set-window-side"><i /><i /><i /><i /></div> : <div className="set-window-top"><MiniTube /></div>}
           <div className="set-window-main">
             <b>{t.name} on {MODES.find(m => m.id === brightness)?.name.toLowerCase()}</b>
             <p>Which bond holds the two strands of DNA together?</p>
@@ -79,11 +87,27 @@ export default function Settings() {
           {MODES.map(m => (
             <button key={m.id} role="radio" aria-checked={brightness === m.id} className={brightness === m.id ? 'is-on' : ''} onClick={() => setBrightness(m.id)}>
               <span className="set-mode" style={{ background: m.canvas }}>
-                <i style={{ background: t.deep }} />
+                <i className="set-mode-tube" style={{ background: `linear-gradient(90deg, ${t.primary} 34%, ${t.bright} 34% 37%, ${m.card} 37%)` }} />
                 <span><i style={{ background: m.text, width: '52%' }} /><i style={{ background: m.line, width: '84%' }} /><i style={{ background: m.card, height: 16, width: '100%' }} /><i style={{ background: t.bright, width: '34%', height: 9 }} /></span>
                 {brightness === m.id && <Tick />}
               </span>
               {m.name}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="set-menu">
+        <div className="section-head"><h2>Menu</h2></div>
+        <div className="set-menus" role="radiogroup" aria-label="Menu">
+          {MENUS.map(m => (
+            <button key={m.id} role="radio" aria-checked={navStyle === m.id} className={navStyle === m.id ? 'is-on' : ''} onClick={() => setNavStyle(m.id)}>
+              <span className={`set-nav is-${m.id}`}>
+                {m.id === 'top' ? <MiniTube /> : <span className="set-nav-side"><i /><i /><i /><i /></span>}
+                <span className="set-nav-page"><i /><i /><i /></span>
+                {navStyle === m.id && <Tick />}
+              </span>
+              <b>{m.name}</b><span>{m.desc}</span>
             </button>
           ))}
         </div>

@@ -122,7 +122,7 @@
 .runner-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
 /* ── Ask Bunsen ── */
-.ask { position: sticky; top: 24px; display: flex; flex-direction: column; max-height: calc(100vh - 140px); min-height: 420px; border: 2px solid var(--border-color); border-radius: 24px; background: var(--bg-white); overflow: hidden; animation: popIn 0.22s var(--ease-out); }
+.ask { position: sticky; top: var(--stick, 24px); display: flex; flex-direction: column; max-height: calc(100vh - 140px); min-height: 420px; border: 2px solid var(--border-color); border-radius: 24px; background: var(--bg-white); overflow: hidden; animation: popIn 0.22s var(--ease-out); }
 .ask-head { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 2px solid var(--border-color); }
 .ask-tabs { flex: 1; display: flex; }
 .ask-tabs button { flex: 1; }

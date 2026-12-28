@@ -29,7 +29,7 @@ export default function AboutUs() {
   return (
     <div className="ui-page info">
       <section className="info-hero">
-        <Scene variant="banner" />
+        <Scene variant="clouds" />
         <h1>Made by a competitor, for competitors</h1>
       </section>
 

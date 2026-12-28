@@ -13,6 +13,11 @@
 .mood-cheer .cast-eyes, .mood-sleep .cast-eyes { animation: none; }
 @keyframes castBlink { 0%, 95.5%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
 
+/* the home page mascot pours himself up to today's progress */
+.bunsen-liquid { transition: transform 1.1s var(--ease-spring); }
+.is-filling .bunsen-liquid { animation: bunsenPour 1.3s var(--ease-spring); }
+@keyframes bunsenPour { from { transform: translateY(46px); } }
+
 /* ── Marker underline ── */
 .scribble-u { position: relative; display: inline-block; white-space: nowrap; }
 
@@ -94,7 +99,7 @@
   transition: transform 0.5s var(--ease-out);
 }
 
-.ev-card:hover .ev-art { transform: translateY(-50%) scale(1.06) rotate(-2deg); }
+.ev-card:hover .ev-art { transform: translateY(-50%) scale(1.05); }
 .ev-card:hover { filter: brightness(1.05); }
 
 .ev-name { font-size: 16px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; max-width: 72%; }
@@ -141,14 +146,49 @@
 .ev-card.is-selected { box-shadow: 0 0 0 3px var(--canvas), 0 0 0 6px var(--ev); }
 .ev-card.is-dimmed { opacity: 0.5; }
 
-.ev-bar { width: 58%; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.3); margin-top: 10px; overflow: hidden; }
-.ev-bar > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
+.ev-bar { width: 58%; height: 8px; border-radius: 99px 3px 3px 99px; background: rgba(255, 255, 255, 0.24); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); margin-top: 10px; overflow: hidden; }
+.ev-bar > span { display: block; height: 100%; background: linear-gradient(#fff 40%, rgba(255, 255, 255, 0.82)); }
 
 .ev-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
   gap: 12px;
 }
+
+/* ── Event art that comes alive ──
+   Parts carry their own animation (EventArt's <Live>). They sit paused in the resting
+   pose and run while the card is pointed at, focused or selected. */
+.ea { animation-play-state: paused !important; }
+:is(.ev-card, .mk-event):is(:hover, :focus-visible, .is-selected) .ea { animation-play-state: running !important; }
+@media (prefers-reduced-motion: reduce) { .ea { animation: none !important; } }
+
+@keyframes eaBeat { 0%, 60%, 100% { transform: scale(1); } 14% { transform: scale(1.09); } 28% { transform: scale(0.98); } 42% { transform: scale(1.05); } }
+@keyframes eaSway { 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+@keyframes eaSwing { 25% { transform: rotate(9deg); } 75% { transform: rotate(-9deg); } }
+@keyframes eaSpin { to { transform: rotate(360deg); } }
+@keyframes eaTurn { to { transform: translateY(-120px); } }
+@keyframes eaBob { 50% { transform: translateY(-7px); } }
+@keyframes eaHover { 50% { transform: translateY(-2px); } }
+@keyframes eaDrift { 50% { transform: translateX(-16px); } }
+@keyframes eaRise { 70% { transform: translateY(-34px); opacity: 0; } 71% { transform: translateY(16px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes eaRiseLow { 70% { transform: translateY(-18px); opacity: 0; } 71% { transform: translateY(12px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes eaTwinkle { 50% { transform: scale(0.35) rotate(45deg); } }
+@keyframes eaOrbit { 50% { transform: translate(92px, -6px) scale(0.72); } }
+@keyframes eaPulse { 50% { transform: scale(1.12); } }
+@keyframes eaGlow { 50% { transform: scale(1.24); } }
+@keyframes eaBlink { 0%, 49% { opacity: 1; } 50%, 99% { opacity: 0.15; } }
+@keyframes eaFlicker { 30% { opacity: 0.45; } 42% { opacity: 1; } 56% { opacity: 0.6; } 70% { opacity: 1; } }
+@keyframes eaDraw { 0% { stroke-dashoffset: 0; } 1% { stroke-dashoffset: 100; } 62%, 100% { stroke-dashoffset: 0; } }
+@keyframes eaScan { 25% { transform: translate(14px, -7px); } 50% { transform: translate(4px, 10px); } 75% { transform: translate(-14px, 1px); } }
+@keyframes eaFlame { 35% { transform: scale(0.95, 1.07) skewX(-3deg); } 70% { transform: scale(1.03, 0.95) skewX(3deg); } }
+@keyframes eaMercury { 50% { transform: scaleY(1.32); } }
+@keyframes eaRoad { to { stroke-dashoffset: 30; } }
+@keyframes eaTrail { to { stroke-dashoffset: 13; } }
+@keyframes eaRoll { 25% { transform: translate(18px, -4px); } 55% { transform: translate(36px, 6px); } 80%, 90% { transform: translate(54px, 5px); opacity: 1; } 96% { transform: translate(54px, 5px); opacity: 0; } 97% { transform: none; opacity: 0; } }
+@keyframes eaFlip { 50% { transform: scaleY(-1); } }
+@keyframes eaDial { 25% { transform: rotate(90deg); } 50% { transform: rotate(180deg); } 75% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
+@keyframes eaOpenL { 50% { transform: translateX(-7px); } }
+@keyframes eaOpenR { 50% { transform: translateX(7px); } }
 
 /* small square event glyph used in lists */
 .ev-glyph {
@@ -223,6 +263,15 @@
 :root[data-brightness="slightly-dark"] .sun-0,
 :root[data-brightness="dark"] .sun-0,
 :root[data-brightness="darker"] .sun-0 { stop-opacity: 0.32; }
+
+/* cloud sea: the front bank is the page's own colour, so the picture has no bottom edge */
+.cl-back .sc-cloud, .cl-back rect { fill: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.8), color-mix(in oklab, var(--bright) 26%, #fff)); }
+.cl-mid .sc-cloud, .cl-mid rect { fill: color-mix(in oklab, var(--canvas) 45%, color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.8), color-mix(in oklab, var(--bright) 20%, #fff))); }
+.cl-front .sc-cloud, .cl-front rect { fill: var(--canvas); }
+.cl-mid .sc-cloud-shade, .cl-front .sc-cloud-shade { display: none; }
+.sc-bob { animation: scBob 7s ease-in-out infinite; } .sc-glide { animation: scGlide 13s ease-in-out infinite; }
+@keyframes scBob { 50% { transform: translateY(-14px) rotate(2deg); } }
+@keyframes scGlide { 50% { transform: translate(-46px, 16px) rotate(4deg); } }
 
 @keyframes cloudDrift { from { transform: translateX(-34px); } to { transform: translateX(46px); } }
 

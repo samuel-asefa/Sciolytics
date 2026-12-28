@@ -10,7 +10,7 @@
 .practice-cards .ev-corner { top: auto; right: auto; left: 14px; bottom: 14px; }
 
 /* Config */
-.practice-config { position: sticky; top: 24px; border: 2px solid var(--border-color); border-radius: 24px; background: var(--bg-white); overflow: hidden; scroll-margin-top: 76px; }
+.practice-config { position: sticky; top: var(--stick, 24px); border: 2px solid var(--border-color); border-radius: 24px; background: var(--bg-white); overflow: hidden; scroll-margin-top: 76px; }
 
 .config-event { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 132px; padding: 18px 20px; background: var(--ev); color: #fff; overflow: hidden; }
 .config-event .ev-art { position: absolute; z-index: -1; right: -10px; top: 50%; height: 120%; transform: translateY(-50%); }

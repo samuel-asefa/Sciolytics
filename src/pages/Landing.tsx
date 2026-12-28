@@ -60,7 +60,7 @@ function NoteCarousel() {
   const go = (n: number) => setI((n + NOTES.length) % NOTES.length);
   return (
     <section className="lp-sky" aria-label="Notes from the lab" aria-roledescription="carousel">
-      <Scene variant="banner" className="lp-sky-scene" cast={false} />
+      <Scene variant="clouds" className="lp-sky-scene" />
       <div className="lp-sky-rays" />
       <div className="lp-sky-inner">
         <button className="lp-round" onClick={() => go(i - 1)} aria-label="Previous note"><ChevronLeft size={20} /></button>
@@ -341,17 +341,12 @@ export default function Landing() {
           <p className="lp-faq-more">Something else? Read the <Link to="/help">help pages</Link> or <Link to="/contact">send a message</Link>.</p>
         </section>
 
-        {/* Close */}
-        <section className="lp-close">
-          <Scene variant="banner" className="lp-close-scene" />
-          <div className="lp-close-inner">
-            <h2>Start with one question</h2>
-            <p>Free for every competitor, captain and coach</p>
-            <button className="ui-btn ui-btn-white ui-btn-lg" onClick={signIn} disabled={signingIn}><GoogleG /> {signingIn ? 'Opening Google…' : 'Continue with Google'}</button>
-          </div>
-        </section>
       </main>
-      <PublicFooter />
+      <PublicFooter>
+        <h2>Start with one question</h2>
+        <p>Free for every competitor, captain and coach</p>
+        <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={signIn} disabled={signingIn}><GoogleG /> {signingIn ? 'Opening Google…' : 'Continue with Google'}</button>
+      </PublicFooter>
     </div>
   );
 }

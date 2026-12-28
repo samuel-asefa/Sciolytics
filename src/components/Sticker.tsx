@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Bunsen from './Bunsen';
 
 export type StickerName =
-  | 'questions' | 'rush' | 'notes' | 'cards' | 'chart' | 'partner' | 'planner' | 'wiki' | 'tutor' | 'team' | 'medal' | 'builder';
+  | 'questions' | 'rush' | 'notes' | 'cards' | 'chart' | 'partner' | 'planner' | 'wiki' | 'tutor' | 'team' | 'medal' | 'builder' | 'bookmark' | 'calendar' | 'key';
 
 const SET: Record<StickerName, { bg: string; line: string; art: ReactNode }> = {
   questions: {
@@ -112,6 +112,35 @@ const SET: Record<StickerName, { bg: string; line: string; art: ReactNode }> = {
       <>
         <rect x="6" y="8" width="52" height="42" rx="9" fill="#fff" /><rect x="13" y="16" width="24" height="5" rx="2.500" fill="#8fa1b5" /><rect x="13" y="26" width="34" height="4.500" rx="2.200" fill="#dbe2ea" /><rect x="13" y="34" width="28" height="4.500" rx="2.200" fill="#dbe2ea" />
         <circle cx="48" cy="46" r="13" fill="#33475c" /><path d="M48 40v12M42 46h12" stroke="#fff" strokeWidth="3.600" strokeLinecap="round" />
+      </>
+    ),
+  },
+  bookmark: {
+    bg: '#fff0ee', line: '#ffd5cf',
+    art: (
+      <>
+        <path d="M12 12A8 8 0 0 1 20 4H46A8 8 0 0 1 54 12V56C54 59 51 60 49 58L33 45L17 58C15 60 12 59 12 56Z" fill="#ff8a7a" />
+        <path d="M33 4H46A8 8 0 0 1 54 12V56C54 59 51 60 49 58L33 45Z" fill="#ef6a59" />
+        <path d="M22 15H40" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.9" /><path d="M22 26H34" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.6" />
+      </>
+    ),
+  },
+  calendar: {
+    bg: '#e4f3ff', line: '#c2e2fc',
+    art: (
+      <>
+        <rect x="5" y="9" width="54" height="50" rx="11" fill="#fff" /><path d="M5 20A11 11 0 0 1 16 9H48A11 11 0 0 1 59 20V25H5Z" fill="#4facf3" />
+        <rect x="17" y="3" width="6" height="13" rx="3" fill="#1f78c8" /><rect x="41" y="3" width="6" height="13" rx="3" fill="#1f78c8" />
+        <path d="M23 31V53" stroke="#33475c" strokeWidth="3.600" strokeLinecap="round" /><path d="M24 32C31 27 36 37 45 32V44C36 49 31 39 24 44Z" fill="#ffc53d" />
+      </>
+    ),
+  },
+  key: {
+    bg: '#f0ebff', line: '#dbd0fc',
+    art: (
+      <>
+        <path d="M36 30L58 52V59H49V53H43V47H37L30 40Z" fill="#b99bf8" />
+        <circle cx="24" cy="24" r="19" fill="#9a74ee" /><circle cx="24" cy="24" r="19" fill="#fff" opacity="0.14" /><circle cx="19" cy="19" r="6.500" fill="#f0ebff" />
       </>
     ),
   },
