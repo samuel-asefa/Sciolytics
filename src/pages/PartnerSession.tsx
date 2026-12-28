@@ -17,6 +17,7 @@ import { eventMeta } from '../lib/events';
 import '../styles/test-runner.css';
 import './Partner.css';
 import Bunsen from '../components/Bunsen';
+import QuestionText from '../components/QuestionText';
 
 const PALETTE = ['#1f6feb', '#ec4899', '#10b981'];
 
@@ -39,7 +40,12 @@ export default function PartnerSession() {
   const joinedRef = useRef(false);
   const savedRef = useRef(false);
 
-  useEffect(() => { questionService.initialize().then(() => setReady(true)); }, []);
+  // The list never changes once a session exists
+  const ids = session?.questionIds.join(' ') ?? '';
+  useEffect(() => {
+    if (!ids) return;
+    questionService.loadFor(ids.split(' ')).then(() => setReady(true), () => setError('Could not load the questions. Check your connection and reload the page.'));
+  }, [ids]);
 
   useEffect(() => {
     if (!code) return;
@@ -147,7 +153,7 @@ export default function PartnerSession() {
     );
   }
 
-  if (session === undefined || !ready) return <PageLoadingScreen loading label="Connecting" />;
+  if (session === undefined || (session && !ready)) return <PageLoadingScreen loading label="Connecting" />;
 
   if (session === null) {
     return (
@@ -332,7 +338,7 @@ export default function PartnerSession() {
           </button>
         </div>
 
-        <h2 className="runner-question">{q.question}</h2>
+        <h2 className="runner-question"><QuestionText text={q.question} event={q.event} /></h2>
 
         {q.type === 'MCQ' && q.options ? (
           <div className="runner-options">

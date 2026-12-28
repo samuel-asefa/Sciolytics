@@ -1,12 +1,13 @@
 {
   "name": "sciolytics-react-app",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "questions": "node --experimental-strip-types --no-warnings scripts/build-questions.mjs",
     "guides": "node --experimental-strip-types --no-warnings scripts/check-guides.mjs",
     "preview": "vite preview"
   },

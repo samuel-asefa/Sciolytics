@@ -12,6 +12,8 @@ export interface Question {
   explanation?: string;
   year?: number;
   tournament?: string;
+  /** Original questions about the same fact share a number, so one test does not ask it twice */
+  group?: number;
 }
 
 const accurateQuestions: Question[] = [
@@ -4000,66 +4002,3 @@ const accurateQuestions: Question[] = [
 ];
 
 export const questionBank: Question[] = accurateQuestions;
-
-export const getQuestionsByEvent = (event: string): Question[] => {
-  return questionBank.filter(q => q.event === event);
-};
-
-export const getQuestionsBySubtopic = (event: string, subtopic: string): Question[] => {
-  return questionBank.filter(q => q.event === event && q.subtopic === subtopic);
-};
-export const getAllEvents = (): string[] => [
-  // Life, Personal & Social Science
-  'Anatomy & Physiology',
-  'Botany',
-  'Designer Genes',
-  'Disease Detectives',
-  'Water Quality',
-  // Earth & Space Science
-  'Astronomy',
-  'Dynamic Planet',
-  'Remote Sensing',
-  'Rocks and Minerals',
-  // Physical Science & Chemistry
-  'Chemistry Lab',
-  'Circuit Lab',
-  'Forensics',
-  'Hovercraft',
-  'Protein Modeling',
-  'Thermodynamics',
-  // Technology & Engineering Design
-  'Boomilever',
-  'Electric Vehicle',
-  'Mission Possible',
-  'Wright Stuff',
-  // Inquiry & Nature of Science
-  'Codebusters',
-  'Engineering CAD',
-  'Experimental Design',
-  'Ping Pong Parachute',
-  // Featured Trial Event
-  'Code Craze',
-];
-
-export const getAllSubtopics = (): Record<string, string[]> => {
-  const subtopicsDict: Record<string, Set<string>> = {};
-
-  questionBank.forEach(q => {
-    if (!subtopicsDict[q.event]) {
-      subtopicsDict[q.event] = new Set();
-    }
-    subtopicsDict[q.event].add(q.subtopic);
-  });
-
-  const result: Record<string, string[]> = {};
-  for (const event in subtopicsDict) {
-    result[event] = Array.from(subtopicsDict[event]).sort();
-  }
-
-  return result;
-};
-
-export const getSubtopicList = (event: string): string[] => {
-  const all = getAllSubtopics();
-  return all[event] || ['General'];
-};

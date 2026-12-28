@@ -26,18 +26,18 @@ export default function Partner() {
   const [available, setAvailable] = useState<number | null>(null);
 
   useEffect(() => {
-    questionService.initialize().then(() => {
-      setAvailable(questionService.getQuestions({ ...(incoming?.filter ?? {}), event, type, limit: undefined }).length);
-    });
+    let alive = true;
+    questionService.fetchQuestions({ ...(incoming?.filter ?? {}), event, type, limit: undefined })
+      .then(qs => { if (alive) setAvailable(qs.length); }, () => { if (alive) setAvailable(null); });
+    return () => { alive = false; };
   }, [event, type, incoming?.filter]);
 
   const host = async () => {
     if (!currentUser) return;
     setCreating(true);
     try {
-      await questionService.initialize();
       const filter: QuestionFilter = { ...(incoming?.filter ?? {}), event, type, limit: count };
-      const qs = questionService.getQuestions(filter);
+      const qs = await questionService.fetchQuestions(filter);
       if (!qs.length) { toast('No questions match. Pick another event.', 'error'); setCreating(false); return; }
       const sessionCode = await partnerService.create(currentUser, {
         title: `${event}${filter.subtopic ? ` · ${filter.subtopic}` : ''}`,

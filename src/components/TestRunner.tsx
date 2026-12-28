@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
 import {
   Clock, Check, X, Bookmark, Loader2, Flag, PenLine, Keyboard, ChevronUp, Highlighter, Pause, Play, EyeOff, Undo2, MessageCircle,
 } from 'lucide-react';
 import type { Question } from '../data/questionBank';
+import { sourceOf } from '../lib/questionText';
+import QuestionText from './QuestionText';
 import { aiGradingService } from '../services/aiGradingService';
 import { eventMeta } from '../lib/events';
 import AskBunsen from './AskBunsen';
@@ -44,19 +45,6 @@ function mergeSpans(spans: Span[]): Span[] {
     else out.push([...s]);
   });
   return out;
-}
-
-function Highlighted({ text, spans, onRemove }: { text: string; spans: Span[]; onRemove: (i: number) => void }) {
-  if (!spans.length) return <>{text}</>;
-  const parts: ReactNode[] = [];
-  let at = 0;
-  spans.forEach(([a, b], i) => {
-    if (a > at) parts.push(text.slice(at, a));
-    parts.push(<mark key={i} onClick={() => onRemove(i)} title="Click to remove">{text.slice(a, b)}</mark>);
-    at = b;
-  });
-  parts.push(text.slice(at));
-  return <>{parts}</>;
 }
 
 export default function TestRunner({
@@ -232,7 +220,7 @@ export default function TestRunner({
   const isBookmarked = bookmarkedIds?.has(q.id) ?? false;
   const lowTime = timed && remaining <= 60;
   const answerLetter = q.type === 'MCQ' && q.options ? String.fromCharCode(65 + q.options.indexOf(q.correctAnswer)) : '';
-  const source = [q.tournament, q.year].filter(Boolean).join(' ');
+  const source = sourceOf(q);
 
   return (
     <div className={`runner${panel ? ' has-panel' : ''}`} style={{ ['--ev' as string]: meta.color }}>
@@ -271,11 +259,11 @@ export default function TestRunner({
           <div className="runner-tags">
             <span className={`ui-chip ${q.difficulty === 'Hard' ? 'ui-chip-danger' : q.difficulty === 'Easy' ? 'ui-chip-success' : 'ui-chip-warning'}`}>{q.difficulty}</span>
             {q.subtopic && <span className="ui-chip ui-chip-event">{q.subtopic}</span>}
-            {source && <span className="runner-source">{source}</span>}
+            <span className="runner-source">{source}</span>
           </div>
 
           <h2 ref={qRef} className={`runner-question${markMode ? ' is-marking' : ''}`} onMouseUp={highlight} onTouchEnd={highlight}>
-            <Highlighted text={q.question} spans={marks[index] ?? []} onRemove={i => setMarks(m => ({ ...m, [index]: (m[index] ?? []).filter((_, k) => k !== i) }))} />
+            <QuestionText text={q.question} event={q.event} spans={marks[index] ?? []} onRemove={i => setMarks(m => ({ ...m, [index]: (m[index] ?? []).filter((_, k) => k !== i) }))} />
           </h2>
 
           {q.type === 'MCQ' && q.options && (

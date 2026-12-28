@@ -6,7 +6,7 @@
 
 **The free study platform for Science Olympiad competitors, captains and coaches.**
 
-Real tournament questions · AI-graded free response · spaced-repetition flashcards · print-ready cheat sheets · live partner tests · event wikis · team HQ · deep analytics
+26,000+ practice questions · AI-graded free response · spaced-repetition flashcards · print-ready cheat sheets · live partner tests · event wikis · team HQ · deep analytics
 
 [![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -26,6 +26,7 @@ Real tournament questions · AI-graded free response · spaced-repetition flashc
 - [Getting started](#getting-started)
 - [Firebase setup](#firebase-setup)
 - [Project structure](#project-structure)
+- [Question bank](#question-bank)
 - [Data model](#data-model)
 - [Design system](#design-system)
 - [Keyboard shortcuts](#keyboard-shortcuts)
@@ -37,11 +38,11 @@ Real tournament questions · AI-graded free response · spaced-repetition flashc
 ## Features
 
 ### Practice
-- **Question bank** of real tournament questions for the 2027 events. Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
+- **Question bank** of 26,000+ questions across all 33 events of the 2027 season: 1,692 from past tournaments, marked with their source, and the rest written for Sciolytics. Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
 - **Test runner** with timer, question navigator, keyboard controls, bookmarks, skip/return, and a "finish" review.
 - **AI grading** for free-response answers against the official key, plus an **"Explain my mistake"** AI tutor for missed multiple-choice questions.
 - **Results** with a score ring, per-subtopic breakdown, full answer review, **retry missed**, and **send misses to flashcards**.
-- **Try-a-question demo** on the landing page: visitors can answer real questions before signing up.
+- **Try-a-question demo** on the landing page: visitors can answer past tournament questions before signing up.
 
 ### Study
 - **Flashcards** (spaced repetition): key terms for every event plus a card for every question; Again/Hard/Good/Easy scheduling with a Mistakes deck and cram mode.
@@ -80,6 +81,8 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-check + production build to dist/
 npm run lint
+npm run questions  # rebuild and check the question bank
+npm run guides     # check every guide and flashcard deck
 ```
 
 Requires Node 18+.
@@ -114,7 +117,8 @@ firebase deploy --only firestore:rules
 src/
 ├── components/        Layout (nav, drawer, footer), CommandPalette, TestRunner, Logo, Toast, loaders
 ├── contexts/          Auth, Theme, UserData providers
-├── data/              questionBank.ts (static bank), wikiData.ts
+├── data/              bank/ (one question file per event, built), questionBank.ts (past tournament
+│                      questions), guides/ (event guides and flashcards)
 ├── lib/               events.ts (event metadata/icons/colors), sheetMarkup.tsx, testMeta.ts
 ├── pages/             one file (+ optional .css) per route
 ├── services/          firestoreService, studyService (flashcards, cheat sheets, wiki notes),
@@ -123,6 +127,13 @@ src/
 ├── index.css          design tokens + shared .ui-* primitives
 └── App.tsx            routes (public vs. protected), lazy loading, page titles
 ```
+
+## Question bank
+
+- `src/data/questionBank.ts` holds the past tournament questions, each with its tournament and year.
+- `questions/original/<event>.mjs` holds the original questions for one event: facts, tables and worked problems. `questions/kit.mjs` turns them into multiple choice and free response questions at three difficulties.
+- `npm run questions` puts both together in `src/data/bank/`, one file per event, so a page only downloads the event it needs. It stops with an error on a repeated question, a missing answer or a cipher that does not decode.
+- Run `npm run guides` afterwards to update the counts shown around the site.
 
 ## Data model
 

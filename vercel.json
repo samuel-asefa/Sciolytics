@@ -5,6 +5,10 @@
   "installCommand": "npm install --no-fund --no-audit",
   "rewrites": [
     {
+      "source": "/__/:path*",
+      "destination": "https://sciolytics-fcee6.firebaseapp.com/__/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

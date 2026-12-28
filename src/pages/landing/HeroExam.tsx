@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bookmark, Check, X } from 'lucide-react';
-import type { BankStats } from './bank';
+import type { Question } from '../../data/questionBank';
+import QuestionText from '../../components/QuestionText';
+import { BANK_SIZE } from './bank';
 
 /**
  * Exam card that works through real questions by itself. The first click hands
  * it over: from then on it waits for the visitor.
  */
-export default function HeroExam({ stats }: { stats: BankStats | null }) {
+export default function HeroExam({ demo }: { demo: Question[] }) {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [score, setScore] = useState({ right: 0, total: 0 });
@@ -15,7 +17,6 @@ export default function HeroExam({ stats }: { stats: BankStats | null }) {
   const box = useRef<HTMLDivElement>(null);
   const visible = useRef(true);
 
-  const demo = stats?.demo ?? [];
   const q = demo.length ? demo[idx % demo.length] : undefined;
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export default function HeroExam({ stats }: { stats: BankStats | null }) {
         </div>
         {q ? (
           <div className="exam-body" key={q.id}>
-            <p className="exam-q">{q.question}</p>
+            <p className="exam-q"><QuestionText text={q.question} event={q.event} /></p>
             <div className="exam-opts" role="radiogroup" aria-label="Answer choices">
               {q.options!.map((o, i) => {
                 const isRight = picked && o === q.correctAnswer;
@@ -102,8 +103,8 @@ export default function HeroExam({ stats }: { stats: BankStats | null }) {
       </div>
       <div className="exam-score">
         <span className="exam-score-label">{score.total ? 'Your score' : 'In the bank'}</span>
-        <b className="ui-tnum">{score.total ? <>{score.right}<small>/{score.total}</small></> : stats ? stats.questions.toLocaleString() : '…'}</b>
-        <span className="exam-score-sub">{score.total ? 'so far' : 'real questions'}</span>
+        <b className="ui-tnum">{score.total ? <>{score.right}<small>/{score.total}</small></> : BANK_SIZE.toLocaleString()}</b>
+        <span className="exam-score-sub">{score.total ? 'so far' : 'questions'}</span>
       </div>
     </div>
   );

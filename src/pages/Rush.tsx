@@ -6,12 +6,13 @@ import { useUserData } from '../contexts/UserDataContext';
 import { useToast } from '../components/Toast';
 import Bunsen from '../components/Bunsen';
 import EventCard from '../components/EventCard';
+import QuestionText from '../components/QuestionText';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import { PageHead } from '../components/PageHead';
 import { EVENTS, eventMeta } from '../lib/events';
 import { readSavedDivision } from '../lib/division';
 import { firestoreService } from '../services/firestoreService';
-import { questionService } from '../services/questionService';
+import { fitsRush, questionService } from '../services/questionService';
 import { studyService } from '../services/studyService';
 import type { Question } from '../data/questionBank';
 import './Rush.css';
@@ -69,15 +70,14 @@ export default function Rush() {
 
   const sizes = useMemo(() => {
     if (!ready) return {};
-    const out: Record<string, number> = {};
-    questionService.getAllQuestions().forEach(q => {
-      if (q.type === 'MCQ' && q.options?.includes(q.correctAnswer) && q.question.length < 320 && (division === 'Both' || q.division === 'Both' || q.division === division)) out[q.event] = (out[q.event] ?? 0) + 1;
-    });
-    return out;
+    return Object.fromEntries(EVENTS.map(e => [e.name, questionService.rows(e.name)
+      .reduce((n, [, div, , , , short]) => (division === 'Both' || div === 'Both' || div === division ? n + short : n), 0)])) as Record<string, number>;
   }, [ready, division]);
 
-  const start = (name: string) => {
-    const pool = questionService.getQuestions({ event: name, type: 'MCQ', division }).filter(q => q.options?.includes(q.correctAnswer) && q.question.length < 320);
+  const start = async (name: string) => {
+    let pool: Question[];
+    try { pool = (await questionService.fetchQuestions({ event: name, type: 'MCQ', division })).filter(fitsRush); }
+    catch { toast('Could not load the questions. Check your connection and try again.', 'error'); return; }
     if (pool.length < 5) { toast('Not enough multiple choice questions for a rush in this event', 'info'); return; }
     setEvent(name);
     setDeck(pool);
@@ -182,7 +182,7 @@ export default function Rush() {
         <span className="rush-bar"><i style={{ width: `${(time / MAX_SEC) * 100}%` }} className={time <= 15 ? 'is-low' : ''} /></span>
         <article className="rush-card" key={q.id}>
           <span className="ui-chip ui-chip-event">{q.subtopic}</span>
-          <h2>{q.question}</h2>
+          <h2><QuestionText text={q.question} event={q.event} /></h2>
           <div className="rush-opts">
             {q.options!.map((o, n) => {
               const isRight = !!picked && o === q.correctAnswer;
@@ -227,7 +227,7 @@ export default function Rush() {
           <section>
             <div className="section-head"><h2>What you missed</h2><button className="ui-btn ui-btn-outline ui-btn-sm" onClick={toCards}><Layers size={15} /> Make flashcards</button></div>
             <div className="rush-missed">
-              {missed.map(m => <article key={m.q.id}><p>{m.q.question}</p><span className="is-wrong"><X size={14} strokeWidth={3} />{m.answer}</span><span className="is-right"><Check size={14} strokeWidth={3} />{m.q.correctAnswer}</span></article>)}
+              {missed.map(m => <article key={m.q.id}><p><QuestionText text={m.q.question} event={m.q.event} /></p><span className="is-wrong"><X size={14} strokeWidth={3} />{m.answer}</span><span className="is-right"><Check size={14} strokeWidth={3} />{m.q.correctAnswer}</span></article>)}
             </div>
           </section>
         )}

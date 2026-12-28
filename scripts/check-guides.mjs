@@ -9,7 +9,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...p) => path.join(root, ...p);
 const { parseGuide, parseDeck, guideWords } = await import(at('src/lib/guideFormat.ts'));
-const { questionBank } = await import(at('src/data/questionBank.ts'));
+const { BANK_INDEX } = await import(at('src/data/bank/index.ts'));
 const { PICTURES } = await import(at('src/data/guides/media.ts'));
 
 const eventsSrc = readFileSync(at('src/lib/events.ts'), 'utf8');
@@ -19,13 +19,13 @@ const problems = [];
 const warn = [];
 const counts = {};
 const cardIds = new Set();
-const questionIds = new Set(questionBank.map(q => q.id));
 const usedPictures = new Set();
 const report = [];
 
 for (const { name, id } of events) {
   const bad = msg => problems.push(`${id}: ${msg}`);
-  const questions = questionBank.filter(q => q.event === name).length;
+  const questions = (BANK_INDEX[id] ?? []).reduce((n, row) => n + row[4], 0);
+  if (!questions) bad('no questions. Run `npm run questions` first');
   const textFile = at('src/data/guides/text', `${id}.md`);
   const deckFile = at('src/data/guides/cards', `${id}.txt`);
   if (!existsSync(textFile)) { bad('no guide file'); continue; }
@@ -66,7 +66,6 @@ for (const { name, id } of events) {
   for (const c of cards) {
     if (!/^guide:[\w-]+:[\w-]+$/.test(c.id)) bad(`card id "${c.id}" has characters it should not`);
     if (cardIds.has(c.id)) bad(`card id "${c.id}" is used twice`);
-    if (questionIds.has(c.id)) bad(`card id "${c.id}" is also a question id`);
     cardIds.add(c.id);
     if (!c.topic) bad(`card "${c.id}" has no topic`);
     if (!c.image && fronts.has(c.front)) bad(`two cards ask "${c.front}"`);

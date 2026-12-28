@@ -6,11 +6,13 @@ import { questionService } from '../services/questionService';
 import { studyService, previewInterval, type CardState, type Rating } from '../services/studyService';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import { EVENTS, eventMeta } from '../lib/events';
+import { shuffle, spread } from '../lib/shuffle';
 import { loadDeck, loadDecksFor } from '../data/guides';
 import { questionCard, termCard, type StudyCard } from '../lib/studyCards';
 import { Credit, Inline } from '../components/guide/GuideBlocks';
 import { PICTURES } from '../data/guides/media';
 import Bunsen from '../components/Bunsen';
+import QuestionText from '../components/QuestionText';
 import './Flashcards.css';
 
 const NEW_PER_SESSION = 20;
@@ -27,15 +29,6 @@ const SETS: { id: CardSet; label: string }[] = [
   { id: 'terms', label: 'Key terms' },
   { id: 'questions', label: 'Questions' },
 ];
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
 export default function FlashcardSession() {
   const { slug = '' } = useParams();
@@ -64,23 +57,30 @@ export default function FlashcardSession() {
     if (!uid) return;
     let alive = true;
     setReady(false);
-    const guideId = EVENTS.find(e => e.slug === slug)?.wikiId;
+    const guideId = deckEvent?.wikiId;
     Promise.all([questionService.initialize(), studyService.getCards(uid)])
       .then(async ([, c]) => {
-        const deck = guideId ? await loadDeck(guideId).catch(() => []) : Object.values(await loadDecksFor(Object.keys(c))).flat();
+        const mine = Object.keys(c);
+        const [deck] = await Promise.all([
+          guideId ? loadDeck(guideId).catch(() => []) : loadDecksFor(mine).then(d => Object.values(d).flat()),
+          (deckEvent ? questionService.loadEvent(deckEvent.name) : questionService.loadFor(mine)).catch(console.error),
+        ]);
         if (!alive) return;
         setCards({ ...c });
         setTerms(deck.map(termCard));
       })
       .finally(() => { if (alive) setReady(true); });
     return () => { alive = false; studyService.flushNow(uid); };
-  }, [uid, slug]);
+  }, [uid, deckEvent]);
 
   const pool = useMemo(() => {
     if (!ready) return [] as StudyCard[];
-    const bank = questionService.getAllQuestions().map(questionCard);
-    const questions = slug === 'due' || slug === 'mistakes' ? bank : bank.filter(q => q.event === deckEvent?.name);
+    const questions = deckEvent
+      ? questionService.getQuestions({ event: deckEvent.name }).map(questionCard)
+      : Object.keys(cards).map(id => questionService.getById(id)).filter(q => !!q).map(questionCard);
     return [...terms, ...questions];
+    // cards left out on purpose: rating a card shouldn't rebuild the deck mid-session
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, slug, deckEvent, terms]);
 
   const hasBoth = !!deckEvent && pool.some(c => c.kind === 'term') && pool.some(c => c.kind === 'question');
@@ -98,12 +98,12 @@ export default function FlashcardSession() {
       base = base.filter(x => cards[x.id]?.missed || (cards[x.id]?.lapses ?? 0) > 0);
       q = cram ? shuffle(base) : base.sort((a, b) => (cards[a.id]?.due ?? 0) - (cards[b.id]?.due ?? 0));
     } else if (cram) {
-      q = shuffle(base).slice(0, 50);
+      q = spread(shuffle(base)).slice(0, 50);
     } else {
       const due = base
         .filter(x => cards[x.id] && (cards[x.id].reviews > 0 || cards[x.id].missed) && cards[x.id].due <= now)
         .sort((a, b) => cards[a.id].due - cards[b.id].due);
-      const fresh = slug === 'due' ? [] : shuffle(base.filter(x => !cards[x.id] || (cards[x.id].reviews === 0 && !cards[x.id].missed))).slice(0, NEW_PER_SESSION);
+      const fresh = slug === 'due' ? [] : spread(shuffle(base.filter(x => !cards[x.id] || (cards[x.id].reviews === 0 && !cards[x.id].missed)))).slice(0, NEW_PER_SESSION);
       q = [...due, ...fresh];
     }
     setQueue(q);
@@ -236,7 +236,7 @@ export default function FlashcardSession() {
                 </div>
                 <div className="flash-body">
                   {picture && <img className="flash-picture" src={picture.src} width={picture.width} height={picture.height} alt="Specimen or object to identify" />}
-                  <p className="flash-q">{current.kind === 'term' ? <Inline text={current.front} /> : current.front}</p>
+                  <p className="flash-q">{current.kind === 'term' ? <Inline text={current.front} /> : <QuestionText text={current.front} event={current.event} />}</p>
                   {current.options && (
                     <ol className="flash-opts">
                       {current.options.map((o, i) => <li key={i}><b>{String.fromCharCode(65 + i)}</b>{o}</li>)}

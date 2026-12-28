@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Bookmark as BookmarkIcon, Trash2, Eye, EyeOff, Layers } from 'lucide-react';
 import { PageHead } from '../components/PageHead';
 import Bunsen from '../components/Bunsen';
+import QuestionText from '../components/QuestionText';
 import { useAuth } from '../contexts/AuthContext';
 import { firestoreService, type BookmarkedQuestion } from '../services/firestoreService';
 import { studyService } from '../services/studyService';
@@ -95,7 +96,7 @@ export default function Bookmarks() {
                   <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                     <span className="ev-glyph"><m.icon size={18} /></span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontFamily: 'var(--font-question)', fontSize: 16, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{q.question}</p>
+                      <p style={{ fontFamily: 'var(--font-question)', fontSize: 16, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}><QuestionText text={q.question} event={q.event} /></p>
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
                         <span className="ui-chip ui-chip-event">{q.event}</span>
                         {q.subtopic && <span className="ui-chip">{q.subtopic}</span>}

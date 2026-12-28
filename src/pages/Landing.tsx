@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CalendarCheck, ChartColumn, Handshake } from 'lucide-react';
 import { EVENTS, MIN_QUESTIONS, eventMeta } from '../lib/events';
+import { GUIDE_COUNTS } from '../data/guides/counts';
 import { useGoogleSignIn } from '../lib/useGoogleSignIn';
 import type { Question } from '../data/questionBank';
 import BackgroundRenderer from '../components/BackgroundRenderer';
@@ -16,7 +17,9 @@ import Scene from '../components/Scene';
 import { Underline } from '../components/Scribble';
 import Sticker, { type StickerName } from '../components/Sticker';
 import HeroExam from './landing/HeroExam';
-import { sourceOf, useBank } from './landing/bank';
+import { BANK_SIZE, useSamples } from './landing/bank';
+import { sourceOf } from '../lib/questionText';
+import QuestionText from '../components/QuestionText';
 import {
   BankMock, CalendarMock, CountdownMock, FrqMock, PaceMock, PartnerMock, RosterMock, RushMock,
   StepEvents, StepFix, StepPractice, TopicsMock, TrendMock, WeekMock,
@@ -26,7 +29,7 @@ import './Landing.css';
 // ─── Copy ─────────────────────────────────────────────────────────────────────
 
 const NOTES: { text: string; who: string; role: string; face: ReactNode }[] = [
-  { text: 'Every question tells you which tournament it came from. If we don’t know, we say so.', who: 'Bunsen', role: 'Lab mascot', face: <Bunsen size={52} shadow={false} /> },
+  { text: 'Past questions name the tournament they came from. The ones we wrote ourselves say that too.', who: 'Bunsen', role: 'Lab mascot', face: <Bunsen size={52} shadow={false} /> },
   { text: 'Miss a question once and it turns into a flashcard. It keeps coming back until you stop missing it.', who: 'Beaker', role: 'In charge of review', face: <Buddy kind="beaker" size={52} shadow={false} mood="cheer" /> },
   { text: 'It is free for the whole team, from the captain who runs eight events to the sixth grader who just joined.', who: 'Quartz', role: 'Treasurer, budget of $0', face: <Buddy kind="quartz" size={52} shadow={false} /> },
 ];
@@ -144,7 +147,7 @@ function WallCard({ q }: { q: Question }) {
   return (
     <article className="lp-wall-card" style={{ ['--ev' as string]: m.color }}>
       <header><span className="ev-glyph"><m.icon size={18} /></span><span><b>{q.event}</b>{q.subtopic}</span></header>
-      <p>{q.question}</p>
+      <p><QuestionText text={q.question} event={q.event} /></p>
       {open
         ? <div className="lp-wall-answer"><b>{q.correctAnswer}</b>{q.explanation && <span>{q.explanation}</span>}</div>
         : <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={() => setOpen(true)}>Show answer</button>}
@@ -173,7 +176,7 @@ export default function Landing() {
   const location = useLocation();
   const from = (location.state as { from?: string } | null)?.from;
   const { signIn, signingIn, error } = useGoogleSignIn(from);
-  const stats = useBank();
+  const samples = useSamples();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [allEvents, setAllEvents] = useState(false);
 
@@ -194,8 +197,8 @@ export default function Landing() {
   }, []);
 
   const count = (name: string) => {
-    const n = stats?.byEvent[name] ?? 0;
-    return n >= MIN_QUESTIONS ? `${n} questions` : 'Guide and flashcards';
+    const n = GUIDE_COUNTS[eventMeta(name).wikiId ?? '']?.questions ?? 0;
+    return n >= MIN_QUESTIONS ? `${n.toLocaleString()} questions` : 'Guide and flashcards';
   };
   const events = allEvents ? EVENTS : EVENTS.filter(e => e.kind !== 'Build').slice(0, 12);
 
@@ -214,7 +217,7 @@ export default function Landing() {
               <Link to="/login" className="lp-announce"><span className="ui-new">New</span> Question Rush and the study planner <ArrowRight size={14} /></Link>
               <h1><Underline>Science Olympiad</Underline> practice your whole team will use</h1>
               <p>
-                {stats ? `${stats.questions.toLocaleString()} real questions` : 'Real questions'} from past tournaments, plus flashcards, a study plan
+                {BANK_SIZE.toLocaleString()} practice questions across all {EVENTS.length} events, plus flashcards, a study plan
                 and analytics. Free for Division B and C.
               </p>
               <div className="lp-cta-row">
@@ -231,7 +234,7 @@ export default function Landing() {
               <Sticker name="cards" size={92} className="lp-st lp-st-1" />
               <Sticker name="rush" size={78} className="lp-st lp-st-2" />
               <Sticker name="chart" size={84} className="lp-st lp-st-3" />
-              <HeroExam stats={stats} />
+              <HeroExam demo={samples?.demo ?? []} />
               <Bunsen size={104} className="lp-hero-bunsen" label="Bunsen, the Sciolytics mascot" />
             </div>
           </div>
@@ -241,7 +244,7 @@ export default function Landing() {
         <section className="lp-steps" id="how" aria-label="How it works">
           {[
             { t: 'Pick your events', d: 'Your decks, plan and practice defaults follow the events you compete in.', v: <StepEvents /> },
-            { t: 'Practice real questions', d: 'Timed tests or endless drills, tagged with the tournament each question came from.', v: <StepPractice /> },
+            { t: 'Practice every event', d: 'Timed tests or endless drills, with past tournament questions marked by name.', v: <StepPractice /> },
             { t: 'Fix what costs points', d: 'See your weakest subtopics first and go straight back to them.', v: <StepFix /> },
           ].map((s, i) => (
             <article key={s.t} className="lp-step">
@@ -261,7 +264,7 @@ export default function Landing() {
 
         <Feature
           id="bank" icon={<CircleHelp size={22} />} tone="#1f78c8" label="Question bank"
-          title="Past tournament questions, sorted the way you study"
+          title="Hundreds of questions for every event"
           text="Filter by event, subtopic, division and difficulty, or only the ones you haven’t seen. Cross out choices, mark questions for review and ask why an answer is right."
           cta="Try the question bank" onCta={signIn}
         >
@@ -329,7 +332,7 @@ export default function Landing() {
         <section className="lp-block">
           <div className="lp-center"><h2>Straight from the question bank</h2><p>Different questions every time you load the page. See how many you know.</p></div>
           <div className="lp-wall">
-            {stats ? stats.wall.map(q => <WallCard key={q.id} q={q} />) : Array.from({ length: 6 }, (_, i) => <div key={i} className="ui-skeleton" style={{ height: 180 + (i % 3) * 40, borderRadius: 32, marginBottom: 16 }} />)}
+            {samples ? samples.wall.map(q => <WallCard key={q.id} q={q} />) : Array.from({ length: 6 }, (_, i) => <div key={i} className="ui-skeleton" style={{ height: 180 + (i % 3) * 40, borderRadius: 32, marginBottom: 16 }} />)}
           </div>
         </section>
 

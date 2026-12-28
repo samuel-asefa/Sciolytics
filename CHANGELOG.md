@@ -2,6 +2,20 @@
 
 All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-28
+
+### Questions
+- The bank grew from 1,692 to 26,529 questions, with at least 670 for each of the 33 events
+- Every event now has easy, medium and hard questions, in both multiple choice and free response
+- 24,837 of them are original, marked "Sciolytics original". Past tournament questions still name their tournament
+- Practice for every 2027 Codebusters cipher, including cryptarithms
+- One test asks about each fact once before it comes back to any of them
+
+### Improved
+- Pages download only the event you pick, not the whole question bank
+- Code and ciphers use a fixed-width font everywhere questions appear
+- A clear message when questions cannot be downloaded
+
 ## [2.0.1] - 2026-12-28
 
 ### Security

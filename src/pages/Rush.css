@@ -31,7 +31,7 @@
 .rush-bar i.is-low { background-color: var(--danger); }
 .rush-card { padding: 26px 28px 28px; border: 2px solid var(--border-color); border-radius: 24px; background: var(--bg-white); animation: rushIn 0.22s var(--ease-out); }
 @keyframes rushIn { from { transform: translateX(26px); opacity: 0; } }
-.rush-card h2 { font-family: var(--font-question); font-size: 20px; font-weight: 400; letter-spacing: 0; line-height: 1.55; margin: 16px 0 22px; text-wrap: pretty; }
+.rush-card h2 { font-family: var(--font-question); font-size: 20px; font-weight: 400; letter-spacing: 0; line-height: 1.55; margin: 16px 0 22px; white-space: pre-wrap; text-wrap: pretty; }
 .rush-opts { display: grid; gap: 10px; }
 .runner-like { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 16px; border: 2px solid var(--border-color); border-radius: 14px; background: var(--bg-white); color: inherit; font-family: var(--font-question); font-size: 16px; line-height: 1.4; text-align: left; }
 .runner-like:not(:disabled):hover { background: var(--bg-gray); border-color: var(--border-strong); }

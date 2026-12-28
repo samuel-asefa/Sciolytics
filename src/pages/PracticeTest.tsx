@@ -23,12 +23,13 @@ export default function PracticeTest() {
     const configStr = sessionStorage.getItem('testConfig');
     if (!configStr) { navigate('/practice', { replace: true }); return; }
 
-    questionService.initialize().then(() => {
-      const config: QuestionFilter = JSON.parse(configStr);
-      if (sessionStorage.getItem('unansweredOnly') === 'true') {
-        try { config.excludeIds = JSON.parse(sessionStorage.getItem('answeredIds') || '[]'); } catch { /* ignore */ }
-      }
-      const loaded = questionService.getQuestions(config);
+    let alive = true;
+    const config: QuestionFilter = JSON.parse(configStr);
+    if (sessionStorage.getItem('unansweredOnly') === 'true') {
+      try { config.excludeIds = JSON.parse(sessionStorage.getItem('answeredIds') || '[]'); } catch { /* ignore */ }
+    }
+    questionService.fetchQuestions(config).then(loaded => {
+      if (!alive) return;
       if (loaded.length === 0) {
         toast('No questions found for those filters', 'error');
         navigate('/practice', { replace: true });
@@ -38,6 +39,10 @@ export default function PracticeTest() {
       setTimeLimit(unlimited ? null : parseInt(sessionStorage.getItem('timeLimit') || '10', 10) * 60);
       setTitle(config.ids ? 'Retry missed questions' : `${config.event ?? 'Practice'}${config.subtopic ? ` · ${config.subtopic}` : ''}${unlimited ? ' · Endless' : ''}`);
       setQuestions(loaded);
+    }).catch(() => {
+      if (!alive) return;
+      toast('Could not load the questions. Check your connection and try again.', 'error');
+      navigate('/practice', { replace: true });
     });
 
     if (currentUser?.uid) {
@@ -45,6 +50,7 @@ export default function PracticeTest() {
         .then(b => setBookmarkedIds(new Set(b.map(x => x.id))))
         .catch(console.error);
     }
+    return () => { alive = false; };
   }, [navigate, currentUser?.uid, toast]);
 
   if (questions.length === 0) return <PageLoadingScreen loading label="Building your test" />;

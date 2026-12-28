@@ -13,7 +13,7 @@ import Sticker from '../components/Sticker';
 import { EVENTS } from '../lib/events';
 import { loadDecksFor } from '../data/guides';
 import { GUIDE_COUNTS } from '../data/guides/counts';
-import type { ConceptCard } from '../lib/guideFormat';
+import { isConceptId, type ConceptCard } from '../lib/guideFormat';
 import './Flashcards.css';
 
 interface DeckStats { total: number; terms: number; questions: number; due: number; mastered: number; seen: number }
@@ -49,15 +49,15 @@ export default function Flashcards() {
     };
     for (const e of EVENTS) {
       const terms = GUIDE_COUNTS[e.wikiId ?? '']?.cards ?? 0;
-      const d = decks[e.name] = { total: terms, terms, questions: 0, due: 0, mastered: 0, seen: 0 };
+      const questions = ready ? questionService.rows(e.name).reduce((n, r) => n + r[4], 0) : 0;
+      const d = decks[e.name] = { total: terms + questions, terms, questions, due: 0, mastered: 0, seen: 0 };
       started[e.wikiId ?? '']?.forEach(c => count(d, c.id));
     }
-    (ready ? questionService.getAllQuestions() : []).forEach(q => {
-      const d = (decks[q.event] ??= { total: 0, terms: 0, questions: 0, due: 0, mastered: 0, seen: 0 });
-      d.total += 1;
-      d.questions += 1;
-      count(d, q.id);
-    });
+    // Question cards the student has met. Their event is in the id, so no questions are loaded here.
+    if (ready) for (const id of Object.keys(cards)) {
+      const d = isConceptId(id) ? undefined : decks[questionService.eventOfId(id) ?? ''];
+      if (d) count(d, id);
+    }
     const totals = Object.values(decks).reduce(
       (a, d) => ({ due: a.due + d.due, mastered: a.mastered + d.mastered, seen: a.seen + d.seen }),
       { due: 0, mastered: 0, seen: 0 }
@@ -80,7 +80,7 @@ export default function Flashcards() {
 
   return (
     <div className="ui-page flash-home">
-      <PageHead icon={Layers} title="Flashcards">Key terms from every guide, plus real tournament questions. The cards you miss come back sooner.</PageHead>
+      <PageHead icon={Layers} title="Flashcards">Key terms from every guide, plus every question in the bank. The cards you miss come back sooner.</PageHead>
 
       <section className="flash-hero">
         <Link to="/flashcards/due" className="flash-hero-main">
@@ -116,7 +116,7 @@ export default function Flashcards() {
               key={e.name}
               event={e}
               to={`/flashcards/${e.slug}`}
-              meta={d.terms && d.questions >= 5 ? <>{d.terms} key terms<br />{d.questions} questions</> : `${d.total} cards`}
+              meta={d.terms && d.questions >= 5 ? <>{d.terms} key terms<br />{d.questions.toLocaleString()} questions</> : `${d.total} cards`}
               action={d.due > 0 ? `${d.due} due` : d.seen ? 'Study' : 'Start'}
               progress={d.seen ? Math.round((d.mastered / d.total) * 100) : undefined}
             />

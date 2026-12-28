@@ -1,4 +1,7 @@
-import { questionBank as staticQuestionBank, getSubtopicList, type Question } from '../data/questionBank';
+import type { Question } from '../data/questionBank';
+import { BANK_INDEX, BANK_TOTAL, PAST_PREFIX, type BankRow } from '../data/bank';
+import { EVENTS, eventMeta } from '../lib/events';
+import { shuffle, spread } from '../lib/shuffle';
 import { firestoreService } from './firestoreService';
 
 export interface QuestionFilter {
@@ -23,29 +26,84 @@ export interface UserProgress {
   favorites: string[];
 }
 
-let combinedQuestionBank: Question[] = [...staticQuestionBank];
-let isInitialized = false;
+type Stored = Omit<Question, 'event'>;
+
+/** One file per event, fetched only when a page needs that event's questions. */
+const files = import.meta.glob<Stored[]>(['../data/bank/*.json', '!../data/bank/landing.json'], { import: 'default' });
+const nameOfId = new Map(EVENTS.filter(e => e.wikiId).map(e => [e.wikiId!, e.name]));
+
+const loading = new Map<string, Promise<Question[]>>();
+/** Every question loaded so far */
+const byId = new Map<string, Question>();
+const byEvent = new Map<string, Question[]>();
+/** Questions published from the test editor. They live in Firestore, not in the files. */
+let official: Question[] = [];
+let ready: Promise<void> | null = null;
+
+/** Which event a question belongs to, told from its id alone. */
+function eventOfId(id: string): string | undefined {
+  const past = PAST_PREFIX[id.replace(/_[^_]+$/, '')];
+  return nameOfId.get(past ?? id.slice(0, id.lastIndexOf('-'))) ?? official.find(q => q.id === id)?.event;
+}
+
+function loadEvent(event: string): Promise<Question[]> {
+  const known = loading.get(event);
+  if (known) return known;
+  const file = files[`../data/bank/${eventMeta(event).wikiId}.json`];
+  const job = Promise.all([file ? file() : Promise.resolve([]), questionService.initialize()]).then(([rows]) => {
+    const all = [...rows.map(q => ({ ...q, event })), ...official.filter(q => q.event === event)];
+    byEvent.set(event, all);
+    all.forEach(q => byId.set(q.id, q));
+    return all;
+  });
+  loading.set(event, job);
+  // A failed download can be tried again
+  job.catch(() => loading.delete(event));
+  return job;
+}
+
+/** Short enough to read against the clock */
+export const fitsRush = (q: Question) =>
+  q.type === 'MCQ' && !!q.options?.includes(q.correctAnswer) && q.question.length < 320 && q.options.every(o => o.length < 170);
 
 export const questionService = {
-  async initialize() {
-    if (isInitialized) return;
-    try {
-      const officialQuestions = await firestoreService.getOfficialQuestions();
-      combinedQuestionBank = [...staticQuestionBank, ...officialQuestions];
-      isInitialized = true;
-    } catch (err) {
-      console.error('Failed to load official questions:', err);
-      // Fallback to just static bank
-      combinedQuestionBank = [...staticQuestionBank];
-    }
+  /** Loads the questions published from the test editor. The bank's own files load per event. */
+  initialize(): Promise<void> {
+    return (ready ??= firestoreService.getOfficialQuestions().then(
+      qs => { official = qs; },
+      err => { console.error('Failed to load official questions:', err); ready = null; },
+    ));
   },
 
-  getAllQuestions(): Question[] {
-    return combinedQuestionBank;
+  loadEvent,
+  eventOfId,
+
+  /** Loads the events these questions come from. */
+  async loadFor(ids: string[]): Promise<void> {
+    await this.initialize();
+    const events = new Set(ids.map(eventOfId).filter((e): e is string => !!e));
+    await Promise.all([...events].map(loadEvent));
   },
 
+  /** How many questions there are, without loading any of them */
+  total: () => BANK_TOTAL + official.length,
+
+  /** How many questions an event has of each kind, without loading them */
+  rows(event: string): BankRow[] {
+    const own = official.filter(q => q.event === event).map((q): BankRow => [q.subtopic, q.division, q.type, q.difficulty, 1, fitsRush(q) ? 1 : 0]);
+    return [...(BANK_INDEX[eventMeta(event).wikiId ?? ''] ?? []), ...own];
+  },
+
+  /** Loads what the filter needs, then picks from it. */
+  async fetchQuestions(filter: QuestionFilter): Promise<Question[]> {
+    if (filter.ids?.length) await this.loadFor(filter.ids);
+    else if (filter.event) await loadEvent(filter.event);
+    return this.getQuestions(filter);
+  },
+
+  /** Picks from the questions loaded so far, in random order. */
   getQuestions(filter: QuestionFilter = {}): Question[] {
-    let questions = [...combinedQuestionBank];
+    let questions = filter.event ? [...(byEvent.get(filter.event) ?? [])] : [...byId.values()];
 
     if (filter.ids && filter.ids.length) {
       const wanted = new Set(filter.ids);
@@ -55,27 +113,18 @@ export const questionService = {
       const skip = new Set(filter.excludeIds);
       questions = questions.filter(q => !skip.has(q.id));
     }
-    if (filter.event) questions = questions.filter(q => q.event === filter.event);
     if (filter.subtopic && filter.event) questions = questions.filter(q => q.subtopic === filter.subtopic);
     if (filter.division && filter.division !== 'Both') questions = questions.filter(q => q.division === filter.division || q.division === 'Both');
     if (filter.type && filter.type !== 'All') questions = questions.filter(q => q.type === filter.type);
     if (filter.difficulty && filter.difficulty !== 'All') questions = questions.filter(q => q.difficulty === filter.difficulty);
 
-    // Fisher–Yates: an unbiased shuffle (sort(() => Math.random() - 0.5) is skewed)
-    for (let i = questions.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [questions[i], questions[j]] = [questions[j], questions[i]];
-    }
+    questions = spread(shuffle(questions));
     if (filter.limit) questions = questions.slice(0, filter.limit);
     return questions;
   },
 
   getById(id: string): Question | undefined {
-    return combinedQuestionBank.find(q => q.id === id);
-  },
-
-  getSubtopics(event: string): string[] {
-    return getSubtopicList(event);
+    return byId.get(id);
   },
 
   getProgress(): UserProgress {

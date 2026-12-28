@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { studyService } from '../services/studyService';
 import { useToast } from '../components/Toast';
 import type { ReviewItem } from '../components/TestRunner';
+import QuestionText from '../components/QuestionText';
 import Bunsen from '../components/Bunsen';
 import { AccuracyBar } from '../components/StudyBits';
 import './PracticeResults.css';
@@ -163,7 +164,7 @@ export default function PracticeResults() {
                     {item.isCorrect === true ? <Check size={15} strokeWidth={3} /> : item.isCorrect === false ? <X size={15} strokeWidth={3} /> : <Minus size={15} strokeWidth={3} />}
                   </span>
                   <span className="review-num ui-tnum">{i + 1}</span>
-                  <span className="review-q">{q.question}</span>
+                  <span className="review-q">{isOpen ? <QuestionText text={q.question} event={q.event} /> : q.question}</span>
                   {item.flagged && <Flag size={14} fill="currentColor" className="review-flag" aria-label="Marked for review" />}
                   {!!item.seconds && <span className="review-time ui-tnum">{fmt(item.seconds)}</span>}
                   <ChevronDown size={16} className="review-chev" />

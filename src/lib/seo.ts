@@ -19,7 +19,7 @@ export interface PageMeta {
 export const HOME: PageMeta = {
   path: '/',
   title: 'Sciolytics | Free Science Olympiad Practice Tests, Flashcards & Analytics',
-  description: 'Sciolytics is a free Science Olympiad study platform: real tournament questions, AI-graded free response, flashcards, cheat sheets, event wikis, team tools and deep analytics for Division B and C.',
+  description: 'Sciolytics is a free Science Olympiad study platform: practice questions for every event, AI-graded free response, flashcards, cheat sheets, event wikis, team tools and deep analytics for Division B and C.',
   heading: 'Sciolytics: free Science Olympiad practice',
 };
 

@@ -1,5 +1,5 @@
 /**
- * Flashcards come from two places: real tournament questions in the bank, and the concept
+ * Flashcards come from two places: questions in the bank, and the concept
  * decks that go with each event guide. Both use the same review schedule, keyed by card id.
  */
 import type { Question } from '../data/questionBank';
@@ -16,6 +16,8 @@ export interface StudyCard {
   image?: string;
   back: string;
   note?: string;
+  /** Cards about the same fact share a number */
+  group?: number;
 }
 
 /** Multiple choice questions that only make sense with their options get them on the front of the card. */
@@ -31,6 +33,7 @@ export const questionCard = (q: Question): StudyCard => ({
   options: needsOptions(q) ? q.options : undefined,
   back: q.correctAnswer,
   note: q.explanation,
+  group: q.group,
 });
 
 const eventOfGuide = new Map(EVENTS.filter(e => e.wikiId).map(e => [e.wikiId!, e.name]));

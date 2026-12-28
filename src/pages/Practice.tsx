@@ -12,6 +12,7 @@ import EventArt from '../components/EventArt';
 import Bunsen from '../components/Bunsen';
 import { PageHead } from '../components/PageHead';
 import type { Question } from '../data/questionBank';
+import type { BankRow } from '../data/bank';
 import { readSavedDivision, resolveDivision, saveDivision, type DivisionSource } from '../lib/division';
 import './Practice.css';
 
@@ -30,6 +31,8 @@ export default function Practice() {
   const uid = currentUser?.uid ?? '';
 
   const [loadingQuestions, setLoadingQuestions] = useState(true);
+  /** The picked event's questions, needed only to leave out the ones already answered */
+  const [loaded, setLoaded] = useState<{ event: string; questions: Question[] } | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<string | null>(location.state?.selectedEvent || null);
   const [numQuestions, setNumQuestions] = useState(10);
   const [timeLimit, setTimeLimit] = useState(10);
@@ -89,59 +92,52 @@ export default function Practice() {
     saveDivision(uid, d.toUpperCase() as 'B' | 'C').catch(err => console.warn('Could not save division:', err));
   };
 
-  const allQuestions = useMemo<Question[]>(() => (loadingQuestions ? [] : questionService.getAllQuestions()), [loadingQuestions]);
+  useEffect(() => {
+    if (!selectedEvent) return;
+    let alive = true;
+    questionService.loadEvent(selectedEvent)
+      .then(questions => { if (alive) setLoaded({ event: selectedEvent, questions }); })
+      .catch(console.error); // the counts still show, and starting a test tries again
+    return () => { alive = false; };
+  }, [selectedEvent]);
 
-  const subtopicsMap = useMemo(() => {
-    const map: Record<string, Set<string>> = {};
-    allQuestions.forEach(q => {
-      (map[q.event] ??= new Set());
-      if (q.subtopic) map[q.event].add(q.subtopic);
-    });
-    const result: Record<string, string[]> = {};
-    for (const event in map) result[event] = Array.from(map[event]).sort();
-    return result;
-  }, [allQuestions]);
+  /** How many questions each event has of each kind. No questions are loaded for this. */
+  const rows = useMemo<Record<string, BankRow[]>>(
+    () => (loadingQuestions ? {} : Object.fromEntries(EVENTS.map(e => [e.name, questionService.rows(e.name)]))),
+    [loadingQuestions]
+  );
 
-  const availableSubtopics = selectedEvent ? subtopicsMap[selectedEvent] || [] : [];
+  /** Answered questions by event, so "Only unanswered" can count every card without loading its questions */
+  const answeredByEvent = useMemo(() => {
+    const map: Record<string, number> = {};
+    if (!loadingQuestions) answeredIds.forEach(id => { const e = questionService.eventOfId(id); if (e) map[e] = (map[e] ?? 0) + 1; });
+    return map;
+  }, [answeredIds, loadingQuestions]);
 
-  const passes = (q: Question, ignoreEvent = false, ignoreSubtopic = false) => {
-    if (!ignoreEvent && selectedEvent && q.event !== selectedEvent) return false;
-    if (!ignoreSubtopic && selectedSubtopic !== 'All Subtopics' && q.subtopic !== selectedSubtopic) return false;
-    if (division !== 'both' && q.division !== division.toUpperCase() && q.division !== 'Both') return false;
-    if (difficulty !== 'All' && q.difficulty !== difficulty) return false;
-    if (questionType === 'mcq' && q.type !== 'MCQ') return false;
-    if (questionType === 'frq' && q.type !== 'FRQ') return false;
-    if (unansweredOnly && q.id && answeredIds.has(q.id)) return false;
-    return true;
+  type Kind = { subtopic: string; division: Question['division']; type: Question['type']; difficulty: Question['difficulty'] };
+  const passes = (q: Kind, subtopic = selectedSubtopic, level: Diff = difficulty) =>
+    (subtopic === 'All Subtopics' || q.subtopic === subtopic)
+    && (division === 'both' || q.division === 'Both' || q.division === division.toUpperCase())
+    && (level === 'All' || q.difficulty === level)
+    && (questionType === 'mcq-frq' || q.type === (questionType === 'mcq' ? 'MCQ' : 'FRQ'));
+
+  const count = (event: string, subtopic?: string, level?: Diff) => {
+    if (unansweredOnly && loaded?.event === event) return loaded.questions.filter(q => !answeredIds.has(q.id) && passes(q, subtopic, level)).length;
+    return (rows[event] ?? []).reduce((n, [sub, div, type, diff, many]) => (passes({ subtopic: sub, division: div, type, difficulty: diff }, subtopic, level) ? n + many : n), 0);
   };
 
-  const eventCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    allQuestions.forEach(q => { if (passes(q, true, true)) counts[q.event] = (counts[q.event] ?? 0) + 1; });
-    return counts;
+  const totals = useMemo(() => Object.fromEntries(Object.entries(rows).map(([e, r]) => [e, r.reduce((n, x) => n + x[4], 0)])), [rows]);
+
+  const eventCounts = useMemo(() => Object.fromEntries(EVENTS.map(e => {
+    const n = count(e.name, 'All Subtopics');
+    // Exact for the picked event. The rest take away every answered question, so they show the fewest that could be left.
+    return [e.name, unansweredOnly && loaded?.event !== e.name ? Math.max(0, n - (answeredByEvent[e.name] ?? 0)) : n];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allQuestions, division, difficulty, questionType, unansweredOnly, answeredIds]);
+  })) as Record<string, number>, [rows, division, difficulty, questionType, unansweredOnly, answeredIds, answeredByEvent, loaded]);
 
-  const totals = useMemo(() => {
-    const t: Record<string, number> = {};
-    allQuestions.forEach(q => { t[q.event] = (t[q.event] ?? 0) + 1; });
-    return t;
-  }, [allQuestions]);
-
-  const getSubtopicCount = (subtopic: string): number =>
-    allQuestions.filter(q => q.event === selectedEvent && q.subtopic === subtopic && passes(q, false, true)).length;
-
-  const availableCount = useMemo(() => {
-    if (!selectedEvent) return 0;
-    return allQuestions.filter(q => passes(q)).length;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedEvent, selectedSubtopic, division, difficulty, questionType, unansweredOnly, answeredIds, allQuestions]);
-
-  const hardCount = !selectedEvent ? 0 : allQuestions.filter(q => q.event === selectedEvent && q.difficulty === 'Hard'
-    && (selectedSubtopic === 'All Subtopics' || q.subtopic === selectedSubtopic)
-    && (division === 'both' || q.division === division.toUpperCase() || q.division === 'Both')
-    && (questionType === 'mcq-frq' || q.type === (questionType === 'mcq' ? 'MCQ' : 'FRQ'))
-    && !(unansweredOnly && answeredIds.has(q.id))).length;
+  const availableSubtopics = useMemo(() => [...new Set((selectedEvent ? rows[selectedEvent] ?? [] : []).map(r => r[0]))].sort(), [rows, selectedEvent]);
+  const availableCount = selectedEvent ? count(selectedEvent) : 0;
+  const hardCount = selectedEvent ? count(selectedEvent, selectedSubtopic, 'Hard') : 0;
 
   const effectiveCount = Math.max(1, Math.min(numQuestions, availableCount || numQuestions));
 
@@ -234,8 +230,8 @@ export default function Practice() {
   };
 
   const meta = selectedEvent ? eventMeta(selectedEvent) : null;
-  const inBank = selectedEvent ? allQuestions.filter(q => q.event === selectedEvent).length : 0;
-  const otherDivision = division === 'both' ? 0 : inBank - allQuestions.filter(q => q.event === selectedEvent && (q.division === 'Both' || q.division === division.toUpperCase())).length;
+  const inBank = selectedEvent ? totals[selectedEvent] ?? 0 : 0;
+  const otherDivision = division === 'both' || !selectedEvent ? 0 : inBank - (rows[selectedEvent] ?? []).reduce((n, r) => (r[1] === 'Both' || r[1] === division.toUpperCase() ? n + r[4] : n), 0);
   const categories = Object.keys(CATEGORY_SHORT) as EventCategory[];
 
   return (
@@ -260,7 +256,7 @@ export default function Practice() {
           </div>
         }
       >
-        {allQuestions.length.toLocaleString()} questions from real tournaments. Pick an event, set the filters and start.
+        {questionService.total().toLocaleString()} questions, from past tournaments and written by us. Pick an event, set the filters and start.
       </PageHead>
 
       <div className="practice-grid">
@@ -285,14 +281,14 @@ export default function Practice() {
           <div className="ev-grid practice-cards">
             {filteredEvents.map(e => {
               const isFav = favorites.includes(e.name);
-              const count = eventCounts[e.name] ?? 0;
+              const n = eventCounts[e.name] ?? 0;
               return (
                 <EventCard
                   key={e.name}
                   event={e}
                   selected={selectedEvent === e.name}
-                  dimmed={count === 0}
-                  meta={count ? `${count} question${count === 1 ? '' : 's'}` : totals[e.name] ? 'None match your filters' : 'Guide and flashcards'}
+                  dimmed={n === 0}
+                  meta={n ? `${n.toLocaleString()} question${n === 1 ? '' : 's'}` : totals[e.name] ? 'None match your filters' : 'Guide and flashcards'}
                   onClick={() => pickEvent(e.name)}
                   corner={
                     <button
@@ -338,7 +334,7 @@ export default function Practice() {
           {meta && availableCount === 0 && (
             <div className="config-none">
               {inBank === 0 ? (
-                <p><b>No tournament questions for {meta.name} yet.</b> The guide and its flashcards cover the whole event in the meantime.</p>
+                <p><b>No questions for {meta.name} yet.</b> The guide and its flashcards cover the whole event in the meantime.</p>
               ) : otherDivision > 0 && otherDivision === inBank ? (
                 <><p><b>No Division {division.toUpperCase()} questions for {meta.name} yet.</b> There {otherDivision === 1 ? 'is 1' : `are ${otherDivision}`} from the other division. Much of the science is the same, but some will go further than your rules do.</p>
                   <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={() => setDivision('both')}>Show both divisions</button></>
@@ -352,7 +348,7 @@ export default function Practice() {
             <div className="config-field">
               <div className="config-label-row">
                 <span className="ui-label">Questions</span>
-                {selectedEvent && <span className="config-hint ui-tnum">{availableCount} available</span>}
+                {selectedEvent && <span className="config-hint ui-tnum">{availableCount.toLocaleString()} available</span>}
               </div>
               <div className="config-stepper-row">
                 <div className="stepper">
@@ -416,7 +412,7 @@ export default function Practice() {
               <select id="subtopic" className="ui-input" value={selectedSubtopic} onChange={e => setSelectedSubtopic(e.target.value)} disabled={!selectedEvent}>
                 <option>All Subtopics</option>
                 {availableSubtopics.map(s => (
-                  <option key={s} value={s}>{s} ({getSubtopicCount(s)})</option>
+                  <option key={s} value={s}>{s} ({count(selectedEvent!, s)})</option>
                 ))}
               </select>
             </div>

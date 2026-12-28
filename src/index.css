@@ -955,6 +955,8 @@ textarea.ui-input {
 }
 
 .ui-mono { font-family: var(--font-mono); }
+/* Code and ciphers inside a question. */
+.q-code { display: block; margin-top: 10px; font-family: var(--font-mono); font-size: 0.86em; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ui-muted { color: var(--text-secondary); }
 .ui-tnum { font-variant-numeric: tabular-nums; }
 
