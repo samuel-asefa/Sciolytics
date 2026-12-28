@@ -1,3 +1,4 @@
 .wiki-home-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
 .wiki-home-search { flex: 1; min-width: 220px; max-width: 340px; }
 .wiki-home-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.wiki-card-div { display: flex; align-items: center; gap: 5px; }

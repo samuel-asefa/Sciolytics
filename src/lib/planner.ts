@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
-import { eventMeta } from './events';
+import { eventMeta, hasQuestions } from './events';
 
 export type TaskKind = 'practice' | 'cards' | 'read' | 'notes' | 'test' | 'rush' | 'custom';
 
@@ -133,7 +133,7 @@ function makeTask(kind: TaskKind, date: string, event: string, minutes: number):
   const title = {
     practice: `Practice ${event}`,
     cards: `Review ${event} flashcards`,
-    read: `Read the ${event} wiki`,
+    read: `Read the ${event} guide`,
     notes: `Work on the ${event} cheat sheet`,
     test: `Timed ${event} test`,
     rush: `${event} Question Rush`,
@@ -185,8 +185,9 @@ export function buildTasks(p: Pick<StudyPlan, 'testDate' | 'minutesPerDay' | 'we
       const ev = nextEvent(last);
       last = ev;
       const meta = eventMeta(ev);
-      const cycle: [TaskKind, number][] = meta.kind === 'Build'
-        ? [['read', 20], ['notes', 25]]
+      // Events with no question set yet get reading and key-term cards instead of tests
+      const cycle: [TaskKind, number][] = !hasQuestions(meta.name)
+        ? [['read', 20], ['cards', 10], ['notes', 25], ['cards', 10]]
         : [['read', 15], ['practice', 20], ['cards', 10], ['practice', 20], ['rush', 10], ['test', 30]];
       const s = stage.get(ev)!;
       const [kind, min] = cycle[s % cycle.length];

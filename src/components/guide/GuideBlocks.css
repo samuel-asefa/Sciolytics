@@ -1,0 +1,134 @@
+/* ── Guide blocks: formulas, call-outs, worked examples, figures, videos, links ── */
+
+.gd-link { color: var(--primary-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.gd-link:hover { text-decoration-thickness: 2px; }
+
+.wiki-section-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--bg-gray);
+  overflow-wrap: anywhere;
+}
+
+.wiki-section-body :is(sub, sup) { font-size: 0.72em; line-height: 0; }
+
+/* Numbered steps */
+.wiki-list.gd-steps { counter-reset: gd; }
+.wiki-list.gd-steps li { counter-increment: gd; padding-left: 34px; }
+.wiki-list.gd-steps li::before {
+  content: counter(gd);
+  left: 0;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: #fff;
+  background: var(--ev);
+  opacity: 1;
+}
+
+/* Formula line */
+.gd-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin: 0 0 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bg-gray);
+}
+.gd-formula-eq { font-family: var(--font-question); font-size: 19px; line-height: 1.5; }
+.gd-formula-note { font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+
+/* Call-outs */
+.gd-callout { margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; background: var(--c-soft); }
+.gd-callout p { line-height: 1.65; }
+.gd-callout-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--c-ink); }
+.gd-callout.is-tip { --c-soft: var(--success-soft); --c-ink: var(--success-ink); }
+.gd-callout.is-note { --c-soft: var(--primary-softer); --c-ink: var(--primary-ink); }
+.gd-callout.is-warn { --c-soft: var(--warning-soft); --c-ink: var(--warning-ink); }
+.gd-callout.is-mistake { --c-soft: var(--danger-soft); --c-ink: var(--danger-ink); }
+
+/* Worked example */
+.gd-example { margin: 0 0 18px; padding: 16px 18px; border: 2px solid var(--border-color); border-radius: 16px; background: var(--bg-white); }
+.gd-example-head { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.gd-example-q { margin: 6px 0 10px; font-weight: 500; line-height: 1.6; }
+.gd-example ol { list-style: none; display: flex; flex-direction: column; gap: 6px; padding-left: 14px; border-left: 3px solid var(--ev); }
+.gd-example li { line-height: 1.6; }
+
+/* Pictures and drawings */
+.gd-figure { margin: 8px 0 22px; }
+.gd-figure > img { display: block; width: auto; max-width: 100%; height: auto; max-height: 460px; margin: 0 auto; border-radius: 16px; background: #fff; }
+.gd-figure > svg { display: block; width: 100%; height: auto; max-width: 620px; margin: 0 auto; color: var(--text-primary); }
+.gd-drawn { padding: 16px; border: 2px solid var(--border-color); border-radius: 18px; background: var(--bg-white); }
+.gd-figure figcaption { margin: 10px auto 0; max-width: 620px; font-size: 14px; line-height: 1.55; color: var(--text-secondary); text-align: center; }
+.gd-credit { display: block; margin-top: 2px; font-size: 12px; color: var(--text-tertiary); overflow-wrap: anywhere; }
+.gd-credit a { color: inherit; text-underline-offset: 2px; }
+
+/* Shared drawing styles; text stays readable at phone width because drawings are 480 units wide or less */
+.gd-svg text { font-family: var(--font-sans); font-size: 14px; fill: currentColor; }
+.gd-svg .t-s { font-size: 12.5px; }
+.gd-svg .t-m { fill: var(--text-secondary); }
+.gd-svg .t-b { font-weight: 600; }
+.gd-svg .t-w { fill: #fff; }
+.gd-svg .t-d { fill: #1b1b1f; }
+.gd-svg .t-i { font-family: var(--font-question); font-style: italic; }
+.gd-svg .l { stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.gd-svg .l-m { stroke: var(--text-tertiary); stroke-width: 1.5; fill: none; }
+.gd-svg .l-d { stroke-dasharray: 5 5; }
+.gd-svg .l-ev { stroke: var(--ev); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.gd-svg .f-ev { fill: var(--ev); }
+.gd-svg .f-soft { fill: color-mix(in srgb, var(--ev) 16%, var(--bg-white)); }
+.gd-svg .f-mid { fill: color-mix(in srgb, var(--ev) 38%, var(--bg-white)); }
+.gd-svg .f-gray { fill: var(--bg-gray); }
+.gd-svg .f-ink { fill: currentColor; }
+
+/* Videos and links */
+.gd-video {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 10px;
+  padding: 12px 16px;
+  border: 2px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-white);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.gd-video:hover { border-color: var(--border-strong); }
+.gd-video > svg { flex-shrink: 0; color: var(--text-tertiary); }
+.gd-video-icon { flex-shrink: 0; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #fff; background: var(--ev); }
+.gd-video-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.45; }
+.gd-video-text b { font-weight: 500; }
+.gd-video-text span { font-size: 13.5px; color: var(--text-secondary); }
+
+.gd-links { list-style: none; margin: 0 0 18px; border: 2px solid var(--border-color); border-radius: 16px; overflow: hidden; background: var(--bg-white); }
+.gd-links li + li { border-top: 2px solid var(--border-color); }
+.gd-links a { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 16px; color: var(--text-primary); text-decoration: none; line-height: 1.45; }
+.gd-links a:hover { background: var(--bg-gray); }
+.gd-links a > svg { flex-shrink: 0; color: var(--text-tertiary); }
+.gd-links b { display: block; font-weight: 500; }
+.gd-links span span { font-size: 13.5px; color: var(--text-secondary); }
+
+@media (max-width: 820px) {
+  .gd-formula-eq { font-size: 17px; }
+  .gd-drawn { padding: 12px 8px; }
+  .gd-drawn figcaption { padding: 0 6px; }
+}
+
+@media print {
+  .gd-video, .gd-links { break-inside: avoid; }
+}
+
+/* Code and letter grids: keep the spacing, scroll sideways inside the box on a phone. */
+.gd-code { margin: 14px 0 20px; padding: 14px 16px; border-radius: 14px; background: var(--bg-gray); overflow-x: auto; font-size: 14px; line-height: 1.6; }
+.wiki-section-body .gd-code code { font-family: var(--font-mono); font-size: inherit; background: none; padding: 0; border-radius: 0; white-space: pre; }

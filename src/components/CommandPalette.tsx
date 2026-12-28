@@ -8,7 +8,8 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { EVENTS } from '../lib/events';
+import { EVENTS, hasQuestions } from '../lib/events';
+import { BLURBS } from '../data/guides';
 
 interface Command {
   id: string;
@@ -42,7 +43,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       { id: 'p-teams', label: 'Teams', group: 'Pages', icon: Users, run: go('/teams'), requiresAuth: true, keywords: 'roster club' },
       { id: 'p-community', label: 'Community tests', group: 'Pages', icon: Globe, run: go('/community'), requiresAuth: true },
       { id: 'p-create', label: 'Create a test', group: 'Pages', icon: PlusSquare, run: go('/create'), requiresAuth: true, keywords: 'editor import ai' },
-      { id: 'p-wiki', label: 'Event wiki', group: 'Pages', icon: BookOpen, run: go('/wiki'), keywords: 'rules notes' },
+      { id: 'p-wiki', label: 'Event wiki', group: 'Pages', icon: BookOpen, run: go('/wiki'), keywords: 'guides rules notes' },
       { id: 'p-flash', label: 'Flashcards', group: 'Pages', icon: Layers, run: go('/flashcards'), requiresAuth: true, keywords: 'review memorize' },
       { id: 'p-cheat', label: 'Cheat sheets', group: 'Pages', icon: FileText, run: go('/cheatsheets'), requiresAuth: true, keywords: 'notes binder print' },
       { id: 'p-bookmarks', label: 'Bookmarks', group: 'Pages', icon: Bookmark, run: go('/bookmarks'), requiresAuth: true, keywords: 'saved' },
@@ -55,7 +56,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       { id: 'p-join', label: 'Join the team', group: 'Pages', icon: HeartHandshake, run: go('/join') },
     ];
 
-    const practice: Command[] = EVENTS.map(e => ({
+    const practice: Command[] = EVENTS.filter(e => hasQuestions(e.name)).map(e => ({
       id: `e-${e.slug}`,
       label: e.name,
       group: 'Practice' as const,
@@ -70,14 +71,15 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     const study: Command[] = EVENTS.flatMap(e => [
       ...(e.wikiId ? [{
         id: `w-${e.slug}`,
-        label: `${e.name} wiki`,
+        label: `${e.name} guide`,
         group: 'Study' as const,
         icon: BookOpen,
         color: e.color,
-        hint: 'Wiki',
+        hint: 'Guide',
+        keywords: `wiki ${e.category} division ${e.divisions.join(' ')} ${BLURBS[e.wikiId]}`,
         run: go(`/wiki/${e.wikiId}`),
       }] : []),
-      ...(e.kind !== 'Build' ? [{
+      ...(e.wikiId ? [{
         id: `f-${e.slug}`,
         label: `${e.name} flashcards`,
         group: 'Study' as const,

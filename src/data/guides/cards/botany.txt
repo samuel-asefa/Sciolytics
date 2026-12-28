@@ -1,0 +1,78 @@
+# Cells and tissues
+plant-only :: Three structures plant cells have that animal cells lack :: Cell wall, large central vacuole and chloroplasts.
+parenchyma :: Which ground tissue is living, thin-walled and does photosynthesis and storage? :: Parenchyma.
+sclerenchyma :: Which support tissue is dead and hardened with lignin? :: Sclerenchyma: fibers and sclereids. :: The grit in a pear is made of sclereids.
+collenchyma :: What makes celery strings bendy but strong? :: Collenchyma, living cells with unevenly thick walls.
+xylem :: What does xylem carry, and which way? :: Water and minerals, upward from the roots. :: Tracheids and vessel elements are dead when working.
+phloem :: What does phloem carry, and which way? :: Sugars, from source to sink in any direction. :: Sieve-tube elements are kept alive by companion cells.
+cambium :: What does the vascular cambium make? :: Xylem toward the inside and phloem toward the outside.
+casparian :: What does the Casparian strip do? :: Blocks water from slipping between endodermis cells, so it must cross a membrane that controls what gets in.
+root-zones :: Name the root tip zones from the tip up. :: Root cap, cell division, elongation, maturation.
+root-hairs :: In which root zone do root hairs grow? :: Zone of maturation.
+# Monocots and eudicots
+mono-stem :: Where are vascular bundles in a monocot stem? :: Scattered. :: In a eudicot stem they form a ring.
+mono-flower :: Flower parts in multiples of three point to which group? :: Monocots. :: Fours or fives mean eudicot.
+eudicot-root :: What does xylem look like in a eudicot root? :: An X or star in the center, with phloem between the arms.
+mono-pollen :: How many openings does eudicot pollen have? :: Three. Monocot pollen has one.
+# Modified parts
+potato :: A potato is which organ? :: A stem (a tuber). Its eyes are buds.
+onion :: An onion is mostly which organ? :: Leaves, on a short stem (a bulb).
+cactus-spine :: A cactus spine is a modified what? :: Leaf.
+rose-prickle :: Do roses have thorns? :: No, prickles, which grow from the epidermis. True thorns are modified stems.
+ginger :: Ginger is which kind of stem? :: A rhizome.
+# Transport
+cohesion-tension :: Explain how water climbs a tree. :: Transpiration pulls water out of the leaves, and cohesion and adhesion keep the column unbroken all the way to the roots.
+water-potential :: Which way does water move in terms of water potential? :: From higher Ψ to lower (more negative) Ψ. :: Ψ = Ψ~s~ + Ψ~p~
+solute-potential :: Formula for solute potential :: Ψ~s~ = −iCRT
+stomata-open :: What makes stomata open? :: Guard cells take in K^+^, water follows, and the swollen cells bow apart.
+aba :: Which hormone closes stomata in drought? :: Abscisic acid.
+pressure-flow :: What pushes sap through phloem? :: Pressure. Sugar loaded at the source draws in water, and the sap flows to the sink.
+guttation :: What is guttation? :: Drops of xylem sap forced out of leaf edges by root pressure, usually at night.
+# Photosynthesis
+light-where :: Where do the light reactions and Calvin cycle happen? :: Light reactions in the thylakoid membrane, Calvin cycle in the stroma.
+oxygen-source :: Where does the oxygen from photosynthesis come from? :: Splitting water at photosystem II.
+rubisco :: What does rubisco do? :: Attaches CO~2~ to RuBP, the first step of the Calvin cycle.
+c4 :: How do C~4~ plants avoid photorespiration? :: They fix CO~2~ in mesophyll cells and release it to rubisco in bundle sheath cells. :: Corn, sugarcane
+cam :: How do CAM plants avoid photorespiration? :: They open stomata at night and store CO~2~ as malic acid for the day. :: Cacti, pineapple
+p680 :: Which photosystem is P680 and which is P700? :: P680 is photosystem II, P700 is photosystem I. :: II works first.
+# Hormones
+auxin :: Main effects of auxin :: Cell elongation, apical dominance and bending toward light.
+gibberellin :: Main effects of gibberellins :: Stem elongation and seed germination.
+cytokinin :: Main effects of cytokinins :: Cell division and slower aging.
+ethylene :: Which plant hormone is a gas, and what does it do? :: Ethylene. It ripens fruit and causes leaf drop.
+phytochrome :: What does phytochrome do? :: Senses red and far-red light, which lets plants measure night length.
+short-day :: A short-day plant really responds to what? :: A long, unbroken night.
+# Reproduction
+double-fert :: What is double fertilization? :: One sperm makes the zygote (2n), the other joins two polar nuclei to make endosperm (3n).
+carpel :: Name the three parts of a carpel. :: Stigma, style and ovary.
+stamen :: Name the two parts of a stamen. :: Anther and filament.
+monoecious :: Monoecious or dioecious: holly has male and female plants. :: Dioecious. :: Corn is monoecious.
+moss-stage :: Which stage is the main, visible one in a moss? :: The haploid gametophyte.
+sori :: What are the brown dots under a fern frond? :: Sori, clusters of spore-making sporangia.
+drupe :: What kind of fruit is a peach? :: A drupe: one seed inside a hard pit.
+pome :: What kind of fruit is an apple? :: A pome.
+# Families, disease and uses
+fabaceae :: Which family has pods and root nodules with nitrogen-fixing bacteria? :: Fabaceae, the legumes.
+lamiaceae :: Square stem, opposite leaves and strong scent point to which family? :: Lamiaceae, the mints.
+brassicaceae :: Four petals in a cross point to which family? :: Brassicaceae, the mustards.
+mycorrhizae :: What do plants gain from mycorrhizae? :: Water and phosphorus, in exchange for sugar.
+late-blight :: What caused the Irish potato famine? :: Late blight, *Phytophthora infestans*, a water mold.
+agro :: Why is *Agrobacterium* useful in the lab? :: It inserts its own DNA into plants, so it can carry new genes in.
+mobile :: Why does nitrogen shortage show in old leaves first? :: Nitrogen is mobile, so the plant moves it to new growth. :: Iron and calcium are not mobile.
+saffron :: Saffron comes from which plant part? :: The stigmas of a crocus.
+foxglove :: Which heart medicine comes from foxglove? :: Digoxin.
+# History and growing
+cryptogam :: What is a cryptogam? :: A plant that reproduces by spores, with no seeds or flowers.
+theophrastus :: Who is often called the father of botany? :: Theophrastus
+ingenhousz :: Who showed that plants need light to give off oxygen? :: Jan Ingenhousz
+first-land :: About when did land plants appear? :: 470 million years ago
+petrified :: How does petrified wood form? :: Minerals fill the cells.
+n-def :: Even yellowing on old leaves: which nutrient? :: Nitrogen
+fe-def :: Yellow between the veins on new leaves: which nutrient? :: Iron
+mg-def :: Yellow between the veins on old leaves: which nutrient? :: Magnesium
+ca-def :: Blossom-end rot: which nutrient? :: Calcium
+mobile-n :: Why do old leaves show nitrogen loss first? :: Nitrogen is mobile, so the plant moves it to new growth.
+allelopathy :: What is allelopathy? :: A plant releasing chemicals that slow its neighbors.
+graft :: What must line up in a graft? :: The cambium of the scion and the rootstock.
+phyto :: What is phytoremediation? :: Using plants to clean soil or water.
+metabolites :: Three groups of secondary metabolites :: Alkaloids, terpenes and phenolics

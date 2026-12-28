@@ -1,0 +1,71 @@
+# Milk composition
+milk-water :: About how much of milk is water? :: About 87%.
+milk-sugar :: What sugar is in milk, and what is it made of? :: Lactose, made of glucose and galactose.
+casein-whey :: How is milk protein split between casein and whey? :: About 80% casein, 20% whey.
+micelle :: What is a casein micelle? :: A cluster of casein proteins held together by calcium phosphate, with kappa-casein on the outside.
+kappa :: What does kappa-casein do? :: Coats the micelle and keeps micelles from sticking together.
+whey-proteins :: Name the two main whey proteins. :: Beta-lactoglobulin and alpha-lactalbumin.
+milk-white :: Why is milk white? :: Fat globules and casein micelles scatter all colors of light.
+three-mixtures :: Milk is which three kinds of mixture? :: A solution (lactose, salts), a colloid (casein) and an emulsion (fat).
+whole-fat :: Minimum fat in whole milk :: 3.25%
+cream-fat :: Fat in heavy cream and in butter :: 36% or more, and about 80%.
+# Processing
+pasteur-htst :: HTST pasteurization temperature and time :: 72 °C for 15 seconds
+pasteur-vat :: Vat pasteurization temperature and time :: 63 °C for 30 minutes
+uht :: UHT temperature and time :: About 138 °C for 2 seconds
+pasteur-goal :: Does pasteurization sterilize milk? :: No. It kills harmful bacteria and slows spoilage.
+phosphatase :: What does the phosphatase test check? :: That the milk was pasteurized properly.
+homogenize :: What does homogenization do? :: Breaks fat globules below about 1 µm so cream will not rise.
+stokes :: Why does homogenizing stop cream from rising? :: Rise speed goes with the square of the radius, so small globules rise very slowly.
+standardize :: What is standardization? :: Blending cream and skim to hit an exact fat percentage.
+fortify :: Which vitamin is added to almost all U.S. milk, and why? :: Vitamin D, because it helps the body absorb calcium.
+# Testing
+freeze-milk :: What is the freezing point of normal milk? :: About −0.525 °C
+added-water :: How does a cryoscope find added water? :: Water raises the freezing point toward 0 °C.
+fpd :: Freezing point depression formula :: ΔT~f~ = i K~f~ m, with K~f~ = 1.86 °C/m for water
+i-nacl :: What is i for NaCl, and for sugar? :: 2 and 1.
+milk-ph :: pH of fresh milk :: About 6.6 to 6.8
+milk-density :: Density of milk :: About 1.028 to 1.034 g/mL
+souring :: What happens chemically when milk sours? :: Bacteria turn lactose into lactic acid, so the pH falls.
+iep :: At what pH does casein clump, and what is that pH called? :: 4.6, its isoelectric point.
+babcock :: What does the Babcock test measure? :: The fat percentage of milk.
+# Ice cream
+overrun :: Overrun formula :: (volume of ice cream − volume of mix) ÷ volume of mix × 100%
+overrun-why :: Why does ice cream need air? :: Without it, it would be a hard block instead of scoopable.
+stabilizer :: What do stabilizers such as guar gum do? :: Hold water so ice crystals stay small.
+emulsifier :: What does an emulsifier do in ice cream? :: Keeps fat spread out and helps whip in air.
+sugar-freeze :: Why does sugar keep ice cream soft? :: It lowers the freezing point, so some syrup stays liquid.
+salt-ice :: Why add salt to the ice when making ice cream? :: It lowers the melting point of ice, so the bath gets well below 0 °C.
+stirring :: Why stir while freezing? :: Small crystals and whipped-in air, so the texture is smooth.
+gritty :: Why does melted and refrozen ice cream turn gritty? :: Ice crystals grow larger.
+freezer-burn :: What causes freezer burn? :: Water leaves the surface as vapor and refreezes elsewhere.
+# Butter, cheese, yogurt
+cream-emulsion :: Cream is which kind of emulsion? :: Oil in water. Butter is water in oil.
+churn :: What happens when you churn cream? :: Fat globule membranes break, fat sticks together, and the emulsion flips. Buttermilk drains off.
+acid-curd :: How does acid make cheese? :: It lowers the pH to about 4.6 so casein clumps.
+rennet :: What does chymosin in rennet do? :: Cuts kappa-casein so the micelles can stick together.
+curd-whey :: What are curds and whey? :: Curds are clumped casein and fat. Whey is the liquid with whey proteins and lactose.
+curd-size :: How does curd size change the cheese? :: Smaller curds lose more whey, giving a harder cheese.
+yogurt-bugs :: Which two bacteria make yogurt? :: *Streptococcus thermophilus* and *Lactobacillus delbrueckii* subsp. *bulgaricus*.
+yogurt-temp :: At what temperature is yogurt incubated? :: About 42 to 45 °C.
+greek :: How is Greek yogurt different? :: It is strained to remove whey.
+paneer :: Name a cheese made with acid instead of rennet. :: Paneer, ricotta or cream cheese.
+# Chemistry and nutrition
+maillard :: What is the Maillard reaction? :: Amino acids react with reducing sugars when heated, giving brown color and roasted flavor.
+maillard-vs :: Maillard or caramelization: sugar alone? :: Caramelization.
+denature :: What does heat do to whey proteins? :: Unfolds (denatures) them, which forms the skin on hot milk.
+rancid :: Two ways fat goes rancid :: Oxidation by air, and lipase splitting fatty acids.
+lactase :: What does lactase do? :: Splits lactose into glucose and galactose.
+lactose-free :: Why does lactose-free milk taste sweeter? :: Glucose and galactose are sweeter than lactose.
+intolerance-allergy :: Lactose intolerance or milk allergy: an immune reaction? :: Milk allergy. Intolerance is a missing enzyme.
+kcal :: Calories per gram for carbohydrate, protein and fat :: 4, 4 and 9
+complete :: Why is milk protein called complete? :: It has all nine essential amino acids.
+danger-zone :: What is the temperature danger zone? :: 4 to 60 °C (40 to 140 °F).
+raw-milk :: Name two bacteria linked to raw milk outbreaks. :: *Listeria* and *Salmonella* (also *E. coli* O157:H7 and *Campylobacter*).
+dv :: On a label, what counts as a little and a lot of a nutrient? :: 5% DV or less is a little, 20% or more is a lot.
+ingredients :: How are ingredients ordered on a label? :: By weight, largest first.
+# Experiments
+variables :: What are the independent and dependent variables? :: The one you change and the one you measure.
+controls :: Why keep other variables the same? :: So any change in the result comes from the one variable you changed.
+replicates :: Why run each condition several times? :: To see how much the result varies and to reduce the effect of chance.
+blind :: Why label taste samples with codes? :: So tasters are not swayed by knowing which is which.

@@ -1,0 +1,73 @@
+# Water cycle
+fresh-where :: Where is most of Earth's fresh water? :: In glaciers and ice caps, then groundwater.
+et :: What is evapotranspiration? :: Evaporation plus water released by plants.
+infiltration :: Infiltration or percolation? :: Infiltration is water entering the soil. Percolation is water moving deeper to the water table.
+budget :: Water budget equation :: P = Q + ET + ΔS
+residence :: How do you calculate residence time? :: Volume stored ÷ flow in or out.
+runoff-more :: Name four things that raise runoff. :: Paving, clay soil, steep slopes, ground already wet or frozen.
+# Basins
+watershed :: What is a drainage basin? :: All the land that drains to one point.
+strahler :: Two second-order streams meet. What order results? :: Third. A second meeting a first stays second.
+contour-v :: Contour lines crossing a stream form a V. Which way does it point? :: Upstream.
+dendritic :: Dendritic drainage tells you what? :: The rock below is even and flat-lying.
+trellis :: Trellis drainage tells you what? :: Folded layers of hard and soft rock.
+radial :: Radial drainage tells you what? :: Water runs off a cone or dome, such as a volcano.
+deranged :: Deranged drainage tells you what? :: The land was recently covered by a glacier.
+drainage-density :: Drainage density formula :: Total stream length ÷ basin area
+# Channels and sediment
+discharge :: Discharge formula :: Q = width × depth × velocity
+manning :: Manning's equation (SI) :: V = (1/n) R^2/3^ S^1/2^ :: R = area ÷ wetted perimeter
+loads :: Three kinds of stream load :: Dissolved, suspended and bed load.
+competence :: Competence or capacity: the largest grain a stream can move? :: Competence.
+hjulstrom :: Why is clay harder to erode than sand? :: Clay grains stick together.
+downstream :: What usually happens to slope and discharge downstream? :: Slope falls, discharge rises.
+cross-beds :: What do cross-beds tell you? :: Which way the current flowed. They dip down-current.
+# River landforms
+cut-bank :: Where is water fastest in a meander? :: At the outside of the bend, cutting the cut bank.
+point-bar :: What builds on the inside of a bend? :: A point bar.
+oxbow :: How does an oxbow lake form? :: A meander neck is cut through and the old bend is left behind.
+braided :: What makes a river braided? :: Lots of coarse sediment, changing flow and weak banks.
+sinuosity :: Sinuosity formula and the meandering cut-off :: Channel length ÷ valley length; 1.5 or more.
+levee :: What is a natural levee? :: A ridge of coarser sediment dropped beside the channel during floods.
+terrace :: What is a river terrace? :: An old floodplain left high after the river cut down.
+base-level :: What happens when base level falls? :: The river cuts down.
+deltas :: Which delta is river-dominated and which is wave-dominated: Nile, Mississippi? :: Mississippi river-dominated, Nile wave-dominated.
+# Floods
+recurrence :: Recurrence interval formula :: T = (n + 1) ÷ m
+hundred-year :: What does a 100-year flood mean? :: A flood with a 1% chance of happening in any year.
+urban-hydro :: How does building a city change a hydrograph? :: Shorter lag time and a higher peak.
+lag :: What is lag time? :: Time from the middle of the rain to peak flow.
+rating :: What is a rating curve? :: A graph that turns river height (stage) into discharge.
+# Groundwater
+porosity-perm :: Porosity or permeability: how easily water passes through? :: Permeability. Clay has high porosity but low permeability.
+darcy :: Darcy's law :: Q = K i A, with i = Δh ÷ L
+seepage :: Speed of the water itself in an aquifer :: v = K i ÷ porosity
+artesian :: What makes a well artesian? :: It taps a confined aquifer under pressure, so water rises above the aquifer.
+gaining :: Gaining or losing stream: groundwater flows into it? :: Gaining.
+cone :: What is a cone of depression? :: The dip in the water table around a pumping well.
+overpump :: Three effects of overpumping :: Lower water table, sinking land, salt water moving in near coasts.
+ghyben :: Ghyben-Herzberg rule :: Fresh water reaches about 40 m below sea level per 1 m of water table above it.
+karst-chem :: What dissolves limestone in karst? :: Carbonic acid from CO~2~ in water.
+karst-signs :: Three signs of karst :: Sinkholes, disappearing streams, large springs.
+stalactite :: Stalactite or stalagmite: hangs from the ceiling? :: Stalactite.
+# Lakes and wetlands
+four-degrees :: At what temperature is fresh water densest? :: 4 °C
+lake-layers :: Lake layers from top to bottom in summer :: Epilimnion, metalimnion (thermocline), hypolimnion.
+turnover :: Why do lakes turn over in spring and fall? :: The whole lake reaches the same temperature, so wind can mix it.
+trophic :: Oligotrophic or eutrophic: clear and low in nutrients? :: Oligotrophic.
+bog-fen :: Bog or fen: fed only by rain and acidic? :: Bog. Fens are fed by groundwater.
+marsh-swamp :: Marsh or swamp: has trees? :: Swamp.
+baikal :: Which lake is the deepest and holds the most fresh liquid water? :: Lake Baikal.
+# Human change
+hungry :: What is hungry water? :: Clear water below a dam that erodes the channel because its sediment was trapped.
+ogallala :: Which large U.S. aquifer is falling because of irrigation? :: The Ogallala (High Plains) aquifer.
+aral :: Why did the Aral Sea shrink? :: Its rivers were diverted for irrigation.
+varves :: What are varves? :: Yearly layers of lake sediment, used to date the past.
+# Climate and dry lands
+rain-shadow :: Which side of a mountain is in the rain shadow? :: The far side, away from the wind.
+continentality :: What is continentality? :: Places far from the ocean are drier with bigger temperature swings.
+playa :: What is a playa? :: A flat, dry lake bed in a basin with no outlet.
+evap-order :: Order that evaporites form :: Calcite, gypsum, halite
+ephemeral :: What is an ephemeral stream? :: One that flows only after rain.
+critical-zone :: What is the critical zone? :: The layer from plant tops to the bottom of the groundwater.
+snowmelt-graph :: How does snowmelt look on a year-long hydrograph? :: One broad rise in spring or early summer.

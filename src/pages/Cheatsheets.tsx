@@ -7,8 +7,9 @@ import { cheatsheetService, type Cheatsheet } from '../services/studyService';
 import { useToast } from '../components/Toast';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import { EVENTS, eventMeta } from '../lib/events';
-import { wikiData } from '../data/wikiData';
-import { wikiToMarkup } from '../lib/sheetMarkup';
+import { loadGuide } from '../data/guides';
+import { GUIDE_COUNTS } from '../data/guides/counts';
+import { guideToMarkup } from '../lib/sheetMarkup';
 import type { Timestamp } from 'firebase/firestore';
 import './Cheatsheets.css';
 
@@ -50,14 +51,15 @@ export default function Cheatsheets() {
       .finally(() => setLoading(false));
   }, [currentUser, toast]);
 
-  const wiki = Object.values(wikiData).find(w => w.name === event);
-  const wikiHasContent = !!wiki && wiki.subtopics.length > 0;
+  const guideId = eventMeta(event).wikiId;
+  const hasGuide = !!guideId && guideId in GUIDE_COUNTS;
 
   const create = async () => {
     if (!currentUser) return;
     setBusy(true);
     try {
-      const content = fromWiki && wikiHasContent ? wikiToMarkup(wiki!) : STARTER(event);
+      const guide = fromWiki && hasGuide ? await loadGuide(guideId) : null;
+      const content = guide ? guideToMarkup(guide, format) : STARTER(event);
       const id = await cheatsheetService.create(currentUser.uid, {
         title: `${event} ${format === 'sheet' ? 'note sheet' : 'binder'}`,
         event,
@@ -103,10 +105,10 @@ export default function Cheatsheets() {
           </div>
           <div>
             <h3>Your first note sheet is one click away</h3>
-            <p className="ui-muted">Start from the event wiki or a blank template, then trim it down to what you’ll actually need at the tournament.</p>
+            <p className="ui-muted">Start from an event guide or a blank template, then trim it down to what you’ll actually need at the tournament.</p>
             <ul className="sheets-perks">
               <li><Columns3 size={16} /> 1–4 columns, 6–14pt type</li>
-              <li><BookOpen size={16} /> Import straight from the wiki</li>
+              <li><BookOpen size={16} /> Import straight from a guide</li>
               <li><Printer size={16} /> Print or save as PDF</li>
             </ul>
             <button className="ui-btn ui-btn-ink" onClick={() => setCreating(true)}><Plus size={16} /> Create a sheet</button>
@@ -171,10 +173,10 @@ export default function Cheatsheets() {
               </div>
               <label className="toggle-row">
                 <span>
-                  <span className="toggle-title">Start from the wiki</span>
-                  <span className="toggle-desc">{wikiHasContent ? `Import the ${event} wiki notes` : 'No wiki notes for this event yet, so you’ll get a template'}</span>
+                  <span className="toggle-title">Start from the guide</span>
+                  <span className="toggle-desc">{!hasGuide ? 'No guide for this event yet, so you’ll get a template' : format === 'sheet' ? `Import the formulas, tables and key facts from the ${event} guide` : `Import the whole ${event} guide`}</span>
                 </span>
-                <input type="checkbox" className="ui-switch" checked={fromWiki && wikiHasContent} disabled={!wikiHasContent} onChange={e => setFromWiki(e.target.checked)} />
+                <input type="checkbox" className="ui-switch" checked={fromWiki && hasGuide} disabled={!hasGuide} onChange={e => setFromWiki(e.target.checked)} />
               </label>
               <p className="sheet-modal-note">Always check your event’s rules for exactly what’s allowed.</p>
             </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, CalendarCheck, ChartColumn, Handshake } from 'lucide-react';
-import { EVENTS, eventMeta } from '../lib/events';
+import { EVENTS, MIN_QUESTIONS, eventMeta } from '../lib/events';
 import { useGoogleSignIn } from '../lib/useGoogleSignIn';
 import type { Question } from '../data/questionBank';
 import BackgroundRenderer from '../components/BackgroundRenderer';
@@ -194,9 +194,8 @@ export default function Landing() {
   }, []);
 
   const count = (name: string) => {
-    if (!stats) return 'Wiki and notes';
-    const n = stats.byEvent[name] ?? 0;
-    return n > 3 ? `${n} questions` : 'Build event';
+    const n = stats?.byEvent[name] ?? 0;
+    return n >= MIN_QUESTIONS ? `${n} questions` : 'Guide and flashcards';
   };
   const events = allEvents ? EVENTS : EVENTS.filter(e => e.kind !== 'Build').slice(0, 12);
 
@@ -313,11 +312,11 @@ export default function Landing() {
 
         {/* Events */}
         <section className="lp-block" id="events">
-          <div className="lp-center"><h2>All 24 events, one place to study</h2><p>Open one for its format, rules links and notes. No account needed.</p></div>
+          <div className="lp-center"><h2>All {EVENTS.length} events, one place to study</h2><p>Open one for a full guide with worked examples, diagrams and links. No account needed.</p></div>
           <div className="ev-grid lp-events">
             {events.map(e => <EventCard key={e.name} event={e} meta={count(e.name)} action="Open" to={e.wikiId ? `/wiki/${e.wikiId}` : '/wiki'} />)}
           </div>
-          {!allEvents && <div className="lp-more"><button className="ui-btn ui-btn-outline ui-btn-lg" onClick={() => setAllEvents(true)}>Show all 24 events</button></div>}
+          {!allEvents && <div className="lp-more"><button className="ui-btn ui-btn-outline ui-btn-lg" onClick={() => setAllEvents(true)}>Show all {EVENTS.length} events</button></div>}
         </section>
 
         {/* Everything else */}

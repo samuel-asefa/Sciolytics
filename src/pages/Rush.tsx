@@ -8,7 +8,7 @@ import Bunsen from '../components/Bunsen';
 import EventCard from '../components/EventCard';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import { PageHead } from '../components/PageHead';
-import { STUDY_EVENTS, eventMeta } from '../lib/events';
+import { EVENTS, eventMeta } from '../lib/events';
 import { readSavedDivision } from '../lib/division';
 import { firestoreService } from '../services/firestoreService';
 import { questionService } from '../services/questionService';
@@ -236,7 +236,7 @@ export default function Rush() {
   }
 
   const favorites = summary?.favorites ?? [];
-  const list = STUDY_EVENTS.filter(e => (sizes[e.name] ?? 0) >= 5).sort((a, b) => Number(favorites.includes(b.name)) - Number(favorites.includes(a.name)));
+  const list = EVENTS.filter(e => (sizes[e.name] ?? 0) >= 5).sort((a, b) => Number(favorites.includes(b.name)) - Number(favorites.includes(a.name)));
   const suggested = event && (sizes[event] ?? 0) >= 5 ? eventMeta(event) : null;
   return (
     <div className="ui-page">

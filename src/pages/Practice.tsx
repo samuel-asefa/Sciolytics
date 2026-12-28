@@ -6,7 +6,7 @@ import { firestoreService } from '../services/firestoreService';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
 import PageLoadingScreen from '../components/PageLoadingScreen';
-import { EVENTS, CATEGORY_SHORT, eventMeta, type EventCategory } from '../lib/events';
+import { EVENTS, CATEGORY_SHORT, divisionLabel, eventMeta, type EventCategory } from '../lib/events';
 import EventCard from '../components/EventCard';
 import EventArt from '../components/EventArt';
 import Bunsen from '../components/Bunsen';
@@ -122,6 +122,12 @@ export default function Practice() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allQuestions, division, difficulty, questionType, unansweredOnly, answeredIds]);
 
+  const totals = useMemo(() => {
+    const t: Record<string, number> = {};
+    allQuestions.forEach(q => { t[q.event] = (t[q.event] ?? 0) + 1; });
+    return t;
+  }, [allQuestions]);
+
   const getSubtopicCount = (subtopic: string): number =>
     allQuestions.filter(q => q.event === selectedEvent && q.subtopic === subtopic && passes(q, false, true)).length;
 
@@ -157,6 +163,8 @@ export default function Practice() {
   const filteredEvents = EVENTS
     .filter(e => {
       if (!e.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+      // Hide the other division's events, unless one is hearted or already picked
+      if (division !== 'both' && !e.divisions.includes(division.toUpperCase() as 'B' | 'C') && !favorites.includes(e.name) && e.name !== selectedEvent) return false;
       if (category === 'Favorites') return favorites.includes(e.name);
       if (category !== 'All') return e.category === category;
       return true;
@@ -216,7 +224,7 @@ export default function Practice() {
   const pickEvent = (name: string) => {
     setSelectedEvent(name);
     setSelectedSubtopic('All Subtopics');
-    // on one-column layouts the options sit below 24 cards, so bring them up
+    // on one-column layouts the options sit below every card, so bring them up
     if (window.matchMedia('(max-width: 1180px)').matches) setTimeout(() => configRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   };
 
@@ -226,6 +234,8 @@ export default function Practice() {
   };
 
   const meta = selectedEvent ? eventMeta(selectedEvent) : null;
+  const inBank = selectedEvent ? allQuestions.filter(q => q.event === selectedEvent).length : 0;
+  const otherDivision = division === 'both' ? 0 : inBank - allQuestions.filter(q => q.event === selectedEvent && (q.division === 'Both' || q.division === division.toUpperCase())).length;
   const categories = Object.keys(CATEGORY_SHORT) as EventCategory[];
 
   return (
@@ -250,7 +260,7 @@ export default function Practice() {
           </div>
         }
       >
-        {allQuestions.length.toLocaleString()} questions for the 2026 events. Pick one, set the filters and start.
+        {allQuestions.length.toLocaleString()} questions from real tournaments. Pick an event, set the filters and start.
       </PageHead>
 
       <div className="practice-grid">
@@ -282,7 +292,7 @@ export default function Practice() {
                   event={e}
                   selected={selectedEvent === e.name}
                   dimmed={count === 0}
-                  meta={count ? `${count} question${count === 1 ? '' : 's'}` : e.kind === 'Build' ? 'Build event' : 'None match your filters'}
+                  meta={count ? `${count} question${count === 1 ? '' : 's'}` : totals[e.name] ? 'None match your filters' : 'Guide and flashcards'}
                   onClick={() => pickEvent(e.name)}
                   corner={
                     <button
@@ -312,16 +322,29 @@ export default function Practice() {
             <div className="config-event" style={{ ['--ev' as string]: meta.color }}>
               <EventArt slug={meta.slug} />
               <span className="config-event-name">{meta.name}</span>
-              <span className="config-event-meta">{CATEGORY_SHORT[meta.category]}</span>
+              <span className="config-event-meta">{CATEGORY_SHORT[meta.category]} · {divisionLabel(meta.divisions)}</span>
               <div className="config-event-links">
-                {meta.wikiId && <Link to={`/wiki/${meta.wikiId}`}><BookOpen size={14} /> Wiki</Link>}
-                {meta.kind !== 'Build' && <Link to={`/flashcards/${meta.slug}`}><Layers size={14} /> Flashcards</Link>}
+                {meta.wikiId && <Link to={`/wiki/${meta.wikiId}`}><BookOpen size={14} /> Guide</Link>}
+                {meta.wikiId && <Link to={`/flashcards/${meta.slug}`}><Layers size={14} /> Flashcards</Link>}
               </div>
             </div>
           ) : (
             <div className="config-placeholder">
               <Bunsen size={56} mood="wow" />
               <span><b>Pick an event</b>Then choose how you want to practice it.</span>
+            </div>
+          )}
+
+          {meta && availableCount === 0 && (
+            <div className="config-none">
+              {inBank === 0 ? (
+                <p><b>No tournament questions for {meta.name} yet.</b> The guide and its flashcards cover the whole event in the meantime.</p>
+              ) : otherDivision > 0 && otherDivision === inBank ? (
+                <><p><b>No Division {division.toUpperCase()} questions for {meta.name} yet.</b> There {otherDivision === 1 ? 'is 1' : `are ${otherDivision}`} from the other division. Much of the science is the same, but some will go further than your rules do.</p>
+                  <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={() => setDivision('both')}>Show both divisions</button></>
+              ) : (
+                <p><b>Nothing matches these filters.</b> Try another subtopic, difficulty or question type.</p>
+              )}
             </div>
           )}
 
@@ -408,14 +431,14 @@ export default function Practice() {
           </div>
 
           <div className="config-actions-v2">
-            <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={handleGenerateTest} disabled={!selectedEvent}>
-              {selectedEvent ? `Start ${effectiveCount} question${effectiveCount === 1 ? '' : 's'}` : 'Start'}
+            <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={handleGenerateTest} disabled={!selectedEvent || availableCount === 0}>
+              {selectedEvent && availableCount > 0 ? `Start ${effectiveCount} question${effectiveCount === 1 ? '' : 's'}` : 'Start'}
             </button>
             <div className="config-modes">
-              <button onClick={handleUnlimited} disabled={!selectedEvent}><InfinityIcon size={18} /><b>Endless</b><span>No clock</span></button>
-              <button onClick={handleChallenge} disabled={!selectedEvent}><Mountain size={18} /><b>Challenge</b><span>{selectedEvent ? `${hardCount} hard` : 'Hard only'}</span></button>
-              <button onClick={() => navigate('/rush', { state: { event: selectedEvent } })} disabled={!selectedEvent}><Zap size={18} /><b>Rush</b><span>90 seconds</span></button>
-              <button onClick={handlePartner} disabled={!selectedEvent}><Handshake size={18} /><b>Partner</b><span>Share a sheet</span></button>
+              <button onClick={handleUnlimited} disabled={!selectedEvent || availableCount === 0}><InfinityIcon size={18} /><b>Endless</b><span>No clock</span></button>
+              <button onClick={handleChallenge} disabled={!selectedEvent || hardCount === 0}><Mountain size={18} /><b>Challenge</b><span>{selectedEvent ? `${hardCount} hard` : 'Hard only'}</span></button>
+              <button onClick={() => navigate('/rush', { state: { event: selectedEvent } })} disabled={!selectedEvent || (totals[selectedEvent] ?? 0) < 5}><Zap size={18} /><b>Rush</b><span>90 seconds</span></button>
+              <button onClick={handlePartner} disabled={!selectedEvent || availableCount === 0}><Handshake size={18} /><b>Partner</b><span>Share a sheet</span></button>
             </div>
           </div>
         </aside>

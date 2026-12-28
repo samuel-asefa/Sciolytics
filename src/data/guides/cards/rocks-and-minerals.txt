@@ -1,0 +1,80 @@
+# Basics
+mineral-def :: Five parts of the definition of a mineral :: Natural, inorganic, solid, ordered crystal structure, definite chemical formula.
+mineraloid :: Why is opal a mineraloid? :: It has no ordered crystal structure.
+silicate-unit :: Basic unit of every silicate :: One silicon surrounded by four oxygens, the SiO~4~ tetrahedron.
+common-crust :: Most common mineral group in the crust :: Feldspars.
+mohs :: Mohs scale from 1 to 10 :: Talc, gypsum, calcite, fluorite, apatite, orthoclase, quartz, topaz, corundum, diamond.
+streak :: Why is streak better than color? :: The powder color stays the same even when impurities change the surface color.
+cleavage-fracture :: Cleavage or fracture? :: Cleavage breaks on flat planes. Fracture is uneven.
+conchoidal :: What is conchoidal fracture? :: Curved, shell-like breaks, as in quartz and obsidian.
+sg :: Specific gravity formula :: Weight in air ÷ (weight in air − weight in water)
+polymorph :: What are polymorphs? Give a pair. :: Same formula, different structure. Diamond and graphite, or calcite and aragonite.
+# Metallic minerals
+galena :: Heavy, lead gray, cubic cleavage :: Galena, PbS, the main lead ore.
+pyrite :: Brassy cubes that scratch glass, with a black streak :: Pyrite, FeS~2~ ("fool's gold").
+chalcopyrite :: Softer and deeper yellow than pyrite, with tarnish :: Chalcopyrite, CuFeS~2~, the main copper ore.
+bornite :: Purple and blue "peacock ore" :: Bornite, Cu~5~FeS~4~.
+magnetite :: Black streak and attracted to a magnet :: Magnetite, Fe~3~O~4~.
+hematite :: Always has a red-brown streak :: Hematite, Fe~2~O~3~.
+sphalerite :: Resinous, streak smells of rotten eggs :: Sphalerite, ZnS, the main zinc ore.
+graphite :: Soft, greasy, marks paper :: Graphite, C.
+stibnite :: Long gray blades, hardness 2 :: Stibnite, Sb~2~S~3~.
+# Softer nonmetallic minerals
+talc :: Soapy feel, hardness 1 :: Talc.
+gypsum :: Three varieties of gypsum :: Selenite (clear), satin spar (fibrous), alabaster (massive).
+halite :: Cubic cleavage, water soluble :: Halite, NaCl.
+micas :: Muscovite or biotite: clear sheets? :: Muscovite. Biotite is black, and lepidolite is lilac.
+calcite :: Rhombs that fizz in acid, hardness 3 :: Calcite, CaCO~3~.
+dolomite :: Fizzes only when powdered :: Dolomite, CaMg(CO~3~)~2~.
+barite :: Heavy for a pale, nonmetallic mineral :: Barite, BaSO~4~, used in drilling mud.
+celestite :: Pale blue sulfate used for red fireworks :: Celestite, SrSO~4~.
+malachite :: Banded green copper carbonate :: Malachite. Azurite is the deep blue one.
+fluorite :: Cubes with octahedral cleavage, hardness 4 :: Fluorite, CaF~2~.
+ulexite :: Fibers carry an image to the surface ("TV rock") :: Ulexite.
+# Harder nonmetallic minerals
+hornblende-augite :: Hornblende or augite: cleavage near 90°? :: Augite. Hornblende is 56° and 124°.
+plagioclase :: How do you tell plagioclase from orthoclase? :: Plagioclase has fine parallel stripes. Labradorite also flashes blue.
+olivine :: Glassy green grains, gem name peridot :: Olivine.
+garnet :: Dark red 12-sided crystals in schist :: Almandine garnet.
+quartz-colors :: Name the purple, yellow, gray-brown and pink varieties of quartz. :: Amethyst, citrine, smoky, rose.
+tourmaline :: Long striped prisms with a rounded triangle cross-section :: Tourmaline.
+beryl :: Six-sided prisms with flat ends; emerald and aquamarine :: Beryl.
+corundum :: Hardness 9; ruby and sapphire :: Corundum, Al~2~O~3~.
+staurolite :: Brown crystals that cross each other :: Staurolite.
+sodalite :: Royal blue with white, a feldspathoid :: Sodalite.
+rhodonite :: Pink with black manganese veins :: Rhodonite.
+# Igneous rocks
+intrusive :: Large crystals mean magma cooled how? :: Slowly, underground (intrusive).
+porphyritic :: What is a porphyritic texture? :: Large crystals in a fine background, from two stages of cooling.
+granite-pair :: Extrusive rock with the same composition as granite :: Rhyolite. Diorite pairs with andesite, gabbro with basalt.
+pumice-scoria :: Pumice or scoria: floats on water? :: Pumice.
+bowen :: First and last minerals to crystallize in Bowen's series :: Olivine first, quartz last.
+pegmatite :: Why does pegmatite have huge crystals? :: Water-rich magma lets atoms move easily.
+# Sedimentary rocks
+conglomerate :: Conglomerate or breccia: angular pieces? :: Breccia, which has not traveled far.
+arkose :: Sandstone with more than 25% feldspar :: Arkose.
+coquina :: Loosely cemented shell pieces :: Coquina.
+evaporites :: Two evaporite rocks :: Rock salt and rock gypsum.
+coal-order :: Coal ranks in order :: Peat, lignite, bituminous, anthracite.
+graded :: What does a graded bed show? :: A current that slowed, dropping coarse grains first.
+# Metamorphic rocks
+shale-series :: Rocks made from shale with rising grade :: Slate, phyllite, schist, gneiss.
+foliation :: Two common non-foliated metamorphic rocks :: Marble and quartzite.
+marble-quartzite :: How do you tell marble from quartzite? :: Marble fizzes and is soft. Quartzite scratches glass.
+index-minerals :: Index minerals of rising grade :: Chlorite, biotite, garnet, staurolite, kyanite, sillimanite.
+al2sio5 :: Three polymorphs of Al~2~SiO~5~ :: Kyanite, andalusite, sillimanite.
+eclogite :: Red garnet in green pyroxene :: Eclogite, from basalt at very high pressure.
+# Properties and chemistry
+sectile :: What does sectile mean? :: It can be cut with a knife.
+elastic-flex :: Mica springs back when bent. Elastic or flexible? :: Elastic
+translucent :: Translucent or transparent: light passes but no clear image? :: Translucent
+piezo :: Name two piezoelectric minerals. :: Quartz and tourmaline
+radio-min :: Name a radioactive mineral. :: Uraninite
+acicular :: What does an acicular habit look like? :: Needles
+botryoidal :: What does a botryoidal habit look like? :: A bunch of grapes
+solid-soln :: Which two elements swap in olivine? :: Magnesium and iron
+three-half :: 1/8 of the parent is left. How many half-lives have passed? :: Three
+zircon :: Why is zircon good for dating? :: It takes in uranium but almost no lead when it forms.
+blueschist :: Blueschist forms where? :: Subduction zones: high pressure, low temperature.
+hornfels :: Hornfels forms where? :: Next to a hot intrusion.
+tartan :: Which feldspar shows a tartan pattern in thin section? :: Microcline

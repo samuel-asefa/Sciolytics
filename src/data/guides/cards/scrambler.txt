@@ -1,0 +1,45 @@
+# Rules and scoring
+task :: What is the goal? :: Stop an egg-carrying vehicle as close as possible to a wall without passing the target.
+energy :: What may drive the vehicle? :: Only a falling mass of 2.00 kg or less
+floor :: What must the falling mass never do? :: Touch the floor
+wins :: Does a high or low score win? :: Low
+cm :: What does each centimeter from the target cost? :: 2.0 points
+second :: What does each second of run time cost? :: 1.0 point
+over :: What does passing the target cost? :: A 150-point competition violation
+can :: Formula for the Can Bonus :: −0.5 × (110 − gap in cm)
+can-20 :: Can Bonus for a 20 cm gap :: −45 points
+can-where :: Where do the cans stand? :: On the Bonus Line halfway down the track, to the left of the center line.
+failed :: What does a failed run score? :: 2,600 points before penalties
+target :: Range of the Target Distance :: 7.00 to 10.00 m
+box :: Size limit, ready to run :: 100.0 × 50.0 × 100.0 cm high, with egg, mass and cushion
+kit :: What must you do to use a kit? :: Make at least two documented changes to how it works, or lose 50 points a run.
+egg :: What egg is used? :: A raw Grade A large egg given by the supervisor
+mp :: What part of the vehicle is measured? :: The front tip of the egg
+backstop :: Describe the backstop. :: Flat, solid, unpadded wood with a face about 5 cm × 5 cm, at least 1.1 cm thick.
+brake-rule :: What kind of brake is required? :: An automatic one on the vehicle, with no electronics
+broken :: What happens if the egg breaks? :: Your event ends.
+# Speed
+pe :: Energy available from the falling mass :: E = mgh
+e-num :: Energy from 2.00 kg falling 0.80 m :: 15.7 J
+speed :: Formula for top speed :: v = √(2 × efficiency × E ÷ total moving mass)
+drum-small :: What does a small drum on the axle do? :: Pushes gently over a long distance.
+drum-big :: What goes wrong with a drum that is too big? :: The push is strong and short, so the wheels slip.
+string :: Why must the string come free? :: Otherwise it winds back up and brakes the vehicle.
+wheels :: Why use light wheels? :: Spinning wheels hold energy that does not move the vehicle forward.
+# Braking
+wingnut :: How does a wing nut brake work? :: The nut travels along a threaded axle and jams after a set number of turns.
+turns :: Formula for wheel turns to a target :: Distance ÷ (π × wheel diameter)
+skid :: What happens after the axle locks? :: The vehicle skids, so test the skid length and allow for it.
+short :: Why aim a little short of the target? :: Short costs 2 points a centimeter. Passing it costs 150.
+decel :: Formula for deceleration from speed and distance :: a = v^2^ ÷ 2d
+egg-way :: Which way should the egg point? :: Long axis forward. It is strongest end-on.
+# Steering
+curve :: Why must a vehicle curve to earn the Can Bonus? :: The cans stand left of the center line.
+radius :: Formula for the radius of an arc with chord c and sideways distance s :: R = c^2^ ÷ 8s + s ÷ 2
+longer :: How does a curved path change the brake setting? :: The path is longer, so add turns.
+angle :: Rough steering angle for a curve of radius R :: Wheelbase ÷ R, in radians
+long-base :: Why use a long wheelbase? :: Small axle errors turn the vehicle less.
+# Testing
+spread :: What should ten runs at one setting tell you? :: The average distance and the spread.
+turn-worth :: Why change the brake by exactly one turn in testing? :: To learn how many centimeters one turn is worth.
+floor-test :: Why test on more than one floor? :: Skid length changes with the surface.

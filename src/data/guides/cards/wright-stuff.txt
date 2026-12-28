@@ -1,0 +1,43 @@
+# Rules
+airframe :: What is the minimum airframe mass without the motor? :: 8.0 g
+rubber-mass :: How much rubber may be on the plane? :: 1.5 g at most, O-rings included.
+flights :: How many official flights, and what counts? :: Up to two. The longer one is your score and the other breaks ties.
+box :: How is size checked? :: The assembled plane must fit in a lidless box no bigger than 32.0 × 24.0 × 47.0 cm outside.
+motors :: How many motors may you check in? :: Up to six. The supervisor keeps them until your Flight Period.
+prop-rule :: What kind of propeller is not allowed? :: One that actively changes pitch in flight.
+log-size :: What does a complete flight log need? :: 10 or more flights and at least 6 parameters, with units.
+log-params :: Which three log parameters are required? :: Motor size before winding, turns or torque at launch, and flight time.
+log-mult :: What are the three log multipliers? :: 1.2 complete, 1.1 partial, 1.0 none.
+materials :: Which material is banned? :: Boron
+# Physics
+power :: How much power does level flight need? :: Weight × sink rate
+time :: Formula for flight time from energy :: t = energy × propeller efficiency ÷ power needed
+three-ways :: Name the three ways to fly longer. :: Weigh less, sink more slowly, and waste less of the rubber's energy.
+heavier :: Why does one extra gram cost so much time? :: It raises the weight and the sink rate, and power is the product of both.
+speed :: Why do indoor planes fly so slowly? :: They have very low wing loading, so little speed is needed for enough lift.
+area :: Why use as much wing area as the box allows? :: It lowers wing loading, which lowers sink rate.
+# Rubber
+long-thin :: What does a longer, thinner loop of the same mass give you? :: More turns and less torque.
+short-thick :: What does a shorter, thicker loop give you? :: Fewer turns and more torque, so a hard climb and a short flight.
+curve :: Describe the torque curve of a rubber motor. :: A short high burst, a long steady part, then a quick drop.
+break-in :: Why break in a new motor? :: Its first hard wind behaves differently, so later winds become repeatable.
+stretch :: How should the motor be held when you start winding? :: Stretched to four or five times its length, coming in as you add turns.
+backoff :: What does backing off turns do? :: It removes the first burst of torque so the plane does not hit the ceiling.
+lube :: Why lubricate the rubber? :: Strands slide instead of cutting each other, so it takes more turns.
+cranks :: How many cranks is 1,400 turns on a 15:1 winder? :: About 93
+left-over :: Many turns are left at landing. What does it mean? :: Torque got too low to stay up. Try wider rubber or less pitch.
+break-test :: Why break test loops on purpose? :: To learn the maximum turns, so you can wind to a known percentage.
+# Propeller
+pitch :: Formula for propeller pitch :: 2π × radius × tan(blade angle)
+pd :: What is the P/D ratio? :: Pitch divided by diameter
+high-pitch :: What does a higher pitch do? :: The propeller turns more slowly and lasts longer but needs more torque.
+twist :: Why does blade angle drop from root to tip? :: So that every part of the blade moves forward at the same rate.
+# Trim
+left :: Why do most indoor planes circle left? :: Propeller torque already rolls the plane left, so it helps the turn.
+washin :: What is wash-in? :: Extra angle on one wing panel, used on the inside wing to hold it up.
+nose-up :: The plane noses up, slows and drops. What do you change? :: Lower the wing's front post slightly or move the wing back.
+no-climb :: The plane will not climb. Name two fixes. :: Raise the front post slightly, or use more torque.
+ceiling :: The plane hits the ceiling. What do you change? :: Back off more turns or use thinner rubber.
+stick :: Why must the motor stick be stiff? :: If it bends when wound, the trim changes during the flight.
+glide-first :: What is the first trim test? :: A hand glide with no power.
+ballast :: Your plane is 7.6 g. Where do you add the missing mass? :: At the center of gravity, so the balance does not change.

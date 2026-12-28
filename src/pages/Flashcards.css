@@ -31,6 +31,9 @@
 
 .flash-options { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; animation: popIn 0.2s var(--ease-out); }
 
+.flash-sets { align-self: center; max-width: 100%; }
+.flash-sets span { margin-left: 4px; font-size: 12px; opacity: 0.7; }
+
 .flash-stage { perspective: 1600px; margin-top: 8px; }
 
 .flash-card {
@@ -117,6 +120,9 @@
   letter-spacing: 0;
   white-space: pre-wrap;
 }
+
+.flash-picture { display: block; width: auto; max-width: 100%; height: auto; max-height: 230px; margin: 0 auto 14px; border-radius: 14px; background: #fff; }
+.flash-credit { margin-top: 8px; text-align: center; }
 
 .flash-opts { list-style: none; display: grid; gap: 8px; margin-top: 16px; }
 .flash-opts li { display: flex; gap: 12px; font-size: 15px; color: var(--text-secondary); }

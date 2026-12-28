@@ -1,0 +1,44 @@
+# Task and scoring
+task :: What are the two jobs in each run? :: Push the bottle past the Bottle Line, then reverse and stop at the Target Point.
+wins :: Does a high or low score win? :: Low
+cm :: What does each centimeter from the Target Point cost? :: 2.0 points
+bottle-cm :: What does each centimeter between bottle and Bottle Line cost? :: 1.0 point
+second :: What does one second of time error cost? :: 0.5 points
+trade :: How much time error equals 1 cm of vehicle distance? :: 4 seconds
+bottle-bonus :: What is the bonus for a bottle fully past its line? :: 20 points off your score
+pusher-bonus :: Formula for the pusher bonus :: (W − 35.0) × 1.5, where W is the opening in cm
+pusher-12 :: Pusher bonus for a 12.0 cm opening :: −34.5
+failed :: Distance Score for a failed run :: 2,500
+bottle-400 :: What happens to the bottle distance if the bottle tips or is pulled? :: It is set to 400 cm.
+comp :: Points for a competition violation and a construction violation :: 150 and 300
+target-range :: Range of the Target Distance :: 5.00 to 9.00 m
+line-range :: Range of the Bottle Line beyond the target :: 1.00 to 3.00 m
+time-range :: Range of the Target Time :: 10.0 to 20.0 s
+runs :: How many runs, and which counts? :: Up to two. The lower score counts.
+# Construction
+cells :: Battery limit :: Eight single AA cells, 1.2 to 1.5 V each, no lithium or lead
+size :: Size limits :: 80.0 cm long and 35.0 cm wide
+mp :: Where is the Measurement Point? :: At the rear, no more than 1.0 cm above the track
+sensors :: Which sensors are banned? :: Cameras and anything with a laser in it
+tof :: Why be careful with "time of flight" distance sensors? :: Many contain a laser.
+start :: How is the car started? :: By lifting an unsharpened pencil straight up
+kit :: Which part may not come from a kit? :: The pusher
+energy :: Which energy stores are banned? :: Big capacitors and springs that add power
+# Planning
+k :: What is K on your car? :: The distance from the rear Measurement Point to where the pusher touches the bottle.
+forward :: Formula for forward distance :: Target + Bottle Line + small gap − K
+reverse :: Formula for reverse distance :: Forward distance − Target Distance
+turns :: Formula for wheel turns :: Distance ÷ (π × wheel diameter)
+encoder :: What does an encoder do? :: It counts wheel or motor rotation so the car knows how far it went.
+resolution :: How fine should encoder steps be? :: 1 mm of travel or better
+angle :: Sideways error from 1° over 9 m :: About 16 cm
+# Control and tuning
+closed :: What is closed-loop control? :: Measuring the result while running and correcting it
+open :: Why is timed (open-loop) driving unreliable? :: Speed changes with battery charge and floor grip.
+backlash :: What is backlash? :: Free play between gears that must be taken up when the motor reverses
+encoder-place :: Best place for the encoder if the car reverses? :: On the wheel or axle, after the gears
+gyro :: What does a gyroscope add? :: It measures turning, so the car can hold its heading.
+slip :: What causes most distance error between runs? :: Wheel slip from hard acceleration or braking
+push-low :: Why push the bottle low? :: Pushing above the middle tips it over.
+open-mouth :: Why keep the pusher mouth open? :: So the bottle is not dragged back when the car reverses.
+tune :: 1,100 counts stops 3.2 cm short, 1,150 stops 1.8 cm long. Best setting? :: 1,132 counts

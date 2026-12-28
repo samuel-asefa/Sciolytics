@@ -8,7 +8,7 @@ import Bunsen from '../components/Bunsen';
 import EventCard from '../components/EventCard';
 import Sticker, { type StickerName } from '../components/Sticker';
 import { SkillList, TrendBars } from '../components/StudyBits';
-import { eventMeta } from '../lib/events';
+import { eventMeta, hasQuestions } from '../lib/events';
 import { TASK_LABEL, taskLink, toKey, toggleTask, usePlanner } from '../lib/planner';
 import { estimateScore, rankSkills, streakOf, useAnswers, useGoal, writeGoal } from '../lib/stats';
 import './Dashboard.css';
@@ -189,11 +189,11 @@ export default function Dashboard() {
                   key={ev}
                   event={m}
                   meta={s?.answered ? `${s.answered} answered · ${Math.round((s.correct / s.answered) * 100)}%` : 'Not started yet'}
-                  action={m.kind === 'Build' ? 'Open' : 'Practice'}
-                  onClick={() => navigate('/practice', { state: { selectedEvent: ev } })}
+                  action={hasQuestions(ev) ? 'Practice' : 'Read'}
+                  onClick={() => (hasQuestions(ev) || !m.wikiId ? navigate('/practice', { state: { selectedEvent: ev } }) : navigate(`/wiki/${m.wikiId}`))}
                   extra={<>
-                    {m.kind !== 'Build' && <Link to={`/flashcards/${m.slug}`} className="ev-round" title="Flashcards" aria-label={`${ev} flashcards`} onClick={e => e.stopPropagation()}><Layers size={15} /></Link>}
-                    {m.wikiId && <Link to={`/wiki/${m.wikiId}`} className="ev-round" title="Wiki" aria-label={`${ev} wiki`} onClick={e => e.stopPropagation()}><BookOpen size={15} /></Link>}
+                    {m.wikiId && <Link to={`/flashcards/${m.slug}`} className="ev-round" title="Flashcards" aria-label={`${ev} flashcards`} onClick={e => e.stopPropagation()}><Layers size={15} /></Link>}
+                    {m.wikiId && <Link to={`/wiki/${m.wikiId}`} className="ev-round" title="Guide" aria-label={`${ev} guide`} onClick={e => e.stopPropagation()}><BookOpen size={15} /></Link>}
                   </>}
                 />
               );

@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { questionService, type QuestionFilter } from '../services/questionService';
 import { partnerService, normalizeCode } from '../services/partnerService';
 import { useToast } from '../components/Toast';
-import { STUDY_EVENTS } from '../lib/events';
+import { TEST_EVENTS } from '../lib/events';
 import { PageHead } from '../components/PageHead';
 import Bunsen, { Buddy } from '../components/Bunsen';
 import './Partner.css';
@@ -17,7 +17,7 @@ export default function Partner() {
   const { currentUser } = useAuth();
   const incoming = location.state as { filter?: QuestionFilter; timeLimit?: number } | null;
 
-  const [event, setEvent] = useState(incoming?.filter?.event ?? STUDY_EVENTS[0].name);
+  const [event, setEvent] = useState(incoming?.filter?.event ?? TEST_EVENTS[0].name);
   const [count, setCount] = useState(incoming?.filter?.limit ?? 15);
   const [minutes, setMinutes] = useState(incoming?.timeLimit ?? 20);
   const [type, setType] = useState<'All' | 'MCQ'>(incoming?.filter?.type === 'MCQ' ? 'MCQ' : 'All');
@@ -79,7 +79,7 @@ export default function Partner() {
             <label>
               <span className="ui-label">Event</span>
               <select className="ui-input" value={event} onChange={e => setEvent(e.target.value)}>
-                {STUDY_EVENTS.map(ev => <option key={ev.name}>{ev.name}</option>)}
+                {TEST_EVENTS.map(ev => <option key={ev.name}>{ev.name}</option>)}
               </select>
             </label>
             <div className="partner-row">

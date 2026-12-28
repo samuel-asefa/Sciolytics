@@ -1,0 +1,70 @@
+# Light
+wien :: Wien's law :: λ~max~ = 2.898 × 10^−3^ m·K ÷ T
+star-lum :: Luminosity of a star from radius and temperature :: L = 4πR^2^σT^4^ :: In Suns: R^2^ (T/5,772)^4^
+obafgkm :: Spectral classes from hot to cool :: O B A F G K M
+balmer :: Which class has the strongest hydrogen lines? :: A stars.
+tio :: Titanium oxide bands mean which class? :: M.
+kirchhoff :: When do you see an emission spectrum? :: When hot, thin gas is seen on its own.
+sun-type :: The Sun's spectral type :: G2V. V means main sequence.
+halpha :: What does hydrogen-alpha light trace? :: Gas around hot young stars (656 nm).
+xray :: What makes X-rays in a galaxy? :: Gas at millions of degrees, and neutron stars or black holes pulling in gas.
+# Stars
+turnoff :: How do you find a cluster's age from its H-R diagram? :: Find the main-sequence turnoff. Lower and redder means older.
+ms-life :: How does main-sequence life depend on mass? :: About 10 billion years × M^−2.5^. Heavy stars die young.
+pp-cno :: Which fusion process powers stars heavier than about 1.3 Suns? :: The CNO cycle. Smaller ones use the proton-proton chain.
+he-flash :: What is the helium flash? :: Sudden start of helium fusion in the core of a star under about 2 solar masses.
+iron :: Why does a massive star's core collapse at iron? :: Fusing iron takes in energy, so nothing holds up the core.
+sun-end :: How will the Sun end? :: Red giant, planetary nebula, then a white dwarf.
+cepheid :: Why are Cepheids useful? :: Their period gives their luminosity, so they are standard candles.
+rrlyr :: Period and brightness of RR Lyrae stars :: Under 1 day, absolute magnitude about +0.6.
+type-ia :: What explodes in a type Ia supernova? :: A white dwarf near 1.4 solar masses or two merging white dwarfs.
+type-ii :: How do you tell type II from type Ia by spectrum? :: Type II has hydrogen lines. Type Ia has none and shows silicon.
+ia-where :: Can a type Ia supernova appear in an elliptical galaxy? :: Yes. It comes from old stars. Core-collapse supernovae need young stars.
+# Compact objects
+chandra :: Chandrasekhar limit :: About 1.4 solar masses, the most a white dwarf can hold.
+wd-ns :: What holds up a white dwarf? A neutron star? :: Electron degeneracy pressure. Neutron degeneracy and nuclear forces.
+schwarz :: Schwarzschild radius :: R~s~ = 2GM/c^2^, about 3 km per solar mass.
+ms-pulsar :: How does a millisecond pulsar get its speed? :: Gas from a companion spins it up.
+hmxb-lmxb :: HMXB or LMXB: traces young stars? :: HMXB. LMXBs are old and common in globular clusters.
+ulx :: What is a ULX? :: An X-ray source brighter than about 10^39^ erg/s outside a galaxy's nucleus.
+eddington :: What is the Eddington limit? :: The brightness where light pressure balances gravity, about 1.26 × 10^38^ erg/s per solar mass.
+ulx-pulse :: How do we know some ULXs are neutron stars? :: They pulse.
+kilonova :: What did the kilonova of GW170817 show? :: Merging neutron stars make heavy elements such as gold.
+# Galaxies
+hubble-class :: What does SBc mean? :: A barred spiral with loose arms and a small bulge.
+populations :: Population I or II: young, metal-rich, in the disk? :: Population I.
+flat-curve :: What do flat rotation curves show? :: Dark matter.
+starburst-def :: What is a starburst galaxy? :: One forming stars tens to hundreds of times faster than normal.
+starburst-ir :: Why are starbursts so bright in infrared? :: Dust absorbs light from young stars and gives it off as heat.
+superwind :: What drives a superwind? :: Many supernovae and stellar winds pushing hot gas out along the poles.
+ring-galaxy :: How does a ring galaxy form? :: A smaller galaxy passes through the middle of a disk and sends out a wave of star formation.
+tidal-tails :: What makes tidal tails? :: Gravity pulling harder on the near side than on the far side.
+wet-dry :: Wet or dry merger: makes a starburst? :: Wet, because it has gas.
+# Objects
+m31 :: M31: what is unusual about its motion? :: It is moving toward us, so its light is blueshifted.
+m104 :: Edge-on spiral with a huge bulge and a dark dust lane :: M104, the Sombrero.
+m51 :: Grand-design spiral with companion NGC 5195 :: M51, the Whirlpool.
+m82 :: What set off the starburst in M82? :: Its close pass with M81.
+m82x2 :: What is M82 X-2? :: A ULX that pulses, so it is a neutron star.
+sn2014j :: What kind of supernova was SN 2014J, and where? :: Type Ia, in M82.
+antennae :: Merging spirals with two long tidal tails :: The Antennae, NGC 4038 and NGC 4039.
+cartwheel :: Ring galaxy about 500 million light-years away with an inner ring and spokes :: The Cartwheel.
+ngc1569 :: Nearby dwarf starburst with super star clusters :: NGC 1569.
+mcg :: Why is MCG+07-33-027 surprising? :: It is a starburst with no large neighbor.
+terzan5 :: What is Terzan 5 known for? :: The most known millisecond pulsars of any cluster, and stars of different ages.
+# Distances and orbits
+parallax :: Parallax formula :: d (pc) = 1 ÷ p (arcsec)
+modulus :: Distance modulus :: m − M = 5 log d − 5, d in parsecs
+hubble-law :: Hubble's law :: v = H~0~d, with H~0~ about 70 km/s/Mpc
+redshift :: Redshift formula :: z = Δλ ÷ λ~rest~, about v/c for small speeds
+tully :: What does the Tully-Fisher relation link? :: A spiral's luminosity and its rotation speed.
+ia-mag :: Peak absolute magnitude of a type Ia supernova :: About −19.3
+kepler-mass :: Total mass of a binary :: M~1~ + M~2~ = a^3^ ÷ P^2^, in solar masses, AU and years.
+mag-ratio :: Five magnitudes is what brightness ratio? :: 100
+extinction :: What does dust do to a distance estimate if ignored? :: Makes the object seem too far away.
+# Messengers
+neutrino-first :: Why did neutrinos from SN 1987A arrive before the light? :: The light had to wait for the shock to reach the star's surface.
+cosmic-ray :: What are cosmic rays mostly made of? :: Protons
+cr-point :: Why don't cosmic rays point back to their source? :: Magnetic fields bend their paths.
+gamma-starburst :: Why do starburst galaxies glow in gamma rays? :: Cosmic rays from many supernovae hit dense gas.
+kepler2 :: Kepler's second law :: Equal areas in equal times, so orbits are fastest when closest.

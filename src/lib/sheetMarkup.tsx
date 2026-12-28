@@ -9,7 +9,7 @@
  *   **bold** *italic* `code` ==highlight== H~2~O x^2^
  */
 import type { ReactNode } from 'react';
-import type { EventWiki } from '../data/wikiData';
+import { boldTerm, parseInline, type Guide } from './guideFormat';
 
 const INLINE = /(\*\*[^*]+\*\*|==[^=]+==|`[^`]+`|\*[^*\s][^*]*\*|~[^~\s]+~|\^[^^\s]+\^)/g;
 
@@ -94,6 +94,15 @@ export function renderSheet(src: string): ReactNode[] {
       continue;
     }
 
+    if (t.startsWith('```')) {
+      const code: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) { code.push(lines[i]); i++; }
+      i++;
+      out.push(<pre key={key++} style={{ margin: '0.4em 0', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '0.92em', whiteSpace: 'pre-wrap' }}>{code.join('\n')}</pre>);
+      continue;
+    }
+
     if (t.startsWith('>')) {
       const parts: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) { parts.push(lines[i].trim().replace(/^>\s?/, '')); i++; }
@@ -103,7 +112,7 @@ export function renderSheet(src: string): ReactNode[] {
 
     // paragraph: consecutive non-special lines, keep line breaks
     const para: string[] = [];
-    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|[-*•]\s|\d+[.)]\s|\||>|---+$)/.test(lines[i].trim())) {
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|[-*•]\s|\d+[.)]\s|\||>|```|---+$)/.test(lines[i].trim())) {
       para.push(lines[i].trim());
       i++;
     }
@@ -116,27 +125,40 @@ export function renderSheet(src: string): ReactNode[] {
   return out;
 }
 
-/** Convert an event wiki page into starter cheat-sheet markup. */
-export function wikiToMarkup(w: EventWiki): string {
-  const out: string[] = [`# ${w.name}`, ''];
-  for (const s of w.subtopics) {
-    out.push(`## ${s.title}`);
+/** Sheets have no links or italics in tables, so keep only the marks that print well. */
+const forSheet = (text: string) => parseInline(text).map(r => {
+  if (r.mark === 'b') return `**${r.text}**`;
+  if (r.mark === 'sub') return `~${r.text}~`;
+  if (r.mark === 'sup') return `^${r.text}^`;
+  return r.text;
+}).join('');
+
+/**
+ * Turns an event guide into starter cheat-sheet markup. A binder gets everything; a note sheet
+ * gets only the parts worth the space: formulas, tables, lists and the ready-made fact list.
+ */
+export function guideToMarkup(g: Guide, format: 'sheet' | 'binder'): string {
+  const full = format === 'binder';
+  const out: string[] = [`# ${g.name}`, ''];
+  for (const s of g.sections) {
+    if (SHEET_SKIP.has(s.id)) continue;
+    const body: string[] = [];
     for (const b of s.blocks) {
-      if (b.type === 'heading' && b.content) out.push(`### ${b.content}`);
-      else if (b.type === 'paragraph' && b.content) out.push(b.content, '');
-      else if (b.type === 'list' && b.items) {
-        b.items.forEach(item => {
-          const [bold, ...rest] = item.split(': ');
-          out.push(rest.length ? `- **${bold}:** ${rest.join(': ')}` : `- ${item}`);
-        });
-        out.push('');
-      } else if (b.type === 'table' && b.headers && b.rows) {
-        out.push(`| ${b.headers.join(' | ')} |`, `| ${b.headers.map(() => '---').join(' | ')} |`);
-        b.rows.forEach(r => out.push(`| ${r.join(' | ')} |`));
-        out.push('');
-      }
+      if (b.type === 'heading') body.push(`### ${forSheet(b.text)}`);
+      else if (b.type === 'paragraph' && full) body.push(forSheet(b.text), '');
+      else if (b.type === 'formula') body.push(`- **${forSheet(b.text).replace(/\*\*/g, '')}**${b.note ? ` (${forSheet(b.note)})` : ''}`);
+      else if (b.type === 'callout' && full) body.push(`> ${forSheet(b.text)}`, '');
+      else if (b.type === 'example' && full) body.push(`**Example:** ${forSheet(b.title)}`, ...b.steps.map((x, i) => `${i + 1}. ${forSheet(x)}`), '');
+      else if (b.type === 'code' && full) body.push('```', b.text, '```', '');
+      else if (b.type === 'list') body.push(...b.items.map((x, i) => `${b.ordered ? `${i + 1}.` : '-'} ${forSheet(boldTerm(x))}`), '');
+      else if (b.type === 'table') body.push(`| ${b.headers.map(forSheet).join(' | ')} |`, `| ${b.headers.map(() => '---').join(' | ')} |`, ...b.rows.map(r => `| ${r.map(forSheet).join(' | ')} |`), '');
     }
-    out.push('');
+    // A heading with nothing left under it is only noise
+    const kept = body.filter((line, i) => !(line.startsWith('### ') && (body[i + 1] === undefined || body[i + 1].startsWith('### '))));
+    if (kept.some(Boolean)) out.push(`## ${s.title}`, ...kept, '');
   }
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
+
+/** Sections about the event itself, not facts to carry in */
+const SHEET_SKIP = new Set(['overview', 'description', 'resources', 'practice-plan']);

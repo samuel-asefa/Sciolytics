@@ -1,0 +1,88 @@
+# Amino acids
+alpha-carbon :: What four groups hang off the alpha carbon? :: An amino group, a carboxyl group, a hydrogen and the R group.
+how-many :: How many standard amino acids are there? :: 20
+zwitterion :: What is a zwitterion? :: A molecule with a positive and a negative group but no overall charge, like an amino acid at cell pH.
+nonpolar :: Name three hydrophobic amino acids. :: Any of glycine, alanine, valine, leucine, isoleucine, methionine, phenylalanine, tryptophan, proline.
+acidic :: Which two amino acids are acidic? :: Aspartate and glutamate.
+basic :: Which three amino acids are basic? :: Lysine, arginine and histidine.
+glycine :: What is special about glycine? :: Its side chain is a single hydrogen, so the backbone can bend freely. It is common in tight turns.
+proline :: Why does proline break alpha helices? :: Its side chain ties back to the backbone nitrogen, which stiffens the chain and removes an N-H needed for hydrogen bonding.
+cysteine :: What bond can two cysteines form? :: A disulfide bond, the only covalent cross-link in a folded protein.
+histidine :: Why is histidine useful in active sites? :: It gains or loses a proton near physiological pH.
+chirality :: Which amino acid is not chiral? :: Glycine.
+l-form :: Which stereoisomer do proteins use? :: The L form.
+aromatic :: Name the three aromatic amino acids. :: Phenylalanine, tyrosine and tryptophan.
+# Backbone and secondary structure
+peptide-bond :: How does a peptide bond form? :: A carboxyl group and an amino group join and release water.
+peptide-planar :: Why is the peptide bond planar? :: It has partial double bond character, so it cannot rotate.
+termini :: In which direction is a sequence written? :: N-terminus to C-terminus.
+phi-psi :: What are phi and psi? :: The two rotatable backbone angles on either side of the alpha carbon.
+ramachandran :: What does a Ramachandran plot show? :: Which phi and psi combinations are possible, with clusters for helices and sheets.
+helix-turn :: How many residues per turn of an alpha helix? :: About 3.6
+helix-rise :: Rise per residue and pitch of an alpha helix :: About 1.5 Å per residue, so about 5.4 Å per turn.
+helix-bond :: Which residues hydrogen bond in an alpha helix? :: The C=O of residue i to the N-H of residue i + 4.
+helix-hand :: Are alpha helices in proteins left or right handed? :: Right handed.
+sheet-bond :: Where are the hydrogen bonds in a beta sheet? :: Between neighboring strands, not within one strand.
+parallel :: Parallel or antiparallel: strands run in opposite directions? :: Antiparallel.
+sheet-rise :: About how far apart are residues along a beta strand? :: About 3.5 Å
+pleated :: Why is a beta sheet called pleated? :: The backbone zigzags, so side chains point alternately up and down.
+turn :: What is a beta turn? :: A four-residue reversal with a hydrogen bond from i to i + 3.
+loops :: Why do loops matter? :: They often carry the residues that line a binding site.
+# Folding
+four-levels :: Name the four levels of protein structure. :: Primary, secondary, tertiary, quaternary.
+primary :: What is primary structure? :: The order of amino acids in the chain.
+tertiary :: What is tertiary structure? :: The full three-dimensional shape of one chain.
+quaternary :: What is quaternary structure? :: Two or more folded chains assembled together.
+main-force :: Which force drives folding most? :: The hydrophobic effect.
+hydrophobic-why :: Why does burying nonpolar groups help? :: It frees ordered water, which raises entropy.
+core :: Where do polar and nonpolar side chains end up in a soluble protein? :: Nonpolar in the core, polar and charged on the surface.
+membrane :: How is a membrane protein's surface different? :: Nonpolar on the outside, where the lipid is.
+salt-bridge :: What is a salt bridge? :: An ionic bond between an acidic and a basic side chain.
+vdw :: How strong is a single van der Waals contact? :: Very weak, but many of them together hold a tight core.
+anfinsen :: What did Anfinsen's experiment show? :: A small protein can refold on its own, so the sequence holds the folding instructions.
+chaperone :: What does a chaperone do? :: Helps a protein fold in a crowded cell without sticking to other proteins.
+denature :: Name three things that denature a protein. :: Heat, extreme pH, urea or detergents.
+domain :: What is a domain? :: A part of a chain that folds, and often works, on its own.
+motif :: What is a motif? Give an example. :: A small recurring arrangement, such as a helix-turn-helix or a beta hairpin.
+subunit :: What is a subunit? :: One chain in a protein with quaternary structure.
+# Binding and the featured protein
+complementarity :: What two kinds of complementarity does a binding site need? :: Shape, and chemistry such as charge and hydrogen bonding.
+lock-key :: Lock and key or induced fit: both partners change shape? :: Induced fit.
+conserved :: Why do conserved residues matter? :: If a residue is the same across many species, it is usually doing something important.
+stacking :: What is aromatic stacking? :: Flat rings lying against each other, which helps hold a ligand without a covalent bond.
+ha-trimer :: How many copies of the unit make up hemagglutinin? :: Three. It is a trimer.
+ha-pieces :: What are HA1 and HA2? :: The two pieces the hemagglutinin chain is cut into, held together by a disulfide bond.
+ha-jobs :: What are hemagglutinin's two jobs? :: Attaching to a sugar on the cell surface, and fusing the two membranes.
+ha-site :: Where is the receptor binding pocket on hemagglutinin? :: At the tip of each HA1 head, far from the membrane.
+ha-frame :: What frames the receptor binding pocket? :: A loop on one side, a short helix on another and a second loop below.
+sialic :: What sugar does hemagglutinin bind? :: Sialic acid.
+linkages :: What are the two sialic acid linkages to galactose called? :: Alpha 2-3 and alpha 2-6.
+ha-fusion :: What triggers the shape change in HA2? :: The low pH inside the compartment the virus is taken into.
+residue-numbers :: Where should you get residue numbers for the featured protein? :: From the season's structure file in a viewer, not from a website.
+# Modeling and tools
+toober :: What does the long bent piece of the model represent? :: The alpha carbon backbone.
+mark-first :: What should you do before bending the backbone? :: Mark every 2 cm, one mark per residue, and mark the N-terminus.
+same-rod :: Why wind every helix on the same rod? :: So all the helices have the same diameter.
+handedness :: What should you check on every helix you build? :: That it is right handed.
+markers :: What makes a good marker on a model? :: One you can explain: a binding residue, a disulfide, a terminus.
+pdb :: What is the Protein Data Bank? :: An archive of experimentally determined structures, each with an ID and coordinate file.
+resolution :: Is a 1.5 Å structure sharper than a 3.5 Å one? :: Yes. Lower numbers mean sharper.
+methods :: Name three ways structures are determined. :: X-ray crystallography, cryo-electron microscopy and NMR.
+hetatm :: What do HETATM records hold? :: Non-protein atoms such as ligands, sugars, ions and water.
+bfactor :: What does a high B-factor suggest? :: An atom that moves a lot, often in a flexible loop.
+viewers :: Which viewer may you use during the exam? :: JUDE, which runs Jmol in a browser.
+within5 :: How do you find the residues that line a pocket? :: Select the ligand and show everything within about 5 Å.
+# 2027 model and influenza
+pdb-id :: Which PDB entry and residues do you model in 2027? :: 3UBE, chain A, residues 153 to 252.
+scale-cm :: What is the model scale? :: 2 cm per residue
+model-length :: How long is the backbone for 100 residues? :: 200 cm
+model-turn :: How much does one helix turn rise in the model? :: About 2.8 cm
+legend-cols :: What three columns does the legend need? :: What, how and why.
+na-job :: What does neuraminidase do? :: It cuts sialic acid so new viruses can leave the cell.
+drift :: Antigenic drift :: Small changes from copying errors.
+shift :: Antigenic shift :: A sudden new mix of RNA segments from two viruses in one cell.
+segments :: How many RNA segments does influenza A have? :: Eight
+nucleus :: Where in the cell is influenza RNA copied? :: In the nucleus
+oseltamivir :: What does oseltamivir block? :: Neuraminidase
+cd8 :: Which cells kill virus-infected cells that show peptides on MHC I? :: Cytotoxic T cells
+best-antibody :: Why do antibodies over the receptor pocket work so well? :: They stop the virus from attaching to the cell.

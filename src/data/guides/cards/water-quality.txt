@@ -1,0 +1,86 @@
+# Salt water basics
+salinity-ocean :: Average salinity of the ocean :: About 35 ppt (3.5%).
+ppt :: 1% salt is how many ppt? :: 10 ppt.
+brackish :: What is brackish water? :: Water between fresh and sea salinity, about 0.5 to 30 ppt.
+six-ions :: Two most common ions in seawater :: Chloride, then sodium.
+thermocline :: Thermocline, halocline or pycnocline: a sharp change in salinity? :: Halocline. :: Thermocline is temperature, pycnocline is density.
+photic :: How deep does enough light for photosynthesis reach? :: About 200 m, the epipelagic or photic zone.
+omz :: What is the oxygen minimum zone? :: A layer around 200 to 1,000 m where decay uses oxygen faster than it is replaced.
+# Estuaries and habitats
+estuary-def :: What is an estuary? :: A partly enclosed place where river water mixes with the sea.
+salt-wedge :: Strong river and weak tide make which kind of estuary? :: Salt wedge, with sharp layers.
+well-mixed :: Weak river and strong tide make which kind of estuary? :: Well mixed, the same from top to bottom.
+fjord :: What forms a fjord? :: A glacier carves a deep valley that the sea floods, often with a shallow sill at the mouth.
+chesapeake :: Chesapeake Bay is which type by origin? :: Drowned river valley.
+marsh-vs-mangrove :: Salt marsh or mangrove: tropical trees on the shore? :: Mangrove. Marshes are grasses on temperate coasts.
+pneumatophores :: What are pneumatophores? :: Roots of black mangroves that stick up out of the mud to get air.
+seagrass :: Why is seagrass a warning sign? :: It needs clear water, so it dies back early when water gets cloudy.
+zooxanthellae :: What are zooxanthellae? :: Algae living in coral tissue that supply most of its food.
+# Cycles and food webs
+ten-percent :: About how much energy passes to the next level of a food chain? :: About 10%.
+biomag :: What is biomagnification? :: A pollutant reaches higher levels at each step up the food chain.
+limiting :: Which nutrient usually limits growth in the sea, and which in fresh water? :: Nitrogen in the sea, phosphorus in fresh water.
+redfield :: What is the Redfield ratio? :: C : N : P = 106 : 16 : 1 in marine plankton.
+nitrification :: What is nitrification? :: Bacteria turn ammonia into nitrite and then nitrate.
+denitrification :: What is denitrification? :: Bacteria turn nitrate into nitrogen gas where there is little oxygen.
+upwelling :: Why do upwelling coasts have rich fisheries? :: Cold, nutrient-rich water rises and feeds plankton.
+# Tests
+do-temp :: Which holds more oxygen: cold or warm water? Fresh or salt? :: Cold holds more. Fresh holds more.
+hypoxia :: What DO level is called hypoxic? :: Below about 2 mg/L.
+bod-def :: What does BOD measure? :: Oxygen that microbes use breaking down waste, usually over 5 days at 20 °C.
+bod-formula :: BOD formula for a diluted sample :: (D~1~ − D~2~) ÷ P, where P = sample volume ÷ bottle volume.
+turbidity :: Which unit measures turbidity? :: NTU.
+secchi :: What does a Secchi disk measure? :: Water clarity, from the depth where it disappears.
+enterococci :: Which bacteria are used to check salt water for sewage? :: Enterococci.
+alkalinity :: What is alkalinity? :: The ability of water to resist a drop in pH.
+sat :: Percent saturation formula :: Measured DO ÷ saturation DO × 100%
+ph-sea :: Typical pH of surface seawater :: About 8.1
+# Hydrometer
+hydro-why :: Why does a hydrometer float higher in salt water? :: Salt water is denser, so less of the float must sink to push aside its weight.
+hydro-sensitive :: How do you make a hydrometer more sensitive? :: Use a thinner tube, so a small density change moves it farther.
+hydro-standard :: How do you mix 1,000 g of a 5% salt standard? :: 50 g salt plus 950 g water.
+refractometer :: How does a refractometer measure salinity? :: Saltier water bends light more.
+# Pollution
+point-nonpoint :: Point or nonpoint source: runoff from farm fields? :: Nonpoint. A pipe is a point source.
+eutro :: Why do fish die after an algal bloom? :: Bacteria decaying the dead algae use up the oxygen.
+acidification :: How does CO~2~ make it harder to build shells? :: It forms acid whose H^+^ ties up carbonate ions.
+bleaching :: What is coral bleaching? :: Stressed coral expels its algae, turns white and may starve.
+red-tide :: What causes a Florida red tide? :: The dinoflagellate *Karenia brevis*.
+treatment :: What happens in primary, secondary and tertiary sewage treatment? :: Solids settle; microbes digest organic matter; nutrients or fine particles are removed.
+cwa :: Which 1972 law controls discharge into U.S. waters? :: The Clean Water Act.
+# Organisms
+diatom :: Which plankton has a glass shell in two halves? :: Diatom.
+oyster :: Why are oyster reefs good for an estuary? :: Oysters filter the water and their reefs give shelter and protect the shore.
+horseshoe :: Which "crab" is really closer to spiders? :: Horseshoe crab.
+otter :: Why are sea otters a keystone species? :: They eat urchins, which would otherwise strip the kelp.
+flamingo :: Which snail with orange spots eats sea fans? :: Flamingo tongue snail.
+parrotfish :: How do parrotfish help reefs? :: They graze algae that would smother coral, and they make sand.
+blue-crab :: How do you recognize a blue crab? :: Paddle-shaped back legs for swimming, blue claws.
+moon-jelly :: How do you recognize a moon jelly? :: Four horseshoe-shaped gonads visible in a clear bell.
+fiddler :: What does a male fiddler crab look like? :: One claw is much larger than the other.
+manatee :: Which marine mammal grazes on seagrass? :: Manatee.
+# Pollutants and life histories
+pfas :: Why are PFAS called forever chemicals? :: They break down extremely slowly.
+gyres :: Where are the five ocean garbage patches? :: North and South Pacific, North and South Atlantic, and Indian Ocean gyres.
+micro :: How small is a microplastic? :: Under 5 mm
+secondary-tx :: What does secondary wastewater treatment do? :: Bacteria eat dissolved organic matter, which lowers BOD.
+tertiary-tx :: What does tertiary wastewater treatment remove? :: Extra nitrogen and phosphorus.
+drinking-order :: Drinking water steps in order :: Coagulation, flocculation, sedimentation, filtration, disinfection.
+r-sel :: r-selected or K-selected: an oyster? :: r-selected
+type3 :: Which survivorship curve has most deaths early? :: Type III
+watershed :: What is a watershed? :: All the land that drains to one place.
+tek :: What is TEK? :: Knowledge Indigenous peoples have built about a place over generations.
+# Reef organisms
+triton :: Which giant snail eats crown-of-thorns starfish? :: Triton
+indo :: The five Indo-Pacific only organisms :: Barramundi cod, bumphead parrotfish, giant clam, humphead wrasse, sea cucumber.
+atl :: The three Atlantic only organisms :: Sea fan (Gorgonia), flamingo tongue snail, Nassau grouper.
+shrimp :: How do you recognize a banded coral shrimp? :: Red and white bands, with long banded claws.
+pencil :: Pencil urchin or long-spined urchin: few thick, blunt spines? :: Pencil urchin
+nassau :: What mark is on a Nassau grouper's forehead? :: A tuning fork shape
+wrasse :: Which very large reef fish has thick lips and a forehead hump? :: Humphead wrasse
+barra :: Which pale fish has round black spots and a small humped head? :: Barramundi cod
+butterfly :: Why count butterflyfish? :: Many eat coral, so few of them suggests poor coral.
+diadema :: What happens when long-spined urchins die off? :: Algae take over the reef.
+fleshy :: Lots of fleshy algae on a reef suggests what? :: Extra nutrients or too few grazers.
+omega :: What does aragonite saturation below 1 mean? :: Bare aragonite dissolves.
+sal-range :: What range must the salinometer read? :: 1% to 10% salt

@@ -1,0 +1,44 @@
+# Rules and scoring
+size :: Maximum size of the coaster :: 30.0 cm wide, 80.0 cm long, 60.0 cm high, at all times.
+energy-rule :: What may power the ball? :: Only its own gravitational potential energy.
+banned :: Name four banned things. :: Springs, rubber bands, magnets and electronics.
+target :: What range does the Target Time come from? :: 30 to 60 seconds
+runs :: How many scored runs do you get? :: Up to two in the 8 minutes. The better one counts.
+time-points :: How is time scored? :: 5 points per full second up to the target, minus 5 for each full second past it.
+window :: What finishing time gives full time points? :: From the target up to just under one second after it.
+aim :: What time should you aim for? :: About 0.4 s after the target.
+no-finish :: What time score do you get if the ball never finishes? :: Zero
+elevator-points :: What is an elevator worth? :: 50 points, up to two of different types.
+loop-points :: What is the loop worth? :: 3 points for each whole centimeter of height, one loop only.
+size-points :: What is one centimeter smaller worth? :: 1 point
+tie :: What breaks a tie first? :: The loop score
+start :: How is the ball released? :: By lifting the supervisor's pencil at the start line.
+ball-size :: Smallest ball allowed :: 1 cm across, visible for the whole run
+stop :: How long can the ball stop before timing ends? :: 3 seconds
+# Energy and motion
+pe :: Formula for gravitational potential energy :: PE = mgh
+ke :: Formula for kinetic energy :: KE = ½mv^2^
+roll :: Speed of a solid ball that rolls down a height h :: v = √(10gh ÷ 7)
+why-slower :: Why is a rolling ball slower than a sliding block after the same drop? :: Two sevenths of its energy goes into spinning.
+loop-speed :: Slowest speed at the top of a loop of radius R :: v = √(gR)
+loop-height :: Lowest release height for a rolling ball in a loop, with no friction :: About 2.7 × the loop radius
+loop-real :: Why release from higher than that? :: Friction takes energy before and during the loop.
+loop-early :: Why put the loop early? :: The ball still has height, and so energy, to spend.
+friction :: Where does the ball's energy go in a slow run? :: Into heat, through rolling friction and bumps at turns.
+centripetal :: What supplies the turning force at the top of the smallest loop? :: Gravity alone
+# Elevators
+lift :: How far must an elevator lift the ball? :: At least 10 cm
+ima-need :: What IMA must an elevator have? :: Less than 1
+ima :: Formula for ideal mechanical advantage :: Distance the effort moves ÷ distance the load moves
+type1 :: Which machines make elevator type 1? :: A first-class lever and a wheel and axle
+type2 :: Which machines make elevator type 2? :: A second-class lever and a pulley
+first-class :: What sits in the middle of a first-class lever? :: The fulcrum
+second-class :: What sits in the middle of a second-class lever? :: The load
+below1 :: What does an IMA below 1 trade? :: More force for less distance at the effort end.
+counterweight :: IMA is 0.25 and the load is 12 g. Smallest counterweight with no friction? :: 48 g
+# Building and testing
+zigzag :: Best repeatable way to use up time :: Long, nearly level zigzag tracks
+adjust :: Why build one adjustable section? :: To set the time for a target you learn on the day.
+graph :: Which graph do you bring? :: Run time against the setting of the adjustable part.
+one-ball :: Why always test with the same ball? :: Mass, size and finish all change the run time.
+spread :: What matters more than a good average time? :: A small spread between runs.

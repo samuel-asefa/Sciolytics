@@ -1,0 +1,74 @@
+# 2027 rules
+no-test :: Is there a written test in Hovercraft for 2027? :: No. The judge asks about your design, construction and operation.
+track-length :: How long is the timed part of the track? :: 185 cm
+three-scores :: What three scores make up a run? :: Distance (40), Time (40) and Mass (20).
+roll-worth :: How many points is one full roll of nickels? :: 4
+loose-worth :: How many points is one loose nickel? :: 0.1
+time-formula :: Time score for a complete run :: 40 × (1 − error ÷ Target Time)
+roll-seconds :: How much timing error costs the same as one roll? :: Target Time ÷ 10 seconds.
+ramp-cost :: What does using the ramp cost you? :: Half the Distance score and all of the Mass score.
+size :: Size limit while hovering :: A 40.0 cm cube
+battery-ban :: Which batteries are banned? :: Lithium and lead.
+volt-limit :: Highest voltage allowed between two points, by label :: 12.0 V
+dowel :: Timing dowel: three facts :: Wood at least 1/4 inch, within 3.0 cm of the front, top at least 20.0 cm above the track.
+guard :: How are fan guards tested? :: A 3/8 inch dowel must not be able to touch a blade.
+start-window :: How soon must the dowel cross the start line? :: Within 3 seconds of launch.
+nickel-hold :: How may you hold the nickels on? :: Slots, lips and cradles. No tape or glue.
+# How it works
+cushion :: What holds a hovercraft up? :: A cushion of pressurized air under the skirt.
+pressure-needed :: How do you work out the cushion pressure a craft needs? :: Weight ÷ skirt area.
+bigger-skirt :: Why does a larger skirt lift more easily? :: The same weight is spread over more area, so less pressure is needed.
+gap :: What happens if the hover gap gets larger? :: Air escapes faster, so the fan must supply much more flow.
+why-fast :: Why is it hard to run a hovercraft slowly? :: Almost no friction, so even a little leftover thrust keeps speeding it up.
+skirt-types :: Bag skirt or segmented skirt: follows bumps better? :: Segmented.
+one-fan :: What is the trade-off of using one fan for lift and thrust? :: Simpler and lighter, but you cannot tune lift and thrust separately.
+leak :: A craft will not lift. What should you check first? :: Leaks at the seams, then battery and mass.
+tipping :: A craft tips to one side. What is the likely cause? :: The center of mass is off center, or the skirt is uneven.
+# Mechanics
+velocity :: Average velocity formula :: Δx ÷ Δt
+accel :: Average acceleration formula :: Δv ÷ Δt
+kin-no-x :: Which equation leaves out distance? :: v = v~0~ + at
+kin-no-t :: Which equation leaves out time? :: v^2^ = v~0~^2^ + 2aΔx
+kin-no-v :: Which equation leaves out final velocity? :: Δx = v~0~t + ½at^2^
+newton1 :: Newton's first law :: An object keeps its motion unless a net force acts.
+newton2 :: Newton's second law :: F~net~ = ma
+newton3 :: Which law explains how a fan pushes a craft forward? :: The third: the fan pushes air back, so the air pushes the craft forward.
+net-force :: Thrust 0.40 N, drag 0.10 N, mass 1.2 kg. Acceleration? :: 0.25 m/s^2^
+friction :: Friction force formula :: F = μF~N~
+momentum :: Momentum formula :: p = mv
+impulse :: Impulse formula :: Δp = FΔt
+ke :: Kinetic energy formula :: ½mv^2^
+work :: Work and power formulas :: W = Fd and P = W ÷ t
+thrust :: How does fan thrust depend on exhaust speed? :: It goes with the square of the speed.
+air-density :: Density of air to use in thrust problems :: About 1.2 kg/m^3^
+avg-speed :: Average speed for a 12.0 s run :: 0.154 m/s (1.85 m ÷ 12.0 s)
+g :: Value of g :: 9.81 m/s^2^
+# Electrical
+ohm :: Ohm's law :: V = IR
+elec-power :: Electrical power formula :: P = IV
+battery-sag :: Why log battery voltage before each run? :: A weaker battery changes thrust, so your tuning no longer holds.
+# Building and tuning
+build-order :: Which part should you build and test first? :: The lift system and skirt, because lift is hardest to tune.
+thrust-height :: Why mount the thrust fan at the height of the center of mass? :: Otherwise the craft pitches up or dives.
+holes :: What happens if the skirt holes are too small? :: Pressure rises but flow drops, and the fan can stall.
+heavy-low :: Where should heavy parts go? :: Low and near the center.
+floor :: Why test on the competition surface? :: Carpet and tile behave very differently.
+log :: What belongs in a run log? :: Date, battery voltage, floor, nickels carried, dial setting, start distance and time.
+three-runs :: How many runs per setting, and which value do you keep? :: Three, and take the middle one.
+running-start :: Why start behind the line? :: The craft reaches a steady speed before the clock starts.
+barrier :: Nickels slide off at the barrier. What helps? :: A soft front bumper and a lip or slot in front of the coins.
+impound :: What goes into impound? :: The craft, spare parts and notes, with the batteries kept separately.
+# More mechanics
+free-body :: What is a free-body diagram? :: A sketch of one object with every force on it drawn as an arrow.
+balanced :: What happens when forces are balanced? :: No acceleration. The craft stays still or keeps a steady velocity.
+mass-weight :: Mass or weight: measured in newtons? :: Weight. Mass is in kilograms.
+weight-calc :: Weight of a 1.5 kg craft :: 14.7 N
+terminal :: Why does a hovercraft reach a steady top speed? :: Drag grows with speed until it matches thrust.
+inertia :: What is inertia? :: The tendency of an object to keep doing what it is doing. It depends on mass.
+speed-velocity :: Speed or velocity: has a direction? :: Velocity.
+distance-displacement :: Distance or displacement: can be zero after a round trip? :: Displacement.
+graph-slope :: What does the slope of a position-time graph give? :: Velocity.
+graph-area :: What does the area under a velocity-time graph give? :: Displacement.
+energy-conserve :: What does conservation of energy say about your craft? :: The battery's energy becomes air motion, heat and the craft's kinetic energy.
+power-def :: What is power? :: The rate of doing work, in watts.
+efficiency :: Why is a hovercraft fan inefficient? :: Most of the energy goes into moving air, not into moving the craft.

@@ -1,0 +1,48 @@
+# Rules and scoring
+size :: Maximum size of the device :: 80.0 cm in each direction
+target :: Target Operation Time at Regional, State and National :: 60 s, then 61 to 90 s, then 91 to 120 s
+final :: What is the final action? :: Dropping an unaltered 5-stick pack of gum at least 50 cm onto a tray.
+final-points :: How much is the final action worth? :: 250 points
+action-points :: How much is each scored action worth? :: 50 points, once each, up to twelve.
+coin :: What do you score if only the quarter starts the device? :: 200 points
+coin-first :: What do you score if the first coin starts it? :: 25 points
+time-points :: How is run time scored? :: 2 points per full second up to the target, and −2 per full second past it.
+touch :: What does each touch during the run cost? :: 25 points, up to three, and you lose the 75 points for no touches.
+leak :: What does the first escaped solid or liquid cost? :: 50 points
+electric-late :: What happens if electricity is used after 30 seconds? :: 250 points off, and the actions it starts do not count.
+asl :: What is the ASL? :: The Action Sequence List: every action in order, matched to labels on the device.
+asl-points :: How much is the ASL worth? :: Up to 100 points, in four parts of 25.
+tie :: What breaks a tie? :: Fewest penalty points, then the smallest total dimensions.
+walls :: Which sides of the device must be open or see-through? :: The top and two vertical sides
+chips :: Are Arduinos allowed? :: No. Microcontrollers and integrated circuits are banned.
+goggles :: What eye protection is required? :: Category C splash goggles
+# Simple machines
+ima :: Formula for ideal mechanical advantage :: Distance the effort moves ÷ distance the load moves
+ramp :: What IMA and load does the inclined plane need? :: IMA of 2 or more, with at least 400 g raised 10 cm.
+ramp-angle :: Steepest slope that still has an IMA of 2 :: 30°
+pulley :: What IMA does the pulley system need? :: 3 or more
+segments :: How do you count a pulley system's IMA? :: Count the rope segments that hold up the moving pulley.
+fixed :: IMA of a single fixed pulley :: 1. It only changes direction.
+class1 :: First-class lever: what is in the middle? :: The fulcrum, as in a seesaw
+class2 :: Second-class lever: what is in the middle? :: The load, as in a wheelbarrow
+class3 :: Third-class lever: what is in the middle? :: The effort, as in tweezers
+class-ima :: Which lever classes always have an IMA above 1 and below 1? :: Second class is always above 1. Third class is always below 1.
+lead :: What is the lead of a screw? :: The distance it moves in one full turn
+screw-need :: What must the gravity-driven screw do? :: Turn at least twice and move an object at least 2 cm.
+archimedes :: What must the Archimedes screw do? :: Raise a marble at least 20 cm in plain view.
+work :: Smallest work needed to lift 400 g by 10 cm :: 0.39 J
+# Chemistry and electricity
+co2 :: What gas do vinegar and baking soda make? :: Carbon dioxide
+endo :: What is an endothermic change? :: One that takes in heat, so the surroundings get colder.
+endo-ex :: Name two safe endothermic choices. :: Dissolving ammonium chloride or urea in water
+alka :: Which ingredients in Alka-Seltzer make the gas? :: Citric acid and sodium bicarbonate, once they are in water
+ir :: What must the infrared receiver be? :: A photodiode, at least 20 cm from the infrared LED, with no integrated circuit.
+hotwire :: How can electricity break a string? :: A thin hot wire can melt fishing line, or a motor can pull it until it snaps.
+battery :: Battery limit :: 9 V each, with labels showing
+magnet :: Why slide a magnet off sideways? :: It takes much less force than pulling it straight off.
+# Timing and reliability
+water-timer :: What must a water timer do to score? :: Last more than 10 s, start the next action, and not be one of the twelve.
+water-adjust :: Best way to adjust a water timer :: Change the starting volume of water, not the hole.
+chain :: 12 hand-offs each work 95% of the time. How often does the whole chain work? :: About 54% of the time
+order :: Which action should you build first? :: The final one, because everything depends on it.
+modules :: Why build actions as separate modules? :: You can test, fix and swap one without disturbing the rest.

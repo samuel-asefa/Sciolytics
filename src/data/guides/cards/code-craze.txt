@@ -1,0 +1,56 @@
+# The event
+what :: What kind of event is Code Craze? :: A trial event, supported by CodeHS, for both divisions
+areas :: Name its four topic areas. :: Programming ideas, AI, cryptography and Python
+ai-rule :: May you use AI tools during the event? :: No
+copy :: What happens if you copy outside code? :: Disqualification
+# Programming ideas
+three :: What three ideas build every program? :: Sequence, selection and repetition
+function :: What is a function? :: A named set of steps you can use again
+right :: How does Karel turn right? :: Three left turns
+syntax :: What is a syntax error? :: Code that breaks the language's rules, so it does not start
+runtime :: What is a runtime error? :: A problem that stops the program while it runs
+logic :: What is a logic error? :: The program runs but gives the wrong answer.
+algorithm :: What is an algorithm? :: A clear set of steps that solves a problem
+# Python
+range :: Which numbers does `range(1, 6)` give? :: 1, 2, 3, 4, 5
+range5 :: Which numbers does `range(5)` give? :: 0, 1, 2, 3, 4
+floor :: What is `7 // 2`? :: 3
+mod :: What is `7 % 2`? :: 1
+power :: What is `2 ** 5`? :: 32
+join :: What is `"3" + "4"`? :: The text "34"
+equals :: Difference between `=` and `==` :: One stores a value. Two compare.
+input :: What type does `input()` always give? :: Text (a string)
+return-print :: Difference between `return` and `print` :: `return` hands a value back to the program. `print` only shows it.
+index :: What is the position of the first item in a list? :: 0
+last :: How do you get the last item of a list called `x`? :: `x[-1]`
+slice :: What is `"PLANET"[1:4]`? :: "LAN"
+tuple :: Difference between a list and a tuple :: A list can change. A tuple cannot.
+dict :: What does a dictionary do? :: Looks up values by a key
+try :: What do `try` and `except` do? :: Run code that may fail and handle the error if it does
+while-for :: When do you use `while` and when `for`? :: `while` repeats until something changes. `for` goes through a known set.
+# Cryptography
+symmetric :: What is symmetric encryption? :: The same key locks and unlocks.
+public :: What is public-key encryption? :: The public key locks and only the private key unlocks.
+hash :: What is a hash function? :: It makes a fixed-length fingerprint of data and cannot be reversed.
+sha :: How long is a SHA-256 hash? :: 256 bits, whatever the input
+signature :: What does a digital signature show? :: Who signed the data, and that nothing has changed
+certificate :: What does a digital certificate do? :: A trusted authority states that a public key belongs to a website or person.
+password :: Why do sites store password hashes? :: So a stolen list does not show the passwords.
+rsa :: What makes RSA hard to break? :: Splitting a very large number into its two primes
+ord :: What do `ord` and `chr` do? :: Turn a letter into its number, and a number into its letter
+# AI
+ml :: What is machine learning? :: Software that learns patterns from examples
+supervised :: What is supervised learning? :: Learning from examples with the right answers
+unsupervised :: What is unsupervised learning? :: Finding patterns in data with no labels
+reinforcement :: What is reinforcement learning? :: Learning from rewards and penalties
+overfit :: What is overfitting? :: Memorizing the training data and doing badly on new data
+test-set :: Why keep a separate test set? :: To check the model on data it has never seen
+bias :: What often causes bias in AI? :: Training data that leaves out or misrepresents people
+hallucinate :: What is an AI hallucination? :: A false statement given as if it were true
+precision :: What is precision? :: Of everything the model flagged, the share that was right
+recall :: What is recall? :: Of everything it should have found, the share it did find
+knn :: How does k-nearest neighbors decide? :: By a vote among the closest examples
+# Quantum
+qubit :: What is a qubit? :: A quantum bit that can be in a mix of 0 and 1
+superposition :: What ends a superposition? :: Measuring it
+entangle :: What is entanglement? :: A link between qubits, so that their results are related

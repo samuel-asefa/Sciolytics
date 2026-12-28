@@ -37,16 +37,16 @@ Real tournament questions · AI-graded free response · spaced-repetition flashc
 ## Features
 
 ### Practice
-- **Question bank** of real tournament questions across every 2026 event (Div B & C). Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
+- **Question bank** of real tournament questions for the 2027 events. Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
 - **Test runner** with timer, question navigator, keyboard controls, bookmarks, skip/return, and a "finish" review.
 - **AI grading** for free-response answers against the official key, plus an **"Explain my mistake"** AI tutor for missed multiple-choice questions.
 - **Results** with a score ring, per-subtopic breakdown, full answer review, **retry missed**, and **send misses to flashcards**.
 - **Try-a-question demo** on the landing page: visitors can answer real questions before signing up.
 
 ### Study
-- **Flashcards** (spaced repetition): every question becomes a card; Again/Hard/Good/Easy scheduling with a Mistakes deck and cram mode.
+- **Flashcards** (spaced repetition): key terms for every event plus a card for every question; Again/Hard/Good/Easy scheduling with a Mistakes deck and cram mode.
 - **Cheat sheets**: markdown-style editor with a live 8.5×11 preview, 1–4 columns, adjustable type, wiki import, a **fit meter** for one-sheet (front & back) events, and print/PDF.
-- **Event wiki** (public, SEO-indexed): clean notes per event with **highlights and personal annotations**, and one-click export of your notes to a cheat sheet.
+- **Event wiki** (public, SEO-indexed): a full illustrated guide per event with **highlights and personal annotations**, and one-click export of your notes to a cheat sheet.
 - **Bookmarks**: reveal answers, filter by event, practice or flashcard your saved questions.
 
 ### Together

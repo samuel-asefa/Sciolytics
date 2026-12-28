@@ -1,0 +1,78 @@
+# Basics
+current :: What is current, and what unit measures it? :: Flow of charge, in amperes (coulombs per second).
+voltage :: What is a volt? :: One joule per coulomb.
+ohm :: Ohm's law :: V = IR
+power :: Three formulas for electric power :: P = IV = I^2^R = V^2^/R
+energy-kwh :: 1 kWh in joules :: 3.6 × 10^6^ J
+resistivity :: Resistance of a wire :: R = ρL/A :: Longer means more, thicker means less.
+short :: What is a short circuit? :: A path with almost no resistance, so a very large current flows.
+convention :: Which way does conventional current go? :: From + to −. Electrons drift the other way.
+colors :: Resistor color code from 0 to 9 :: Black, brown, red, orange, yellow, green, blue, violet, gray, white.
+color-example :: Yellow, violet, red, gold :: 4,700 Ω ±5%
+ohmic :: Why is a filament bulb not ohmic? :: Its resistance rises as it heats up.
+# Series and parallel
+series-same :: What is the same for parts in series? :: Current.
+parallel-same :: What is the same for parts in parallel? :: Voltage.
+series-r :: Resistance in series :: Add them: R~1~ + R~2~ + ...
+parallel-r :: Resistance of two resistors in parallel :: R~1~R~2~ ÷ (R~1~ + R~2~)
+parallel-n :: Four 100 Ω resistors in parallel :: 25 Ω
+divider :: Voltage divider formula :: V~2~ = V × R~2~ ÷ (R~1~ + R~2~)
+bulbs-series :: Two different bulbs in series. Which is brighter? :: The one with more resistance (P = I^2^R).
+bulbs-parallel :: Two different bulbs in parallel. Which is brighter? :: The one with less resistance (P = V^2^/R).
+internal :: Terminal voltage of a real battery :: ε − Ir
+max-power :: When does a load get the most power? :: When its resistance equals the source's internal resistance.
+bridge :: When does a Wheatstone bridge balance? :: When R~1~/R~2~ = R~3~/R~x~.
+# Kirchhoff
+kcl :: Kirchhoff's junction rule, and what it conserves :: Current in = current out. Charge.
+kvl :: Kirchhoff's loop rule, and what it conserves :: Voltages around a loop add to zero. Energy.
+negative-i :: Your answer for a current is negative. What does it mean? :: It flows opposite to the way you drew it.
+# Capacitors and parts
+cap :: Charge and energy of a capacitor :: Q = CV, E = ½CV^2^
+cap-combine :: How do capacitors combine? :: Add in parallel; reciprocals add in series.
+tau :: RC time constant, and percent charged after one :: τ = RC, 63%
+cap-start :: How does an empty capacitor act at first, and after a long time? :: Like a wire, then like a gap.
+inductor :: What does an inductor resist? :: A change in current.
+diode :: What does a diode do? :: Lets current through one way. Silicon drops about 0.7 V.
+led-r :: Resistor for an LED :: (V~source~ − V~LED~) ÷ I
+# Electrostatics
+coulomb :: Coulomb's law :: F = kq~1~q~2~/r^2^
+inverse-square :: Two charges move twice as far apart. What happens to the force? :: It drops to one quarter.
+induction-charge :: What charge does induction leave? :: The opposite of the charged object, without touching.
+conductor-field :: Electric field inside a conductor at rest :: Zero. Extra charge sits on the surface.
+field-dir :: Which way do electric field lines point? :: Away from positive, toward negative.
+# Magnetism
+rh-rule :: Right-hand rule for a wire :: Thumb along the current, fingers curl along the field.
+wire-field :: Magnetic field around a straight wire :: B = μ~0~I ÷ 2πr
+solenoid :: Magnetic field in a solenoid :: B = μ~0~nI
+force-wire :: Force on a wire in a magnetic field :: F = BIL sin θ
+parallel-wires :: Two parallel wires carry current the same way. Attract or repel? :: Attract.
+faraday :: Faraday's law :: ε = −N ΔΦ/Δt
+lenz :: Lenz's law :: The induced current opposes the change that made it.
+motor-gen :: Motor or generator: turns motion into electricity? :: Generator.
+transformer :: Transformer equation :: V~s~/V~p~ = N~s~/N~p~
+oersted :: What did Oersted find? :: An electric current makes a magnetic field.
+# AC and logic
+rms :: RMS voltage from peak voltage :: V~peak~ ÷ √2
+high-voltage :: Why are power lines at high voltage? :: Less current for the same power, so less I^2^R heat.
+home-wires :: U.S. wire colors for hot, neutral and ground :: Black, white, green or bare.
+nand :: When is a NAND output 0? :: Only when both inputs are 1.
+xor :: When is an XOR output 1? :: When the inputs are different.
+series-switch :: Two switches in series act like which gate? :: AND. In parallel they act like OR.
+# Lab
+ammeter :: How do you connect an ammeter? :: In series, inside the path. It has very low resistance.
+voltmeter :: How do you connect a voltmeter? :: In parallel, across the part. It has very high resistance.
+ohmmeter :: What must you do before measuring resistance? :: Turn off the power and isolate the part.
+# Binary and electronics
+bin-1011 :: What is binary 1011 in decimal? :: 11
+half-adder :: Half adder: sum and carry :: Sum = A XOR B, carry = A AND B
+mux :: A multiplexer has 3 select lines. How many inputs can it choose from? :: 8
+comb-seq :: Combinational or sequential: which one remembers? :: Sequential
+d-flip :: What does a D flip-flop do? :: Copies its input at the clock edge and holds it.
+jk-toggle :: What does a JK flip-flop do when both inputs are 1? :: It flips on every clock edge.
+prop-delay :: What is propagation delay? :: The time between an input change and the output change.
+forward :: Forward bias: which side is positive? :: The P side
+npn-gain :: Collector current of an active NPN transistor :: βI~B~
+opamp-rules :: Two ideal op amp rules with negative feedback :: No input current, and both inputs at the same voltage.
+inv-gain :: Inverting op amp gain :: −R~f~ ÷ R~in~
+noninv-gain :: Non-inverting op amp gain :: 1 + R~f~ ÷ R~1~
+hertz-who :: Hertz :: Proved that radio waves exist

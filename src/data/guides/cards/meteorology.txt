@@ -1,0 +1,71 @@
+# Air and moisture
+troposphere :: Which layer holds nearly all weather? :: The troposphere.
+low-spin :: How does air move around a low in the Northern Hemisphere? :: Counterclockwise and inward, then up.
+high-spin :: How does air move around a high in the Northern Hemisphere? :: Clockwise and outward, with sinking air.
+dewpoint :: Which measures how much water vapor is really in the air: dew point or relative humidity? :: Dew point.
+dry-rate :: Dry adiabatic lapse rate :: 9.8 °C per km :: Moist rate is about 6 °C per km.
+lcl :: Quick formula for cloud base :: 125 m × (T − T~d~), in °C
+slp :: Standard sea-level pressure :: 1013.25 mb or 29.92 inHg
+# Air masses and fronts
+mt :: What is mT air like, and where does it come from for the U.S.? :: Warm and humid, from the Gulf.
+cold-front :: Map symbol and weather for a cold front :: Blue triangles. A narrow band of heavy showers or storms.
+warm-front :: Map symbol and weather for a warm front :: Red half circles. Wide, steady rain ahead of it.
+occluded :: How does an occluded front form? :: A cold front catches up with a warm front.
+dryline :: What is a dryline? :: The edge between dry and moist air that often sets off Plains storms.
+warm-sector :: Where in a mid-latitude low are severe storms most likely? :: The warm sector, between the warm and cold fronts.
+# Thunderstorms
+slim :: Four ingredients of organized severe storms :: Shear, lift, instability, moisture (SLIM).
+severe-def :: What makes a U.S. thunderstorm officially severe? :: Tornado, wind of 58 mph or more, or hail of 1 inch or more.
+stages :: Three stages of an ordinary storm cell :: Cumulus, mature, dissipating.
+dissipate :: Why does an ordinary cell die? :: Its cold downdraft cuts off the warm air feeding it.
+supercell-def :: What makes a storm a supercell? :: A lasting rotating updraft (mesocyclone).
+derecho :: What is a derecho? :: A long-lived straight-line windstorm from a line of storms, with damage for 240 miles or more.
+bow :: What does a bow echo warn of? :: Damaging straight-line wind at the front of the bulge.
+wall-shelf :: Wall cloud or shelf cloud: under the updraft and may rotate? :: Wall cloud. A shelf cloud is along the outflow edge.
+overshoot :: What does an overshooting top show? :: A very strong updraft.
+cape :: What does CAPE measure? :: Energy available for rising air, in J/kg.
+cape-strong :: CAPE of 3,000 J/kg is what strength? :: Strong.
+cin :: What does CIN do? :: Holds storms back with a warm lid (the cap).
+hook :: What does a hook echo suggest? :: Rain wrapping around a rotating updraft, so a tornado is possible.
+hodo-curve :: What does a long clockwise-curved hodograph favor? :: Right-moving supercells with tornadoes.
+skewt :: On a Skew-T, which line is dew point? :: The left one. Temperature is on the right.
+# Hazards
+ef-basis :: What is the EF scale based on? :: Damage, surveyed afterward.
+ef5 :: EF5 wind estimate :: Over 200 mph
+ef-range :: EF2 or EF3: 140 mph? :: EF3 (136 to 165 mph).
+funnel :: Funnel cloud or tornado: does not touch the ground? :: Funnel cloud.
+downburst :: How can you tell downburst damage from tornado damage? :: Downburst damage points outward in straight lines. Tornado damage converges.
+hail :: Why does hail grow large? :: A strong updraft keeps it up in supercooled water.
+lightning-charge :: Where are the charges in a storm cloud? :: Positive at the top, negative lower down.
+thunder-distance :: How do you estimate lightning distance in miles? :: Seconds between flash and thunder ÷ 5.
+# Hurricanes
+hurricane-needs :: Sea temperature a hurricane needs :: At least 26.5 °C (80 °F).
+hurricane-wind :: Wind speed where a tropical storm becomes a hurricane :: 74 mph
+major :: Which categories are major hurricanes? :: 3, 4 and 5 (111 mph or more).
+surge-side :: Which side of a Northern Hemisphere hurricane is worst? :: The right-front side.
+eyewall :: Where are a hurricane's strongest winds? :: The eyewall.
+deadliest :: What kills the most people in hurricanes? :: Water: surge and flooding.
+core :: Warm core or cold core: a hurricane? :: Warm core, with no fronts.
+season :: Dates of the Atlantic hurricane season :: June 1 to November 30
+# Winter and floods
+sleet-fzra :: Sleet or freezing rain: hits as liquid and freezes on contact? :: Freezing rain. Sleet refreezes before it lands.
+blizzard :: Definition of a blizzard :: Wind of 35 mph or more and visibility under ¼ mile in snow for 3 hours or more.
+lake-effect :: What causes lake-effect snow? :: Cold air crossing warm lake water.
+training :: What is training? :: Storms passing over the same place one after another, causing floods.
+# Tools and warnings
+watch-warning :: Watch or warning: it is happening or about to? :: Warning. Watch means conditions are right.
+radar-velocity :: On radar velocity, what do green and red mean? :: Green is toward the radar, red is away.
+couplet :: What does a velocity couplet show? :: Rotation.
+station-pressure :: Decode a station model pressure of 974. :: 997.4 mb :: 138 is 1013.8 mb.
+barbs :: Wind barb values for short, long and flag :: 5, 10 and 50 knots
+radiosonde :: What does a radiosonde measure? :: Temperature, dew point, pressure and wind through the atmosphere.
+spc :: Which office issues tornado watches? :: The Storm Prediction Center. Local NWS offices issue warnings.
+spc-levels :: SPC risk levels in order :: Marginal, slight, enhanced, moderate, high.
+# Observations
+asos :: What is ASOS? :: Automatic weather stations at airports.
+mesonet :: What is a mesonet good for? :: Finding small boundaries, because its stations are close together.
+metar-wind :: In a METAR, what does 18015G28KT mean? :: Wind from 180° at 15 knots, gusting to 28.
+metar-temp :: In a METAR, what does 24/22 mean? :: Temperature 24 °C, dew point 22 °C.
+cc-debris :: Very low correlation coefficient where there is strong rotation suggests what? :: Tornado debris
+heat-index :: Heat index combines which two things? :: Temperature and humidity
+wind-chill :: Wind chill combines which two things? :: Temperature and wind speed

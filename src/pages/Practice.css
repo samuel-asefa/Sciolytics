@@ -57,3 +57,7 @@
   .practice-cards .ev-art { opacity: 0.6; }
   .practice-cats { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
 }
+
+/* Shown when the picked event has nothing to test yet */
+.config-none { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 20px 20px 0; padding: 14px 16px; border-radius: 16px; background: var(--primary-softer); font-size: 14px; line-height: 1.55; color: var(--text-secondary); }
+.config-none b { color: var(--text-primary); font-weight: 500; }

@@ -1,0 +1,61 @@
+# Vocabulary
+allele :: What is an allele? :: A version of a gene.
+geno-pheno :: Genotype or phenotype: "Yy"? :: Genotype. Phenotype is what shows, such as yellow.
+homo-hetero :: Homozygous or heterozygous: Rr? :: Heterozygous, two different alleles.
+carrier :: What is a carrier? :: Someone heterozygous for a recessive trait. They do not show it but can pass it on.
+segregation :: What is the law of segregation? :: A parent's two alleles separate, so each gamete gets one.
+assortment :: What is the law of independent assortment? :: Alleles of different genes are sorted into gametes separately. :: Not true for genes close together on one chromosome.
+mendel :: Which organism did Mendel study? :: Pea plants.
+# Punnett squares
+mono-ratio :: Phenotype ratio of Yy × Yy :: 3 dominant : 1 recessive :: Genotypes 1 : 2 : 1
+testcross :: How do you test whether a dominant plant is YY or Yy? :: Cross it with yy. Any recessive offspring means it was Yy.
+di-ratio :: Phenotype ratio of YyRr × YyRr :: 9 : 3 : 3 : 1
+and-rule :: Chance of A and B both happening (separate events)? :: Multiply the two chances.
+or-rule :: Chance of A or B (cannot both happen)? :: Add the two chances.
+next-child :: Two carriers already have one affected child. Chance for the next? :: Still ¼. Each child is a new event.
+# Patterns
+incomplete :: Red × white flowers give pink. What pattern? :: Incomplete dominance.
+codominance :: Both alleles show at once. What pattern? :: Codominance, as in AB blood.
+polygenic :: Why does human height have a wide range? :: Many genes add together (polygenic), plus environment.
+blood-o :: Genotype of type O blood :: ii
+blood-ab :: Which blood type can receive red cells from all ABO types? :: AB.
+ab-child :: Can type AB and type O parents have a type O child? :: No. The AB parent has no i allele to give.
+sex-linked :: Why is red-green color blindness more common in males? :: Its gene is on X, and males have only one X, so one recessive allele is enough.
+son-from-mother :: Which parent gives a son his X-linked traits? :: His mother. His father gives him a Y.
+# Pedigrees
+ped-shapes :: Pedigree symbols for male, female and affected :: Square, circle, filled in.
+ped-recessive :: What proves a trait is recessive? :: Two unaffected parents with an affected child.
+ped-dominant :: What proves a trait is dominant? :: Two affected parents with an unaffected child.
+ped-not-x :: What rules out X-linked recessive? :: An affected daughter whose father is unaffected.
+# DNA and proteins
+base-pairs :: DNA base pairs :: A with T, C with G. In RNA, U replaces T.
+dna-rna :: Three differences between DNA and RNA :: DNA is double stranded, has deoxyribose and uses T. RNA is single stranded, has ribose and uses U.
+percent-base :: DNA is 30% A. What percent is C? :: 20%
+transcription :: Transcription or translation: DNA to mRNA? :: Transcription, in the nucleus.
+translation :: Where does translation happen? :: At a ribosome.
+codon :: What is a codon? :: Three mRNA bases that code for one amino acid or stop.
+start-codon :: Which codon starts translation? :: AUG
+stop-codons :: Name the three stop codons. :: UAA, UAG, UGA
+frameshift :: Why is losing one base worse than swapping one? :: It shifts the reading frame, so every later codon changes.
+# Cell division
+mitosis-order :: Order of mitosis :: Prophase, metaphase, anaphase, telophase.
+metaphase :: Chromosomes are lined up in the middle. Which phase? :: Metaphase.
+anaphase :: Chromatids are being pulled apart. Which phase? :: Anaphase.
+s-phase :: When is DNA copied? :: S phase of interphase.
+meiosis-result :: What does meiosis make? :: Four different cells with half the chromosomes.
+crossing-over :: What is crossing over, and when does it happen? :: Homologous chromosomes swap pieces in prophase I.
+# Karyotypes and conditions
+human-count :: Chromosomes in a human body cell and in a gamete :: 46 and 23
+down :: Cause of Down syndrome :: Three copies of chromosome 21.
+nondisjunction :: What is nondisjunction? :: Chromosomes fail to separate in meiosis, so gametes get too many or too few.
+turner :: Which condition is a female with one X? :: Turner syndrome.
+klinefelter :: Which condition is XXY? :: Klinefelter syndrome.
+huntington :: Is Huntington disease dominant or recessive? :: Autosomal dominant.
+cf :: Is cystic fibrosis dominant or recessive? :: Autosomal recessive.
+pku :: How is PKU managed? :: A diet low in phenylalanine.
+sickle-malaria :: Why is the sickle cell allele common in some regions? :: One copy gives resistance to malaria.
+# Technology
+gel :: In a gel, which DNA pieces move farthest? :: The smallest ones, toward the positive end.
+pcr :: What is PCR used for? :: Copying one region of DNA many times.
+dolly :: What was special about Dolly the sheep? :: She was the first mammal cloned from an adult cell.
+insulin :: How is most human insulin made today? :: By bacteria or yeast that carry the human insulin gene.

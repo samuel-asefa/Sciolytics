@@ -1,0 +1,71 @@
+# Light
+wave-eq :: How are wavelength and frequency linked? :: c = λf. Longer wavelength means lower frequency and energy.
+window :: What is an atmospheric window? :: A range of wavelengths that passes through the air with little absorption.
+thermal-window :: Which window is used to measure Earth's temperature? :: 8 to 14 µm, thermal infrared.
+rayleigh :: Why is the sky blue? :: Rayleigh scattering by gas molecules is strongest for short wavelengths.
+mie :: Which scattering comes from smoke and dust? :: Mie scattering, from particles about the size of the wavelength.
+cloud-white :: Why are clouds white? :: Drops are much larger than the wavelength, so they scatter all colors equally.
+wien :: Wien's law :: λ~max~ = 2898 ÷ T, in µm and kelvin
+wien-earth :: Peak wavelengths of the Sun and Earth :: About 0.5 µm and 10 µm
+stefan :: Stefan-Boltzmann law :: E = εσT^4^ :: Double T gives 16 times the energy.
+emissivity :: Why can hot, shiny metal look cold in a thermal image? :: It has low emissivity.
+# Sensors
+passive-active :: Passive or active: radar? :: Active. It sends out its own microwaves. So does lidar with laser light.
+four-res :: Four kinds of resolution :: Spatial, spectral, temporal, radiometric.
+bits :: How many levels does an 8-bit sensor record? :: 256
+push-whisk :: Push-broom or whisk-broom: long line of detectors, no moving mirror? :: Push-broom, as on Landsat 8 and 9.
+geo-height :: Height and period of a geostationary orbit :: 35,786 km, about 24 hours (23 h 56 min)
+polar :: What does sun-synchronous mean? :: The satellite crosses each place at the same local time each pass.
+radar-water :: Why does calm water look black in radar? :: It reflects the beam away like a mirror.
+radar-city :: Why do cities look bright in radar? :: Walls and streets bounce the beam straight back.
+insar :: What does InSAR measure? :: Tiny ground movement, by comparing two radar passes.
+# Satellites
+landsat :: Landsat 8 and 9: pixel size and revisit :: 30 m, 16 days each and 8 days together.
+modis :: Which satellites carry MODIS, and how many bands does it have? :: Terra and Aqua, 36 bands.
+goes :: Which satellite series watches U.S. weather nonstop? :: GOES, from geostationary orbit.
+grace :: What does GRACE-FO measure? :: Changes in gravity, which show changes in ice and groundwater mass.
+altimetry :: Which missions measure sea level? :: TOPEX/Poseidon, the Jason series and Sentinel-6 Michael Freilich, with radar altimeters.
+icesat :: How does ICESat-2 measure ice height? :: It times photons from a green laser (lidar).
+oco :: What does OCO-2 measure? :: Atmospheric CO~2~.
+smap :: What does SMAP measure? :: Soil moisture, with L-band microwaves.
+pace :: What does PACE study? :: Ocean color and plankton, aerosols and clouds.
+swot :: What does SWOT measure? :: The height of oceans, rivers and lakes, with wide-swath radar.
+ceres :: What does CERES measure? :: Energy coming into and leaving Earth.
+# Images
+eight-elements :: Eight elements of image interpretation :: Size, shape, shadow, tone, texture, pattern, site, association.
+cir :: In a color infrared image, what is bright red? :: Healthy vegetation.
+ndvi :: NDVI formula :: (NIR − red) ÷ (NIR + red)
+red-edge :: What is the red edge? :: The sharp jump in plant reflectance between red and near infrared.
+snow-cloud :: How do you tell snow from cloud? :: In shortwave infrared snow is dark and clouds stay bright.
+burn :: Which bands show burn scars? :: NIR (drops) and SWIR (rises), used in NBR.
+supervised :: Supervised or unsupervised classification: you provide sample areas? :: Supervised.
+pivot :: Regular green circles in dry land are what? :: Center-pivot irrigated fields.
+# Maps
+large-scale :: Which shows more detail: 1:24,000 or 1:1,000,000? :: 1:24,000, the larger scale.
+photo-scale :: Photo scale formula :: Focal length ÷ height above ground.
+mercator :: What does the Mercator projection distort? :: Area, most of all near the poles.
+latitude-km :: One degree of latitude is how far? :: About 111 km.
+raster-vector :: Raster or vector: grid of cells? :: Raster. Vector uses points, lines and areas.
+# Energy and climate
+albedo-earth :: Earth's average albedo :: About 0.30
+albedo-surfaces :: Which has higher albedo: snow or ocean? :: Snow, 0.8 to 0.9. Ocean is about 0.06.
+no-greenhouse :: Earth's temperature without a greenhouse effect :: About 255 K (−18 °C) instead of 288 K.
+forcing :: What is radiative forcing? :: A change in the energy balance caused by something such as added CO~2~, in W/m^2^.
+ice-albedo :: Is the ice-albedo feedback positive or negative? :: Positive. Less ice means a darker surface and more warming.
+wv-feedback :: Why does water vapor speed up warming? :: Warm air holds more of it (about 7% per °C), and it is a greenhouse gas.
+planck :: Name the main negative feedback. :: The Planck response: warmer objects give off more energy.
+sea-level-why :: Two main causes of sea level rise :: Warming water expands, and land ice melts.
+sea-ice-level :: Does melting sea ice raise sea level much? :: No. It is already floating.
+strat-cool :: What pattern points to greenhouse gases and not the Sun? :: The lower atmosphere warms while the stratosphere cools.
+el-nino :: What happens in El Niño? :: Trade winds weaken and the central and eastern tropical Pacific warms.
+milankovitch :: Three Milankovitch cycles and lengths :: Orbit shape 100,000 years, tilt 41,000, wobble about 23,000.
+# Light terms and forcing
+irradiance :: Irradiance or radiance: light arriving at a surface? :: Irradiance
+radiance :: What does a sensor actually measure? :: Radiance
+reflectance :: Why turn radiance into reflectance? :: So images from different days and sun angles can be compared.
+snr :: What happens to signal-to-noise when pixels get smaller? :: It drops, because each pixel collects less light.
+calm-water :: How does calm water look in radar images? :: Dark
+hv-forest :: Which surface gives a strong HV radar return? :: Forest
+city-radar :: Why do buildings look bright in radar? :: Walls and ground make corners that send the beam back.
+forcing-double :: Radiative forcing from doubling CO~2~ :: About 3.7 W/m^2^
+airborne :: About what share of emitted carbon stays in the air? :: Half

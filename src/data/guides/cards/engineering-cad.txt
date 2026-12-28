@@ -1,0 +1,52 @@
+# Rules and scoring
+tool :: Which program do you use? :: Onshape, in a browser on two laptops
+notes :: May you bring notes? :: No
+part-score :: How is each part scored? :: By how close its volume is to the correct volume
+part-loss :: How many points does a 5% volume error cost? :: 5 points
+assembly-score :: How is the assembly scored? :: By the x, y and z of its center of mass
+axis-loss :: What does a 3% error on one axis cost? :: 1 point
+tie :: What breaks a tie? :: The lower modeling time
+before :: What must you send the supervisor before the event? :: Both partners' Onshape account emails
+parts :: How many parts do you model at Regionals? :: 3 to 6
+blank :: Why model a rough block for a part you cannot finish? :: Any volume close to the right one earns most of the points.
+# Reading drawings
+third-angle :: Third-angle projection: where is the top view? :: Above the front view
+right-view :: Third-angle projection: where is the right side view? :: To the right of the front view
+hidden :: What does a thin dashed line show? :: A hidden edge
+center :: What does a line of long and short dashes show? :: A center line or axis
+section :: What do thin slanted lines on a surface mean? :: The part has been cut there in a section view.
+dia :: What does Ø10 mean? :: A diameter of 10
+rad :: What does R5 mean? :: A radius of 5
+four-x :: What does 4× Ø6 mean? :: Four holes, each 6 across
+thru :: What does THRU mean? :: The hole goes all the way through.
+cbore :: What is a counterbore? :: A wider, flat-bottomed opening at the top of a hole
+csink :: What is a countersink? :: A cone-shaped opening at the top of a hole
+typ :: What does TYP mean? :: The size is the same for all similar features.
+chamfer :: Difference between a chamfer and a fillet :: A chamfer is a flat cut on an edge. A fillet is a rounded edge.
+title :: What do you read first on a drawing? :: The title block, for units, material and scale
+ruler :: Why not measure a drawing with a ruler? :: Prints are often scaled. Use the written dimensions.
+# Modeling
+extrude :: What does Extrude do? :: Pushes a sketch straight out, adding or removing material
+revolve :: What does Revolve do? :: Spins a sketch around an axis
+sweep :: What does Sweep do? :: Pushes a profile along a path
+loft :: What does Loft do? :: Blends between two or more profiles
+shell :: What does Shell do? :: Hollows a solid to a set wall thickness
+pattern :: Fastest way to make six holes in a circle :: Make one and use a circular pattern
+defined :: What does a fully defined sketch look like in Onshape? :: Its lines are black. Blue lines can still move.
+constraint :: What is a constraint? :: A rule between sketch lines, such as parallel, equal or tangent
+last :: Which features should you add last? :: Fillets and chamfers
+check :: Where do you check a part's volume? :: Mass properties
+four-times :: A cylinder's volume is 4 times too big. Why? :: The diameter was typed as a radius.
+inch :: 1 inch in millimeters :: 25.4 mm
+inch3 :: 1 cubic inch in cubic millimeters :: 16,387 mm^3^
+cyl :: Volume of a cylinder :: πr^2^h
+# Assembly
+mate :: What is a mate? :: A connection between two parts that sets how they can move
+fastened :: Which mate allows no movement? :: Fastened
+revolute :: Which mate suits a hinge? :: Revolute
+slider :: Which mate suits a drawer? :: Slider
+cylindrical :: Which mate lets a pin turn and slide in a hole? :: Cylindrical
+com :: Formula for the center of mass on one axis :: Sum of (mass × position) ÷ total mass
+com-mat :: Two parts have different materials. Do you weight by volume or mass? :: Mass
+small-axis :: Why is an axis with a small correct value risky? :: The error is relative, so a tiny shift is a large percentage.
+fix :: What do you do first in an assembly? :: Fix the base part so it cannot move

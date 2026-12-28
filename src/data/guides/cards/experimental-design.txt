@@ -1,0 +1,49 @@
+# Rules and checklist
+time :: How long are you given, and how much is for planning and doing? :: About 50 minutes, with the first 20 for design and data
+bring :: Which measuring tools may a team bring? :: One timepiece and one linear measuring device
+notes :: May you bring notes? :: No
+eyes :: What eye protection is needed? :: Category C splash goggles
+fake :: What happens to a report with made-up data? :: Its score is multiplied by 0.25.
+messy :: What does a messy station cost? :: The score is multiplied by 0.95.
+tie :: Which section breaks ties first? :: Claim, evidence, reasoning
+tie-order :: Full tie-break order :: Claim-evidence-reasoning, procedure, variables, data table, graph
+total :: Regional totals for Divisions B and C :: 106 and 117 points
+# Design
+iv :: What is the independent variable? :: The one thing you change on purpose
+dv :: What is the dependent variable? :: What you measure
+cv :: What is a controlled variable? :: Something you keep the same in every trial
+levels :: How many levels of the IV should you use? :: At least four
+controls :: How many controlled variables should you list? :: At least three, each with its value
+soc :: What is a standard of comparison? :: The level or condition the others are compared with
+problem :: Template for the statement of the problem :: How does (IV) affect (DV)?
+hypothesis :: What must a hypothesis include? :: A prediction with a direction, and a reason
+trials :: Why do several trials at each level? :: To reduce random error and to see the variation
+procedure :: What makes a procedure complete? :: Numbered steps with quantities, units and repeats, so a stranger could copy it
+diagrams :: How many diagrams should you draw? :: More than one, with labels and measurements
+qual :: What is a qualitative observation? :: Something noticed without numbers, such as color, sound or motion
+# Graphs and statistics
+axes :: Which variable goes on the x-axis? :: The independent variable
+scatter :: When do you use a scatter plot? :: When the IV is a number
+bar :: When do you use a bar graph? :: When the IV is a category
+graph-needs :: Four things every graph needs :: Title, axis names, units and an even scale
+mean :: How do you find the mean? :: Add the values and divide by how many there are.
+median :: How do you find the median of an even number of values? :: Average the two middle ones after sorting.
+sd :: What does the standard deviation tell you? :: A typical distance of the values from the mean
+n-1 :: What do you divide by in a sample standard deviation? :: n − 1
+sd-calc :: Sample standard deviation of 84, 88, 86, 83, 89 :: 2.5 :: Squares add to 26. 26 ÷ 4 = 6.5.
+iqr :: What is the IQR? :: Q3 − Q1, the spread of the middle half
+outlier :: Rule for an outlier :: More than 1.5 × IQR below Q1 or above Q3
+robust :: Which changes less when there is an outlier, mean or median? :: The median
+slope :: What does the slope of a best-fit line mean? :: How much the DV changes for each unit of the IV
+interp :: What is extrapolation, and why be careful? :: Predicting beyond the tested levels, where the trend may not hold
+pct-error :: Formula for percent error :: |measured − accepted| ÷ accepted × 100
+# Writing
+cer :: What do C, E and R stand for? :: Claim, evidence, reasoning
+evidence :: What counts as evidence? :: Specific numbers from your own data
+reasoning :: What does the reasoning do? :: Links the evidence to the claim with a science idea
+random :: What is random error? :: Scatter in both directions. More trials reduce it.
+systematic :: What is systematic error? :: An error that pushes every result the same way
+human :: Why never write "human error"? :: It names no cause and no effect, so it earns nothing.
+prove :: Which word do you use in place of "prove"? :: Support
+recommend :: What goes in the recommendations? :: A better method, a new question to test, and why
+wrong-h :: Your hypothesis was wrong. What do you do? :: Say the data do not support it and explain why. You lose no points.

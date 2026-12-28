@@ -1,0 +1,70 @@
+# Rates
+rate-def :: How do you write the rate for aA → cC? :: −(1/a) Δ[A]/Δt = (1/c) Δ[C]/Δt
+collision :: Two things a collision needs to cause a reaction :: Enough energy (at least E~a~) and the right position.
+four-factors :: Four things that speed up a reaction :: Higher concentration, higher temperature, more surface area, a catalyst.
+temp-why :: Main reason heat speeds up a reaction :: A much larger share of collisions has at least the activation energy.
+catalyst :: What does a catalyst do? :: Gives a path with lower E~a~. It is not used up and does not change ΔH or equilibrium.
+transition :: What is the transition state? :: The highest-energy arrangement on the path from reactants to products.
+# Rate laws
+rate-law :: How do you find the orders in a rate law? :: From experiments, by changing one concentration at a time.
+double-quad :: Doubling [A] makes the rate 4 times larger. Order in A? :: Second.
+double-none :: Doubling [A] does not change the rate. Order in A? :: Zero.
+int-zero :: Integrated law and straight plot for zero order :: [A] = [A]~0~ − kt; plot [A] against t.
+int-first :: Integrated law and straight plot for first order :: ln[A] = ln[A]~0~ − kt; plot ln[A] against t.
+int-second :: Integrated law and straight plot for second order :: 1/[A] = 1/[A]~0~ + kt; plot 1/[A] against t.
+half-first :: Half-life of a first-order reaction :: 0.693 ÷ k. It does not depend on concentration.
+half-second :: Half-life of a second-order reaction :: 1 ÷ (k[A]~0~)
+k-units :: Units of k for zero, first and second order :: M/s, 1/s, 1/(M·s)
+pseudo :: What does pseudo-first-order mean? :: One reactant is in large excess, so its concentration hardly changes and the reaction looks first order.
+decay :: What order is radioactive decay? :: First.
+# Temperature
+arrhenius :: Arrhenius equation :: k = A e^−Ea/RT^
+arr-plot :: What does ln k against 1/T give? :: A line with slope −E~a~/R.
+arr-two :: Two-temperature Arrhenius equation :: ln(k~2~/k~1~) = (E~a~/R)(1/T~1~ − 1/T~2~)
+ea-reverse :: Activation energy of the reverse reaction :: E~a~(forward) − ΔH
+# Mechanisms
+rds :: What sets the overall rate of a mechanism? :: The slowest (rate-determining) step.
+intermediate :: Intermediate or catalyst: made first, then used up? :: Intermediate. A catalyst is used first, then given back.
+elementary :: When can you use coefficients as orders? :: Only for an elementary step.
+hetero :: What is a heterogeneous catalyst? :: One in a different phase from the reactants, such as solid platinum with gases.
+km :: What is K~m~? :: The substrate concentration that gives half of V~max~.
+# Gas laws
+boyle :: Boyle's law :: P~1~V~1~ = P~2~V~2~ at constant n and T
+charles :: Charles's law :: V~1~/T~1~ = V~2~/T~2~ at constant n and P
+gay :: Gay-Lussac's law :: P~1~/T~1~ = P~2~/T~2~ at constant n and V
+ideal :: Ideal gas law and two values of R :: PV = nRT; 0.08206 L·atm/(mol·K), 8.314 J/(mol·K)
+density-gas :: Density of a gas :: d = PM ÷ RT
+molar-volume :: Volume of one mole of ideal gas at 0 °C and 1 atm :: 22.4 L
+atm :: 1 atm in torr and kPa :: 760 torr, 101.325 kPa
+dalton :: Dalton's law :: Total pressure is the sum of the partial pressures. P~1~ = X~1~P~total~
+over-water :: How do you find the pressure of a gas collected over water? :: Subtract the vapor pressure of water at that temperature.
+level :: Why match the water levels before reading a gas tube? :: So the pressure inside equals the room pressure.
+# Kinetic theory
+ideal-assume :: Two ideal gas assumptions that fail for real gases :: Particles have no volume, and they do not attract each other.
+ke :: What does the average kinetic energy of a gas depend on? :: Only temperature.
+rms :: Formula for rms speed :: √(3RT ÷ M), with M in kg/mol
+graham :: Graham's law :: rate~1~/rate~2~ = √(M~2~/M~1~)
+real-when :: When do gases act least like ideal gases? :: At high pressure and low temperature.
+vdw :: In the van der Waals equation, what do a and b correct for? :: a for attractions, b for particle volume.
+z :: Z = PV/nRT is less than 1. What does it mean? :: Attractions are pulling the pressure below ideal.
+mb-heat :: What happens to the Maxwell-Boltzmann curve when a gas is heated? :: It gets lower, wider and shifts to faster speeds.
+# Lab
+iodine-clock :: In an iodine clock, how is rate found? :: From 1 ÷ time until the blue color appears.
+beer :: Beer-Lambert law :: A = εbc
+meniscus :: How do you read a meniscus? :: At the bottom, at eye level, with one estimated digit.
+acid-water :: Acid into water or water into acid? :: Acid into water.
+percent-error :: Percent error formula :: |measured − accepted| ÷ accepted × 100%
+gas-tests :: Tests for H~2~, O~2~ and CO~2~ :: Pops with a flame; relights a glowing splint; turns limewater cloudy.
+limiting :: How do you find the limiting reactant? :: Divide moles by coefficient. The smallest value limits.
+# Ions
+ion-acetate :: Formula of acetate :: C~2~H~3~O~2~^−^
+ion-ammonium :: Formula of ammonium :: NH~4~^+^
+ion-phosphate :: Formula of phosphate :: PO~4~^3−^
+ion-bicarb :: Formula of bicarbonate :: HCO~3~^−^
+ion-permang :: Formula of permanganate :: MnO~4~^−^
+ion-dichrom :: Formula of dichromate :: Cr~2~O~7~^2−^
+ion-thio :: Formula of thiocyanate :: SCN^−^
+ion-hypo :: Name ClO^−^ :: Hypochlorite
+ion-per :: Name ClO~4~^−^ :: Perchlorate
+ate-ic :: An -ate ion makes which kind of acid? :: An -ic acid
+fe3-so4 :: Formula of iron(III) sulfate :: Fe~2~(SO~4~)~3~

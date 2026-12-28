@@ -10,52 +10,65 @@ import PageLoadingScreen from '../components/PageLoadingScreen';
 import { PageHead } from '../components/PageHead';
 import EventCard from '../components/EventCard';
 import Sticker from '../components/Sticker';
-import { STUDY_EVENTS } from '../lib/events';
+import { EVENTS } from '../lib/events';
+import { loadDecksFor } from '../data/guides';
+import { GUIDE_COUNTS } from '../data/guides/counts';
+import type { ConceptCard } from '../lib/guideFormat';
 import './Flashcards.css';
 
-interface DeckStats { total: number; fresh: number; due: number; mastered: number; seen: number }
+interface DeckStats { total: number; terms: number; questions: number; due: number; mastered: number; seen: number }
 
 export default function Flashcards() {
   const { currentUser } = useAuth();
   const { summary } = useUserData();
   const [ready, setReady] = useState(false);
   const [cards, setCards] = useState<Record<string, CardState>>({});
+  /** Concept decks this student has opened; the rest only need their card count */
+  const [started, setStarted] = useState<Record<string, ConceptCard[]>>({});
   const [query, setQuery] = useState('');
   const [mineOnly, setMineOnly] = useState(false);
 
   useEffect(() => {
     if (!currentUser) return;
     Promise.all([questionService.initialize(), studyService.getCards(currentUser.uid)])
-      .then(([, c]) => setCards(c))
+      .then(async ([, c]) => { setCards(c); setStarted(await loadDecksFor(Object.keys(c))); })
       .finally(() => setReady(true));
   }, [currentUser]);
 
   const { decks, totals, mistakes } = useMemo(() => {
     const now = Date.now();
-    const all = ready ? questionService.getAllQuestions() : [];
     const decks: Record<string, DeckStats> = {};
     let mistakes = 0;
-    all.forEach(q => {
-      const d = (decks[q.event] ??= { total: 0, fresh: 0, due: 0, mastered: 0, seen: 0 });
-      d.total += 1;
-      const s = cards[q.id];
-      if (!s || s.reviews === 0) { d.fresh += 1; if (s?.missed) { d.due += 1; mistakes += 1; } return; }
+    const count = (d: DeckStats, id: string) => {
+      const s = cards[id];
+      if (!s || s.reviews === 0) { if (s?.missed) { d.due += 1; mistakes += 1; } return; }
       d.seen += 1;
       if (s.due <= now) d.due += 1;
       if (s.box >= 4) d.mastered += 1;
       if (s.missed || s.lapses > 0) mistakes += 1;
+    };
+    for (const e of EVENTS) {
+      const terms = GUIDE_COUNTS[e.wikiId ?? '']?.cards ?? 0;
+      const d = decks[e.name] = { total: terms, terms, questions: 0, due: 0, mastered: 0, seen: 0 };
+      started[e.wikiId ?? '']?.forEach(c => count(d, c.id));
+    }
+    (ready ? questionService.getAllQuestions() : []).forEach(q => {
+      const d = (decks[q.event] ??= { total: 0, terms: 0, questions: 0, due: 0, mastered: 0, seen: 0 });
+      d.total += 1;
+      d.questions += 1;
+      count(d, q.id);
     });
     const totals = Object.values(decks).reduce(
       (a, d) => ({ due: a.due + d.due, mastered: a.mastered + d.mastered, seen: a.seen + d.seen }),
       { due: 0, mastered: 0, seen: 0 }
     );
     return { decks, totals, mistakes };
-  }, [cards, ready]);
+  }, [cards, ready, started]);
 
   if (!ready) return <PageLoadingScreen loading label="Shuffling decks" />;
 
   const favorites = summary?.favorites ?? [];
-  const visible = STUDY_EVENTS
+  const visible = EVENTS
     .filter(e => (decks[e.name]?.total ?? 0) >= 5)
     .filter(e => e.name.toLowerCase().includes(query.toLowerCase()))
     .filter(e => !mineOnly || favorites.includes(e.name))
@@ -67,7 +80,7 @@ export default function Flashcards() {
 
   return (
     <div className="ui-page flash-home">
-      <PageHead icon={Layers} title="Flashcards">Rate how well you knew each card. The ones you miss come back sooner.</PageHead>
+      <PageHead icon={Layers} title="Flashcards">Key terms from every guide, plus real tournament questions. The cards you miss come back sooner.</PageHead>
 
       <section className="flash-hero">
         <Link to="/flashcards/due" className="flash-hero-main">
@@ -103,7 +116,7 @@ export default function Flashcards() {
               key={e.name}
               event={e}
               to={`/flashcards/${e.slug}`}
-              meta={`${d.total} cards · ${d.fresh} new`}
+              meta={d.terms && d.questions >= 5 ? <>{d.terms} key terms<br />{d.questions} questions</> : `${d.total} cards`}
               action={d.due > 0 ? `${d.due} due` : d.seen ? 'Study' : 'Start'}
               progress={d.seen ? Math.round((d.mastered / d.total) * 100) : undefined}
             />

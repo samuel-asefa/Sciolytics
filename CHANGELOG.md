@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
+
+## [2.0.0] - 2026-12-28
+
+A full rebuild of Sciolytics, with a complete guide for every 2027 event.
+
+### Event guides
+- Full guides for all 33 events, including Division B, updated for the 2027 season
+- 115 drawings, 35 videos and worked examples with every step shown
+- Team size, time, what to bring, impound and scoring at the top of each guide
+- Highlight and annotate any guide, or turn it into a cheat sheet
+
+### Study tools
+- 1,868 key term flashcards with spaced repetition, plus a card for every practice question
+- Cheat sheet editor with a live page preview and print layout
+- Study planner that works back from your tournament date
+- Question rush for quick practice
+
+### Practice
+- 1,692 questions with filters for event, subtopic, difficulty and type
+- AI grading for free response answers, and help with missed questions
+- Partner mode for taking one test together in real time
+- Community tests you can make, share and rate
+
+### Teams
+- Rosters, assignments, a shared calendar and notifications
+
+### Design
+- New look across the whole site, with illustrated art for every event
+- 9 accent colors, light and dark modes, and animated backgrounds
+- Works on phones, tablets and desktop
+
+### Fixed
+- 50 practice questions that shared an ID with another question, which mixed up their progress
+- 2 true or false questions that could not be marked correct
+- Sign in works again right after closing the Google popup
+- Section links on phones no longer hide the heading
+
+## [1.0.0] - 2025-04-15
+
+First release.
+
+[2.0.0]: https://github.com/samuel-asefa/Sciolytics/compare/v1.0.0...v2.0.0
+[1.0.0]: https://github.com/samuel-asefa/Sciolytics/releases/tag/v1.0.0

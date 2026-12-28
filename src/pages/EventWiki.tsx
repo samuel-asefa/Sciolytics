@@ -1,59 +1,59 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
-  ChevronLeft, Highlighter, StickyNote, Trash2, X, PenTool, Layers, FileText, LogIn, Clock, Users, ShieldCheck, Package,
+  ChevronLeft, Highlighter, StickyNote, Trash2, X, PenTool, Layers, FileText, LogIn, Clock, Users, ShieldCheck, GraduationCap,
 } from 'lucide-react';
-import { wikiData, type WikiInfobox, type WikiContentBlock } from '../data/wikiData';
+import { BLURBS, loadGuide } from '../data/guides';
+import { GUIDE_COUNTS } from '../data/guides/counts';
+import { loadDiagrams, type DiagramSet } from '../components/guide/diagrams';
+import { GuideBlockView, type TextRange } from '../components/guide/GuideBlocks';
+import type { Guide, GuideFacts } from '../lib/guideFormat';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
+import PageLoadingScreen from '../components/PageLoadingScreen';
 import { wikiNotesService, cheatsheetService, type WikiHighlight, type HighlightColor } from '../services/studyService';
-import { EVENTS } from '../lib/events';
+import { EVENTS, divisionLabel, hasQuestions } from '../lib/events';
 import './EventWiki.css';
 
 const COLORS: HighlightColor[] = ['yellow', 'green', 'blue', 'pink'];
 
 // ─── Highlight rendering ──────────────────────────────────────────────────────
 
-function applyHighlights(text: string, hls: WikiHighlight[], onOpen: (h: WikiHighlight, el: HTMLElement) => void): React.ReactNode {
-  if (!hls.length || !text) return text;
-  // Find non-overlapping matches, earliest first
-  const ranges: { start: number; end: number; h: WikiHighlight }[] = [];
+/** Where the saved highlights fall in one block of text: no overlaps, in reading order. */
+function findHighlights(plain: string, hls: WikiHighlight[], onOpen: (h: WikiHighlight, el: HTMLElement) => void): TextRange[] {
+  if (!hls.length || !plain) return [];
+  const ranges: TextRange[] = [];
   for (const h of hls) {
-    const idx = text.indexOf(h.text);
-    if (idx < 0) continue;
-    const end = idx + h.text.length;
-    if (ranges.some(r => idx < r.end && end > r.start)) continue;
-    ranges.push({ start: idx, end, h });
+    const start = plain.indexOf(h.text);
+    if (start < 0) continue;
+    const end = start + h.text.length;
+    if (ranges.some(r => start < r.end && end > r.start)) continue;
+    ranges.push({
+      start,
+      end,
+      render: (text: string, key: string, last: boolean): ReactNode => (
+        <mark
+          key={`${h.id}-${key}`}
+          className={`wiki-hl hl-${h.color}${h.note ? ' has-note' : ''}`}
+          data-hl={h.id}
+          tabIndex={0}
+          onClick={e => { e.stopPropagation(); onOpen(h, e.currentTarget); }}
+          onKeyDown={e => { if (e.key === 'Enter') onOpen(h, e.currentTarget); }}
+          title={h.note || 'Highlight: click to add a note'}
+        >
+          {text}
+          {h.note && last && <StickyNote size={11} className="wiki-hl-note-icon" />}
+        </mark>
+      ),
+    });
   }
-  if (!ranges.length) return text;
-  ranges.sort((a, b) => a.start - b.start);
-  const out: React.ReactNode[] = [];
-  let cursor = 0;
-  ranges.forEach((r, i) => {
-    if (r.start > cursor) out.push(text.slice(cursor, r.start));
-    out.push(
-      <mark
-        key={`${r.h.id}-${i}`}
-        className={`wiki-hl hl-${r.h.color}${r.h.note ? ' has-note' : ''}`}
-        data-hl={r.h.id}
-        tabIndex={0}
-        onClick={e => { e.stopPropagation(); onOpen(r.h, e.currentTarget); }}
-        onKeyDown={e => { if (e.key === 'Enter') onOpen(r.h, e.currentTarget); }}
-        title={r.h.note || 'Highlight: click to add a note'}
-      >
-        {text.slice(r.start, r.end)}
-        {r.h.note && <StickyNote size={11} className="wiki-hl-note-icon" />}
-      </mark>
-    );
-    cursor = r.end;
-  });
-  if (cursor < text.length) out.push(text.slice(cursor));
-  return out;
+  return ranges.sort((a, b) => a.start - b.start);
 }
 
 // ─── Infobox ──────────────────────────────────────────────────────────────────
 
-function InfoboxRow({ label, children }: { label: string; children: React.ReactNode }) {
+function InfoboxRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <tr className="infobox-row">
       <td className="infobox-label">{label}</td>
@@ -62,31 +62,32 @@ function InfoboxRow({ label, children }: { label: string; children: React.ReactN
   );
 }
 
-function Infobox({ infobox }: { infobox: WikiInfobox }) {
+function Infobox({ facts, division }: { facts: GuideFacts; division?: string }) {
+  const links = [
+    { url: facts.official, label: 'Official event page' },
+    { url: facts.wiki, label: 'Scioly.org wiki' },
+    { url: facts.scioly, label: 'scio.ly guide' },
+  ].filter(l => l.url);
   return (
     <aside className="wiki-infobox">
       <div className="infobox-header">Event info</div>
       <table className="infobox-table">
         <tbody>
-          {infobox.type && <InfoboxRow label="Type">{infobox.type}</InfoboxRow>}
-          {infobox.category && <InfoboxRow label="Category">{infobox.category}</InfoboxRow>}
-          {infobox.participants !== undefined && <InfoboxRow label="Participants">{infobox.participants}</InfoboxRow>}
-          {infobox.eyeProtection && <InfoboxRow label="Eye protection">{infobox.eyeProtection}</InfoboxRow>}
-          {infobox.impound !== undefined && <InfoboxRow label="Impound">{infobox.impound ? 'Yes' : 'No'}</InfoboxRow>}
-          {infobox.allowedResources && infobox.allowedResources.length > 0 && (
-            <InfoboxRow label="Allowed">
-              <ul className="infobox-list">{infobox.allowedResources.map((r, i) => <li key={i}>{r}</li>)}</ul>
+          {division && <InfoboxRow label="Division">{division}</InfoboxRow>}
+          {facts.focus && <InfoboxRow label="This season">{facts.focus}</InfoboxRow>}
+          {facts.team && <InfoboxRow label="Team">{facts.team}</InfoboxRow>}
+          {facts.time && <InfoboxRow label="Time">{facts.time}</InfoboxRow>}
+          {facts.bring && (
+            <InfoboxRow label="Bring">
+              <ul className="infobox-list">{facts.bring.map((r, i) => <li key={i}>{r}</li>)}</ul>
             </InfoboxRow>
           )}
-          {infobox.approxTime && <InfoboxRow label="Time">{infobox.approxTime}</InfoboxRow>}
-          {infobox.firstAppearance && <InfoboxRow label="First seen">{infobox.firstAppearance}</InfoboxRow>}
-          {infobox.latestAppearance && <InfoboxRow label="Latest">{infobox.latestAppearance}</InfoboxRow>}
-          {infobox.rotates !== undefined && <InfoboxRow label="Rotates">{infobox.rotates ? 'Yes' : 'No'}</InfoboxRow>}
+          {facts.eye && <InfoboxRow label="Eye protection">{facts.eye}</InfoboxRow>}
+          {facts.impound && <InfoboxRow label="Impound">{facts.impound}</InfoboxRow>}
+          {facts.score && <InfoboxRow label="Scoring">{facts.score}</InfoboxRow>}
         </tbody>
       </table>
-      {infobox.officialLink && (
-        <a className="infobox-link" href={infobox.officialLink} target="_blank" rel="noreferrer">Official event page ↗</a>
-      )}
+      {links.map(l => <a key={l.label} className="infobox-link" href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>)}
     </aside>
   );
 }
@@ -100,8 +101,11 @@ export default function EventWiki() {
   const navigate = useNavigate();
   const toast = useToast();
   const { currentUser } = useAuth();
-  const data = eventId ? wikiData[eventId] : null;
   const meta = EVENTS.find(e => e.wikiId === eventId);
+  /** undefined while loading, null when there is no guide with this id */
+  const [data, setData] = useState<Guide | null | undefined>(undefined);
+  const [diagrams, setDiagrams] = useState<DiagramSet>({});
+  const [failed, setFailed] = useState(false);
 
   const [activeId, setActiveId] = useState<string | null>(null);
   const [highlights, setHighlights] = useState<WikiHighlight[]>([]);
@@ -110,6 +114,19 @@ export default function EventWiki() {
   const [noteDraft, setNoteDraft] = useState('');
   const articleRef = useRef<HTMLElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const tocBarRef = useRef<HTMLElement>(null);
+
+  // Load the guide's own text and drawings
+  useEffect(() => {
+    let alive = true;
+    setData(undefined);
+    setFailed(false);
+    if (!eventId) { setData(null); return; }
+    Promise.all([loadGuide(eventId), loadDiagrams(eventId).catch(() => ({}))])
+      .then(([g, d]) => { if (alive) { setDiagrams(d); setData(g); } })
+      .catch(err => { console.error(err); if (alive) setFailed(true); });
+    return () => { alive = false; };
+  }, [eventId]);
 
   // Load notes
   useEffect(() => {
@@ -126,10 +143,13 @@ export default function EventWiki() {
 
   // Scroll spy
   useEffect(() => {
-    window.scrollTo(0, 0);
     setActiveId(null);
     if (!data) return;
-    const els = data.subtopics.map(s => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
+    // The page arrives after its text loads, so a link to one section scrolls here
+    const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) target.scrollIntoView({ behavior: 'auto' });
+    else window.scrollTo(0, 0);
+    const els = data.sections.map(s => document.getElementById(s.id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(entries => {
       const v = entries.filter(e => e.isIntersecting);
       if (v.length) setActiveId(v[0].target.id);
@@ -137,6 +157,13 @@ export default function EventWiki() {
     els.forEach(el => io.observe(el));
     return () => io.disconnect();
   }, [eventId, data]);
+
+  // Keep the current section in view in the phone section bar
+  useEffect(() => {
+    const bar = tocBarRef.current;
+    const pill = bar?.querySelector<HTMLElement>('.is-active');
+    if (bar && pill) bar.scrollTo({ left: pill.offsetLeft - bar.offsetLeft - 16, behavior: 'smooth' });
+  }, [activeId]);
 
   // Text selection → highlight toolbar
   useEffect(() => {
@@ -215,7 +242,7 @@ export default function EventWiki() {
   const exportToSheet = async () => {
     if (!currentUser || !data) return;
     const lines = [`# ${data.name}: my notes`, ''];
-    data.subtopics.forEach(s => {
+    data.sections.forEach(s => {
       const hs = bySection[s.id];
       if (!hs?.length) return;
       lines.push(`## ${s.title}`);
@@ -233,72 +260,37 @@ export default function EventWiki() {
     }
   };
 
+  if (failed) {
+    return (
+      <div className="ui-page">
+        <div className="ui-empty">
+          <h2>This guide didn’t load</h2>
+          <p>Check your connection, then try again.</p>
+          <button className="ui-btn ui-btn-outline" onClick={() => window.location.reload()}>Reload</button>
+        </div>
+      </div>
+    );
+  }
+  if (data === undefined) return <PageLoadingScreen loading label="Opening guide" />;
   if (!data) {
     return (
       <div className="ui-page">
         <div className="ui-empty">
           <h2>Event not found</h2>
-          <p>The wiki page for this event doesn’t exist yet.</p>
+          <p>There is no guide at this address.</p>
           <Link to="/wiki" className="ui-btn ui-btn-outline">← Back to the wiki</Link>
         </div>
       </div>
     );
   }
 
-  const renderText = (text: string, sectionId: string) => applyHighlights(text, bySection[sectionId] ?? [], openHighlight);
-
-  const renderBlock = (block: WikiContentBlock, bIdx: number, sectionId: string) => {
-    if (block.type === 'paragraph') {
-      return <p key={bIdx} className="wiki-paragraph" data-hl-block>{renderText(block.content ?? '', sectionId)}</p>;
-    }
-    if (block.type === 'list' && block.items) {
-      return (
-        <ul key={bIdx} className="wiki-list">
-          {block.items.map((item, iIdx) => {
-            const [bold, ...rest] = item.split(': ');
-            return (
-              <li key={iIdx} data-hl-block>
-                {rest.length > 0
-                  ? <><strong>{renderText(bold, sectionId)}:</strong> {renderText(rest.join(': '), sectionId)}</>
-                  : renderText(item, sectionId)}
-              </li>
-            );
-          })}
-        </ul>
-      );
-    }
-    if (block.type === 'heading') {
-      const Tag = `h${block.level || 3}` as 'h2' | 'h3';
-      return <Tag key={bIdx} className="wiki-sub-heading" data-hl-block>{renderText(block.content ?? '', sectionId)}</Tag>;
-    }
-    if (block.type === 'image' && block.url) {
-      return (
-        <figure key={bIdx} className="wiki-figure">
-          <img src={block.url} alt={block.alt || ''} className="wiki-img" loading="lazy" />
-          {block.caption && <figcaption className="wiki-caption">{block.caption}</figcaption>}
-        </figure>
-      );
-    }
-    if (block.type === 'table' && block.headers && block.rows) {
-      return (
-        <div key={bIdx} className="wiki-table-wrap">
-          <table className="wiki-table">
-            <thead><tr>{block.headers.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
-            <tbody>
-              {block.rows.map((row, rIdx) => (
-                <tr key={rIdx}>{row.map((cell, cIdx) => <td key={cIdx} data-hl-block>{renderText(cell, sectionId)}</td>)}</tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      );
-    }
-    return null;
-  };
+  const finder = (sectionId: string) => (plain: string) => findHighlights(plain, bySection[sectionId] ?? [], openHighlight);
 
   const Icon = meta?.icon;
   const color = meta?.color ?? 'var(--primary-color)';
-  const info = data.infobox;
+  const facts = data.facts;
+  const division = meta ? divisionLabel(meta.divisions) : undefined;
+  const cards = GUIDE_COUNTS[data.id]?.cards ?? 0;
 
   return (
     <div className="wiki-page-wrapper" ref={wrapperRef} style={{ ['--ev' as string]: color }} onMouseDown={e => {
@@ -306,25 +298,25 @@ export default function EventWiki() {
     }}>
       {/* Hero */}
       <header className="wiki-hero">
-        <Link to="/wiki" className="wiki-breadcrumb-link"><ChevronLeft size={16} /> Event Wiki</Link>
+        <Link to="/wiki" className="wiki-breadcrumb-link"><ChevronLeft size={16} /> Event wiki</Link>
         <div className="wiki-hero-row">
           {Icon && <span className="wiki-hero-icon"><Icon size={26} /></span>}
           <div className="wiki-hero-text">
             <h1 className="wiki-page-title">{data.name}</h1>
-            <p className="wiki-lead">{data.description}</p>
+            <p className="wiki-lead">{BLURBS[data.id]}</p>
           </div>
         </div>
         <div className="wiki-hero-meta">
-          {info?.type && <span className="ui-chip"><Package size={12} /> {info.type}{info.category ? ` · ${info.category}` : ''}</span>}
-          {info?.participants !== undefined && <span className="ui-chip"><Users size={12} /> {info.participants} participants</span>}
-          {info?.approxTime && <span className="ui-chip"><Clock size={12} /> {info.approxTime}</span>}
-          {info?.eyeProtection && <span className="ui-chip"><ShieldCheck size={12} /> Eye protection: {info.eyeProtection}</span>}
+          {division && <span className="ui-chip"><GraduationCap size={13} /> {division}</span>}
+          {facts.team && <span className="ui-chip"><Users size={12} /> {facts.team}</span>}
+          {facts.time && <span className="ui-chip"><Clock size={12} /> {facts.time}</span>}
+          {facts.eye && <span className="ui-chip"><ShieldCheck size={12} /> Eye protection: {facts.eye}</span>}
         </div>
         <div className="wiki-hero-actions">
           {currentUser ? (
             <>
-              <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={() => navigate('/practice', { state: { selectedEvent: data.name } })}><PenTool size={16} /> Practice</button>
-              {meta && meta.kind !== 'Build' && <Link to={`/flashcards/${meta.slug}`} className="ui-btn ui-btn-outline ui-btn-sm"><Layers size={16} /> Flashcards</Link>}
+              {hasQuestions(data.name) && <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={() => navigate('/practice', { state: { selectedEvent: data.name } })}><PenTool size={16} /> Practice</button>}
+              {meta && cards > 0 && <Link to={`/flashcards/${meta.slug}?set=terms`} className={`ui-btn ${hasQuestions(data.name) ? 'ui-btn-outline' : 'ui-btn-ink'} ui-btn-sm`}><Layers size={16} /> {cards} flashcards</Link>}
               <span className="wiki-hint"><Highlighter size={16} /> Select any text to highlight or annotate</span>
             </>
           ) : (
@@ -334,9 +326,9 @@ export default function EventWiki() {
       </header>
 
       {/* Mobile TOC */}
-      {data.subtopics.length > 0 && (
-        <nav className="wiki-toc-mobile" aria-label="Sections">
-          {data.subtopics.map(s => (
+      {data.sections.length > 0 && (
+        <nav className="wiki-toc-mobile" aria-label="Sections" ref={tocBarRef}>
+          {data.sections.map(s => (
             <a key={s.id} href={`#${s.id}`} className={activeId === s.id ? 'is-active' : ''} onClick={e => { e.preventDefault(); document.getElementById(s.id)?.scrollIntoView({ behavior: 'smooth' }); }}>{s.title}</a>
           ))}
         </nav>
@@ -344,11 +336,11 @@ export default function EventWiki() {
 
       <div className="wiki-body">
         <div className="wiki-sidebar-left">
-          {data.subtopics.length > 0 && (
+          {data.sections.length > 0 && (
             <nav className="wiki-toc" aria-label="Contents">
               <div className="toc-title">On this page</div>
               <ol className="toc-list">
-                {data.subtopics.map((s, i) => (
+                {data.sections.map((s, i) => (
                   <li key={s.id} className={`toc-item ${activeId === s.id ? 'toc-active' : ''}`}>
                     <a
                       href={`#${s.id}`}
@@ -371,29 +363,21 @@ export default function EventWiki() {
         </div>
 
         <article className="wiki-article" ref={articleRef}>
-          {data.subtopics.length === 0 && (
-            <div className="wiki-empty-state">
-              <div className="wiki-empty-icon"><FileText size={24} /></div>
-              <h3>This page is a stub</h3>
-              <p>Notes for <strong>{data.name}</strong> haven’t been written yet. Know this event well? <Link to="/join">Help write it</Link>.</p>
-            </div>
-          )}
-
-          {data.subtopics.map((subtopic, sectionIndex) => (
-            <section key={subtopic.id} id={subtopic.id} className="wiki-section">
+          {data.sections.map((section, sectionIndex) => (
+            <section key={section.id} id={section.id} className="wiki-section">
               <h2 className="wiki-section-heading">
                 <span className="wiki-section-num">{sectionIndex + 1}</span>
-                {subtopic.title}
+                {section.title}
               </h2>
               <div className="wiki-section-body">
-                {subtopic.blocks.map((block, bIdx) => renderBlock(block, bIdx, subtopic.id))}
+                {section.blocks.map((block, i) => <GuideBlockView key={i} block={block} find={finder(section.id)} diagrams={diagrams} />)}
               </div>
             </section>
           ))}
         </article>
 
         <div className="wiki-sidebar-right">
-          {info && <Infobox infobox={info} />}
+          <Infobox facts={facts} division={division} />
           {currentUser && (
             <div className="wiki-notes">
               <div className="wiki-notes-head">

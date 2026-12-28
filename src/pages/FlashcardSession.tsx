@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, RotateCcw, Shuffle, Settings2, Keyboard } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { questionService } from '../services/questionService';
 import { studyService, previewInterval, type CardState, type Rating } from '../services/studyService';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import { EVENTS, eventMeta } from '../lib/events';
-import type { Question } from '../data/questionBank';
+import { loadDeck, loadDecksFor } from '../data/guides';
+import { questionCard, termCard, type StudyCard } from '../lib/studyCards';
+import { Credit, Inline } from '../components/guide/GuideBlocks';
+import { PICTURES } from '../data/guides/media';
 import Bunsen from '../components/Bunsen';
 import './Flashcards.css';
 
@@ -18,10 +21,12 @@ const RATINGS: { r: Rating; label: string; key: string }[] = [
   { r: 'easy', label: 'Easy', key: '4' },
 ];
 
-/** MCQs that only make sense with their options get them on the front of the card. */
-function needsOptions(q: Question) {
-  return q.type === 'MCQ' && /which of the following|which of these|following|all of the above|none of the above|except/i.test(q.question);
-}
+type CardSet = 'all' | 'terms' | 'questions';
+const SETS: { id: CardSet; label: string }[] = [
+  { id: 'all', label: 'Everything' },
+  { id: 'terms', label: 'Key terms' },
+  { id: 'questions', label: 'Questions' },
+];
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -35,12 +40,15 @@ function shuffle<T>(arr: T[]): T[] {
 export default function FlashcardSession() {
   const { slug = '' } = useParams();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { currentUser } = useAuth();
   const uid = currentUser?.uid ?? '';
 
   const [ready, setReady] = useState(false);
   const [cards, setCards] = useState<Record<string, CardState>>({});
-  const [queue, setQueue] = useState<Question[]>([]);
+  const [queue, setQueue] = useState<StudyCard[]>([]);
+  const [terms, setTerms] = useState<StudyCard[]>([]);
+  const [set, setSet] = useState<CardSet>(() => (params.get('set') === 'terms' ? 'terms' : 'all'));
   const [pos, setPos] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [tally, setTally] = useState<Record<Rating, number>>({ again: 0, hard: 0, good: 0, easy: 0 });
@@ -54,27 +62,38 @@ export default function FlashcardSession() {
 
   useEffect(() => {
     if (!uid) return;
+    let alive = true;
+    setReady(false);
+    const guideId = EVENTS.find(e => e.slug === slug)?.wikiId;
     Promise.all([questionService.initialize(), studyService.getCards(uid)])
-      .then(([, c]) => setCards({ ...c }))
-      .finally(() => setReady(true));
-    return () => { studyService.flushNow(uid); };
-  }, [uid]);
+      .then(async ([, c]) => {
+        const deck = guideId ? await loadDeck(guideId).catch(() => []) : Object.values(await loadDecksFor(Object.keys(c))).flat();
+        if (!alive) return;
+        setCards({ ...c });
+        setTerms(deck.map(termCard));
+      })
+      .finally(() => { if (alive) setReady(true); });
+    return () => { alive = false; studyService.flushNow(uid); };
+  }, [uid, slug]);
 
   const pool = useMemo(() => {
-    if (!ready) return [] as Question[];
-    const all = questionService.getAllQuestions();
-    if (slug === 'due' || slug === 'mistakes') return all;
-    return all.filter(q => q.event === deckEvent?.name);
-  }, [ready, slug, deckEvent]);
+    if (!ready) return [] as StudyCard[];
+    const bank = questionService.getAllQuestions().map(questionCard);
+    const questions = slug === 'due' || slug === 'mistakes' ? bank : bank.filter(q => q.event === deckEvent?.name);
+    return [...terms, ...questions];
+  }, [ready, slug, deckEvent, terms]);
 
-  const subtopics = useMemo(() => Array.from(new Set(pool.map(q => q.subtopic).filter(Boolean))).sort(), [pool]);
+  const hasBoth = !!deckEvent && pool.some(c => c.kind === 'term') && pool.some(c => c.kind === 'question');
+  const active = useMemo(() => (hasBoth && set !== 'all' ? pool.filter(c => (set === 'terms') === (c.kind === 'term')) : pool), [pool, set, hasBoth]);
+
+  const subtopics = useMemo(() => Array.from(new Set(active.map(q => q.subtopic).filter(Boolean))).sort(), [active]);
 
   // Build the session queue
   useEffect(() => {
     if (!ready) return;
     const now = Date.now();
-    let base = pool.filter(q => subtopic === 'All' || q.subtopic === subtopic);
-    let q: Question[];
+    let base = active.filter(q => subtopic === 'All' || q.subtopic === subtopic);
+    let q: StudyCard[];
     if (slug === 'mistakes') {
       base = base.filter(x => cards[x.id]?.missed || (cards[x.id]?.lapses ?? 0) > 0);
       q = cram ? shuffle(base) : base.sort((a, b) => (cards[a.id]?.due ?? 0) - (cards[b.id]?.due ?? 0));
@@ -93,7 +112,7 @@ export default function FlashcardSession() {
     setTally({ again: 0, hard: 0, good: 0, easy: 0 });
     // cards intentionally excluded: rating shouldn't rebuild the queue mid-session
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, pool, subtopic, cram, slug, seed]);
+  }, [ready, active, subtopic, cram, slug, seed]);
 
   const current = queue[pos];
   const done = ready && pos >= queue.length;
@@ -129,6 +148,7 @@ export default function FlashcardSession() {
   }
 
   const meta = current ? eventMeta(current.event) : deckEvent ?? eventMeta('');
+  const picture = current?.image ? PICTURES[current.image] : undefined;
   const total = queue.length;
   const reviewed = Object.values(tally).reduce((a, b) => a + b, 0);
 
@@ -143,6 +163,16 @@ export default function FlashcardSession() {
         <button className={`ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon${showOptions ? ' is-on' : ''}`} onClick={() => setShowOptions(s => !s)} aria-label="Session options"><Settings2 size={16} /></button>
       </div>
       <div className="ui-progress"><span style={{ width: `${total ? (Math.min(pos, total) / total) * 100 : 0}%` }} /></div>
+
+      {hasBoth && (
+        <div className="ui-segment flash-sets" role="group" aria-label="Cards to study">
+          {SETS.map(x => (
+            <button key={x.id} className={set === x.id ? 'is-active' : ''} aria-pressed={set === x.id} onClick={() => { setSet(x.id); setSubtopic('All'); }}>
+              {x.label} <span className="ui-tnum">{x.id === 'all' ? pool.length : pool.filter(c => (x.id === 'terms') === (c.kind === 'term')).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {showOptions && (
         <div className="ui-card flash-options">
@@ -205,8 +235,9 @@ export default function FlashcardSession() {
                   {cards[current.id]?.missed && <span className="flash-missed">Missed</span>}
                 </div>
                 <div className="flash-body">
-                  <p className="flash-q">{current.question}</p>
-                  {needsOptions(current) && current.options && (
+                  {picture && <img className="flash-picture" src={picture.src} width={picture.width} height={picture.height} alt="Specimen or object to identify" />}
+                  <p className="flash-q">{current.kind === 'term' ? <Inline text={current.front} /> : current.front}</p>
+                  {current.options && (
                     <ol className="flash-opts">
                       {current.options.map((o, i) => <li key={i}><b>{String.fromCharCode(65 + i)}</b>{o}</li>)}
                     </ol>
@@ -219,12 +250,13 @@ export default function FlashcardSession() {
                   <span className="flash-chip">Answer</span>
                 </div>
                 <div className="flash-body">
-                  <p className="flash-a">{current.correctAnswer}</p>
-                  {current.explanation && <p className="flash-exp">{current.explanation}</p>}
+                  <p className="flash-a">{current.kind === 'term' ? <Inline text={current.back} /> : current.back}</p>
+                  {current.note && <p className="flash-exp">{current.kind === 'term' ? <Inline text={current.note} /> : current.note}</p>}
                 </div>
                 <span className="flash-hint">How well did you know it?</span>
               </div>
             </button>
+            {picture && <p className="flash-credit"><Credit picture={picture} /></p>}
           </div>
 
           <div className={`flash-rate${flipped ? ' is-ready' : ''}`}>

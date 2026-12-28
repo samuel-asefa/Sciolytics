@@ -1,0 +1,58 @@
+# Powders
+starch :: Which powder turns blue-black with iodine? :: Starch.
+fizz :: Which three powders fizz in HCl? :: Sodium hydrogen carbonate, sodium carbonate, calcium carbonate.
+caco3 :: Fizzes in acid but will not dissolve in water :: Calcium carbonate.
+na2co3-vs :: How do you tell Na~2~CO~3~ from NaHCO~3~? :: Na~2~CO~3~ is much more basic (pH about 11 against 8).
+boric :: Pearly flakes, slightly acidic, green flame :: Boric acid.
+nh4cl :: Gets cold in water and smells of ammonia with NaOH :: Ammonium chloride.
+licl :: Warms in water, clumps in damp air, crimson flame :: Lithium chloride.
+acetate :: Smells of vinegar with HCl :: Sodium acetate.
+mgso4 :: Dissolves, and gives a white solid with NaOH, no orange flame :: Magnesium sulfate.
+glucose-sucrose :: How do you tell glucose from sucrose? :: Glucose turns hot Benedict's orange. Sucrose does not.
+caso4 :: Barely dissolves, does not fizz, may set like plaster :: Calcium sulfate.
+flames :: Flame colors of Na, K, Li, Ca and B :: Yellow, lilac, crimson, orange-red, green.
+# Polymers
+float-plastics :: Which three plastics float on water? :: PP, LDPE and HDPE.
+ps :: Sinks in water, floats in strong salt water, dissolves in acetone :: Polystyrene.
+pvc :: Green flame edge and sharp acid smell :: PVC.
+pete :: Recycling code 1, density about 1.38 :: PETE.
+density-order :: Plastics from least to most dense :: PP, LDPE, HDPE, PS, PMMA, PC, then PVC and PETE.
+# Fibers and hair
+cotton :: Flat, twisted ribbon under the microscope :: Cotton.
+linen :: Fiber with bamboo-like nodes :: Linen.
+wool :: Fiber with overlapping scales :: Wool.
+burn-groups :: What do plant, animal and synthetic fibers do in a flame? :: Paper smell and soft ash; burnt hair smell and crushable bead; melt to a hard bead.
+hair-parts :: Three layers of a hair from outside in :: Cuticle, cortex, medulla.
+medullary :: Medullary index of human hair :: Under 1/3. Animal hair is usually over 1/2.
+cat-hair :: Spiny scales and a string-of-beads medulla :: Cat.
+bat-hair :: Crown-like scales :: Bat.
+root-dna :: What does nuclear DNA from hair need? :: A root with tissue. The shaft gives only mitochondrial DNA.
+# Chromatography and spectra
+rf :: R~f~ formula :: Distance of the spot ÷ distance of the solvent
+pencil :: Why use a pencil line? :: Graphite does not dissolve and run.
+phases :: Stationary or mobile phase: the solvent? :: Mobile.
+mol-ion :: What does the molecular ion peak give? :: The molar mass.
+base-peak :: What is the base peak? :: The tallest peak, set to 100%.
+chlorine :: M and M+2 peaks in a 3 : 1 ratio mean what? :: One chlorine atom. 1 : 1 means one bromine.
+loss-15 :: A loss of 15 in a mass spectrum is which group? :: CH~3~. A loss of 17 is OH and 18 is water.
+ir-co :: Which bond absorbs near 1,700 cm^−1^? :: C=O. A broad dip near 3,300 is O−H.
+# Prints, blood and DNA
+common-print :: Most and least common fingerprint patterns :: Loop is most common, arch is least.
+deltas :: Deltas in an arch, loop and whorl :: 0, 1, and 2 or more
+ninhydrin :: What does ninhydrin react with? :: Amino acids. It turns purple on paper.
+superglue :: What surface is superglue fuming best for? :: Nonporous, such as plastic or metal.
+bifurcation :: What is a bifurcation? :: One ridge splitting into two.
+str :: What does DNA profiling compare? :: Lengths of short tandem repeats (STRs).
+child-bands :: How do you check parentage on a gel? :: Every band in the child must be in one of the parents.
+blood-clump :: Blood clumps with anti-A and anti-D only. What type? :: A positive.
+luminol :: What does luminol detect, and what can fool it? :: Iron in blood. Bleach can fool it.
+# Physical evidence
+spatter :: Angle of impact formula :: sin θ = width ÷ length
+spatter-tail :: Which way does the tail of a bloodstain point? :: The way the blood was traveling.
+ri :: What happens to glass in a liquid with the same refractive index? :: It seems to disappear.
+crack-order :: How do you tell which bullet hole came first? :: Cracks from the later hole stop at cracks from the earlier one.
+exit-side :: On which side is a bullet hole in glass wider? :: The exit side.
+blowfly :: Order of blowfly stages :: Egg, three larval stages, pupa, adult.
+class-ind :: Class or individual evidence: a fiber? :: Class. DNA and fingerprints are individual.
+locard :: Locard's exchange principle :: Every contact leaves a trace.
+analysis :: Four things to put in a crime analysis :: Who, the evidence that ties them in, why others are less likely, and evidence that does not fit.

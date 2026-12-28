@@ -1,0 +1,47 @@
+# Scoring and forces
+score :: How is a boomilever scored? :: Load held divided by the mass of the structure.
+gram :: Is saving a gram worth as much as holding more load? :: Yes, because the score is a ratio.
+cantilever :: What is a cantilever? :: A beam held at one end only, loaded at the other.
+top-bottom :: With the load hanging below the far end, which members are in tension? :: The upper ones. The lower ones are in compression.
+tension-fail :: How does a tension member fail? :: The wood tears, or the glue joint lets go.
+compression-fail :: How does a compression member usually fail? :: By buckling sideways, not by crushing.
+tie-force :: Formula for the force in the top member :: T = W × L ÷ h
+strut-force :: Formula for the force in the sloping lower member :: C = W ÷ sin θ, where tan θ = h ÷ L
+taller :: Why does more depth at the wall help? :: It raises the angle, which lowers the force in both members.
+load-path :: What is the load path? :: Loading block to members to bolt and wall. Any point on it can fail first.
+# Buckling
+euler :: Euler buckling load formula :: P = π^2^EI ÷ (KL)^2^
+second-moment :: Second moment of area of a rectangle :: I = bh^3^ ÷ 12
+half-length :: Halve the free length of a column. What happens to the buckling load? :: It goes up four times.
+depth :: Which helps a compression member more: twice as wide, or twice as deep? :: Twice as deep, because I goes with depth cubed.
+lacing :: What does lacing do? :: Shortens the free length of a long strut, so it buckles at a much higher load.
+both-ways :: Why brace in two directions? :: A member braced only side to side can still buckle up and down.
+k-pinned :: What is K for a member pinned at both ends? :: 1.0
+k-fixed :: What is K for a column fixed at both ends? :: 0.5
+hollow :: Why does a hollow box beat a solid square of the same mass? :: The material sits farther from the center, which raises I.
+# Materials
+balsa :: Typical density range of balsa :: About 100 to 200 kg/m^3^
+basswood :: What is basswood good for? :: Short, heavily loaded compression pieces and mounting blocks.
+grain :: Which way should the grain run in every member? :: Along the member, because wood is much stronger along the grain.
+sort :: How do you sort balsa? :: Weigh and measure each stick, work out the density, and mark it.
+glue-amount :: Does more glue make a stronger joint? :: No. It adds mass without adding strength.
+joint-area :: What makes a joint strong? :: A large, well-fitted contact area that the glue fully wets.
+ca-vs-wood :: CA glue or wood glue: tougher but slower? :: Wood glue. CA is fast and brittle.
+# Building and testing
+plan :: Why build on a full-size drawing? :: Every joint lands where you designed it, and angles stay right.
+wax :: Why put wax paper over the plan? :: So the glue does not stick to the drawing.
+gaps :: Why sand members to an exact fit? :: Gaps make a weak joint that fails early.
+test-to-failure :: Why load a test build until it breaks? :: Only the failure tells you what to change.
+log :: What belongs in a build log? :: Build number, mass, load at failure, where it failed and how.
+bowed :: A strut bowed and folded. What do you change? :: Shorten its free length with lacing, or make it deeper.
+joint-let-go :: A joint failed. What do you change? :: More contact area and a better fit, and check the glue wetted both faces.
+low-score :: It held the full load but scored badly. What now? :: It was too heavy. Thin the tension members and the lacing.
+carry :: How should you carry a finished boomilever? :: By the mounting block, in a rigid box.
+# 2027 rules
+cap :: What is the most load that counts? :: 15,000 g
+reach :: How far from the wall does the load hang? :: 40 to 45 cm
+bonus-b :: Division B bonus: how much, and what must you do? :: + 5,000 g. Touch the wall only above the 15 cm line and hold the full load.
+bonus-c :: Division C bonus: how much, and what must you do? :: + 7,500 g. Touch the wall only above the 10 cm line and hold the full load.
+contact-b :: Where may a Division B boomilever touch the wall? :: Within 4.0 cm either side of the bolt.
+contact-c :: Where may a Division C boomilever touch the wall? :: Only more than 4.0 cm to either side of the bolt.
+estimate :: What do you hand in before testing? :: An estimate of the load it will hold.

@@ -1,0 +1,66 @@
+# Powders
+iodine-starch :: Iodine turns blue-black. What is in the powder? :: Starch, as in cornstarch, flour or baking powder.
+fizz-acid :: A powder fizzes in vinegar. What kind of compound is it? :: A carbonate, such as baking soda or chalk.
+baking-powder :: Which powder fizzes in plain water and turns iodine blue-black? :: Baking powder.
+chalk-soda :: How do you tell chalk from baking soda? :: Baking soda dissolves in water. Chalk does not.
+vitamin-c :: Which powder makes iodine turn clear? :: Vitamin C.
+salt-sugar :: How do you tell salt from sugar without tasting? :: Salt is cubes and its solution conducts electricity.
+plaster :: Which powder mixed with water sets hard? :: Plaster of Paris.
+cornstarch-flour :: How do you tell cornstarch from flour? :: Cornstarch squeaks and makes a cloudy liquid. Flour makes a sticky paste.
+yeast :: Which powder makes hydrogen peroxide bubble? :: Yeast.
+gelatin :: Which powder swells in water and sets when cool? :: Gelatin.
+boric :: Soft, pearly, slightly acidic powder :: Boric acid.
+citric :: Clear grains, pH about 2, fizzes with baking soda :: Citric acid.
+sand :: Which powder does nothing in any test? :: Sand.
+gas-carbonate :: What gas comes from baking soda and vinegar? :: Carbon dioxide.
+# Liquids
+ph-scale :: On the pH scale, which side is acid? :: Below 7.
+litmus :: What does litmus do in acid and in base? :: Acid turns blue paper red. Base turns red paper blue.
+cabbage :: Color of red cabbage juice in acid and in base :: Red or pink in acid, green to yellow in base.
+ammonia :: Stinging smell, pH about 11 :: Ammonia solution.
+vinegar-lemon :: Two common kitchen acids :: Vinegar (about pH 3) and lemon juice (about pH 2).
+peroxide :: Which liquid bubbles with yeast? :: Hydrogen peroxide. The gas is oxygen.
+alcohol :: Which liquid dries fast and feels cool? :: Rubbing alcohol.
+smell-safely :: How do you smell a sample safely? :: Fan the air toward your nose.
+bleach-warning :: Why should bleach never touch ammonia or acid? :: It makes poison gas.
+# Metals
+density :: Density formula :: Mass ÷ volume
+volume-water :: How do you find the volume of an odd-shaped metal piece? :: Measure how much the water level rises.
+al-density :: Which metal has a density of 2.70 g/cm^3^? :: Aluminum.
+cu-density :: Which metal is reddish with a density of 8.96 g/cm^3^? :: Copper.
+magnetic :: Which common metal in evidence kits is magnetic? :: Iron (steel).
+mg-acid :: Which metal bubbles fastest in acid: magnesium, zinc or copper? :: Magnesium. Copper does not react.
+h2-gas :: What gas comes from a metal and an acid? :: Hydrogen.
+# Chromatography
+rf :: R~f~ formula :: Distance the dye moved ÷ distance the water moved
+pencil :: Why draw the start line in pencil? :: Pen ink would run.
+dot-above :: Why keep the ink dot above the water? :: Or the dye washes into the water.
+permanent :: What solvent do permanent markers need? :: Alcohol.
+match :: When do two inks match? :: Same colors at the same R~f~ on the same paper and solvent.
+# Trace evidence
+cotton :: Fiber that looks like a twisted ribbon :: Cotton.
+wool :: Fiber with scales that smells like burnt hair in a flame :: Wool.
+synthetic :: What do polyester and nylon do in a flame? :: Melt into a hard bead.
+hair-parts :: Three parts of a hair :: Cuticle, cortex, medulla.
+human-medulla :: What is the medulla like in human hair? :: Thin, broken or missing.
+floaters :: Which plastics float on water? :: HDPE, LDPE and PP (codes 2, 4, 5).
+# Prints and marks
+patterns :: Three fingerprint patterns, most to least common :: Loop, whorl, arch.
+deltas :: How many deltas does a loop have? :: One.
+twins :: Do identical twins have the same fingerprints? :: No.
+ninhydrin :: Which chemical turns prints on paper purple? :: Ninhydrin.
+dna-match :: How do you match DNA on a gel? :: Every band must line up.
+tail :: Which way does a blood drop's tail point? :: The way it was moving.
+second-hole :: How do you spot the second hole in glass? :: Its cracks stop at the first hole's cracks.
+individual :: Name two kinds of individual evidence. :: DNA and fingerprints.
+class :: What is class evidence? :: Evidence that fits a group, such as a shoe brand or fiber type.
+# Solving it
+solution-parts :: Four parts of a good written solution :: Who, the evidence, why not the others, and what does not fit.
+sentence :: What should every evidence sentence include? :: The test, the result, the ID and the link to a suspect.
+# 2027 list
+not-mixed :: Which three listed solids never appear in mixtures? :: Sodium acetate, yeast and vitamin C.
+acetate-smell :: White solid, no fizz with HCl, but smells of vinegar. What is it? :: Sodium acetate
+gypsum-water :: How does gypsum act in water? :: It barely dissolves and does not set hard.
+soil-settle :: Which settles first in water: sand, silt or clay? :: Sand
+weights :: Which part of Crime Busters is worth the most? :: Identifying the unknowns, 50%.
+analysis-weight :: How much is the written analysis worth? :: 25%

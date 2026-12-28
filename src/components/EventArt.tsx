@@ -261,6 +261,103 @@ const ART: Record<string, (g: string) => ReactNode> = {
       <Live a="eaBlink 1.2s linear infinite"><path d="M112 54L98 98" stroke="#ff8a5c" strokeWidth="8" strokeLinecap="round" /></Live>
     </>
   ),
+  heredity: g => (
+    <>
+      <path d="M72 34H132M102 34V66M62 66H146M62 66V84M104 66V84M146 66V84" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity="0.85" />
+      <rect x="42" y="16" width="36" height="36" rx="5" fill={`url(#${g})`} />
+      <Live a="eaPulse 1.8s ease-in-out infinite"><circle cx="146" cy="34" r="19" fill="#ffd45e" /></Live>
+      <Live a="eaPulse 1.8s ease-in-out 0.3s infinite"><circle cx="62" cy="102" r="18" fill="#ffb3dd" /></Live>
+      <rect x="86" y="84" width="36" height="36" rx="5" fill="#fff" /><path d="M86 89a5 5 0 0 1 5-5H104V120H91a5 5 0 0 1-5-5Z" fill="#ffd45e" />
+      <Live a="eaPulse 1.8s ease-in-out 0.6s infinite"><circle cx="146" cy="102" r="18" fill={`url(#${g})`} /></Live>
+      <path d="M54 34H66M60 28V40" stroke="#8a3aa2" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
+    </>
+  ),
+  meteorology: g => (
+    <>
+      <Live a="eaGlow 2.8s ease-in-out infinite" o={[136, 34]}><circle cx="136" cy="34" r="24" fill="#ffd45e" /></Live>
+      <Live a="eaDrift 4s ease-in-out infinite">
+        <path d="M58 86C42 86 32 76 32 63C32 50 43 41 55 42C59 24 74 14 92 16C108 18 119 29 121 43C137 42 150 51 150 65C150 78 140 86 127 86Z" fill={`url(#${g})`} />
+        <path d="M58 86C42 86 32 76 32 63C46 72 70 74 96 70C120 66 138 60 146 54C149 58 150 61 150 65C150 78 140 86 127 86Z" fill="#8fb6de" opacity="0.6" />
+      </Live>
+      <Live a="eaFlicker 1.1s linear infinite"><path d="M96 72L74 104H92L84 130L118 92H99L108 72Z" fill="#ffd45e" /></Live>
+      <Live a="eaRiseLow 1.2s ease-in infinite reverse"><path d="M54 98L48 112M136 98L130 112" stroke="#c9e8ff" strokeWidth="6" strokeLinecap="round" /></Live>
+      <Live a="eaRiseLow 1.6s ease-in infinite reverse"><path d="M62 118L57 129M144 116L139 127" stroke="#c9e8ff" strokeWidth="6" strokeLinecap="round" /></Live>
+    </>
+  ),
+  'solar-system': g => (
+    <>
+      <g fill="none" stroke="#fff" strokeWidth="2.500" opacity="0.4"><ellipse cx="54" cy="70" rx="50" ry="30" /><ellipse cx="54" cy="70" rx="86" ry="50" /><ellipse cx="54" cy="70" rx="122" ry="70" /></g>
+      <Live a="eaGlow 3s ease-in-out infinite" o={[54, 70]}><circle cx="54" cy="70" r="27" fill="#ffb52e" opacity="0.4" /></Live>
+      <circle cx="54" cy="70" r="22" fill="#ffd45e" />
+      <Live a="eaBob 2.2s ease-in-out infinite"><circle cx="100" cy="56" r="8" fill="#ff9a6b" /></Live>
+      <Live a="eaBob 2.9s ease-in-out infinite"><circle cx="126" cy="96" r="12" fill="#7fd6ff" /><path d="M116 92C122 88 128 96 137 92" stroke="#6fd08a" strokeWidth="5" fill="none" strokeLinecap="round" /></Live>
+      <Live a="eaSway 4s ease-in-out infinite" o={[146, 40]}><circle cx="146" cy="40" r="18" fill={`url(#${g})`} /><path d="M129 36C139 40 153 39 163 34M130 47C140 50 153 49 162 45" stroke="#6b5bd0" strokeWidth="4" opacity="0.4" fill="none" /><ellipse cx="146" cy="40" rx="31" ry="8" transform="rotate(-18 146 40)" fill="none" stroke="#ffd98a" strokeWidth="5" /></Live>
+      <Live a="eaTwinkle 1.4s ease-in-out infinite"><path d="M108 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" /></Live>
+    </>
+  ),
+  'crime-busters': g => (
+    <>
+      <path d="M44 118L62 74H98L116 118C118 124 114 128 108 128H52C46 128 42 124 44 118Z" fill="#fff" opacity="0.3" />
+      <path d="M52 104L62 82H98L108 104C110 110 106 114 100 114H60C54 114 50 110 52 104Z" fill={`url(#${g})`} />
+      <Live a="eaRise 1.9s ease-in infinite"><circle cx="74" cy="66" r="6" fill="#ffd45e" /></Live><Live a="eaRise 2.5s ease-in infinite"><circle cx="90" cy="58" r="9" fill="#fff" opacity="0.65" /></Live>
+      <Live a="eaRiseLow 1.4s ease-in infinite"><circle cx="78" cy="100" r="4" fill="#a34a2c" opacity="0.45" /></Live>
+      <g transform="translate(138 42) rotate(14)"><ellipse cy="-8" rx="13" ry="19" fill="#ffd45e" /><path d="M-9 17C-9 11 9 11 9 17C9 28 5 32 0 32C-5 32 -9 28 -9 17Z" fill="#ffd45e" /></g>
+      <Live a="eaPulse 1.6s ease-in-out infinite"><g transform="translate(152 104) rotate(14) scale(0.8)"><ellipse cy="-8" rx="13" ry="19" fill="#ffe7a8" /><path d="M-9 17C-9 11 9 11 9 17C9 28 5 32 0 32C-5 32 -9 28 -9 17Z" fill="#ffe7a8" /></g></Live>
+      <path d="M30 30L52 52M52 30L30 52" stroke="#fff" strokeWidth="8" strokeLinecap="round" opacity="0.85" />
+    </>
+  ),
+  'food-science': g => (
+    <>
+      <Live a="eaSway 3.2s ease-in-out infinite" o={[80, 122]}>
+        <path d="M80 44C66 32 38 36 34 66C30 98 54 126 68 124C74 123 76 120 80 120C84 120 86 123 92 124C106 126 130 98 126 66C122 36 94 32 80 44Z" fill="#ff6b5a" />
+        <path d="M80 44C66 32 38 36 34 66C30 98 54 126 68 124C58 104 54 70 80 44Z" fill="#fff" opacity="0.3" />
+        <path d="M80 44C79 32 82 22 90 14" stroke="#5c3a10" strokeWidth="6" strokeLinecap="round" fill="none" /><path d="M88 28C96 14 112 12 122 18C116 32 102 36 88 28Z" fill="#a6e86a" />
+      </Live>
+      <path d="M128 60V84L112 116C109 122 113 128 119 128H157C163 128 167 122 164 116L148 84V60Z" fill={`url(#${g})`} opacity="0.95" /><path d="M121 98H155L164 116C167 122 163 128 157 128H119C113 128 109 122 112 116Z" fill="#6a8cff" /><rect x="123" y="54" width="30" height="9" rx="4.500" fill="#fff" />
+      <Live a="eaRiseLow 1.4s ease-in infinite"><circle cx="132" cy="116" r="4" fill="#fff" opacity="0.8" /></Live><Live a="eaRiseLow 1.9s ease-in infinite"><circle cx="146" cy="110" r="5" fill="#fff" opacity="0.7" /></Live>
+    </>
+  ),
+  'elastic-launch-glider': g => (
+    <>
+      <Live a="eaTrail 0.7s linear infinite"><path d="M16 118C44 122 66 116 84 98" stroke="#fff" strokeWidth="4" strokeDasharray="2 11" strokeLinecap="round" fill="none" opacity="0.8" /></Live>
+      <Live a="eaBob 2.4s ease-in-out infinite"><g transform="translate(108 62) rotate(-26)">
+        <path d="M-62 0H58" stroke="#ffe3bb" strokeWidth="7" strokeLinecap="round" /><circle cx="58" cy="0" r="7" fill="#ffd45e" />
+        <path d="M-2 -2L-14 -60C-8 -66 6 -64 10 -58L26 -2Z" fill={`url(#${g})`} /><path d="M-2 2L-10 48C-4 54 8 52 12 46L26 2Z" fill="#fff" opacity="0.6" />
+        <path d="M-60 -2L-66 -24C-62 -28 -54 -27 -52 -23L-44 -2ZM-60 2L-64 20C-60 24 -53 23 -51 19L-44 2Z" fill="#ffd45e" />
+        <path d="M-62 0L-70 -16L-52 -3Z" fill="#ff9a6b" />
+      </g></Live>
+      <Live a="eaDraw 1.8s ease-out infinite"><path pathLength="100" strokeDasharray="100" d="M146 126C132 112 132 98 142 84" stroke="#ff9a6b" strokeWidth="5" strokeLinecap="round" fill="none" /></Live>
+    </>
+  ),
+  'roller-coaster': g => (
+    <>
+      <path d="M30 128V40M58 128V26M150 128V92M172 128V104" stroke="#fff" strokeWidth="5" opacity="0.35" strokeLinecap="round" />
+      <path d="M18 60C26 26 48 16 60 30C76 50 74 112 104 114C134 116 142 70 116 64C92 60 90 104 118 112C138 118 156 98 178 100" stroke={`url(#${g})`} strokeWidth="10" fill="none" strokeLinecap="round" />
+      <path d="M18 60C26 26 48 16 60 30C76 50 74 112 104 114C134 116 142 70 116 64C92 60 90 104 118 112C138 118 156 98 178 100" stroke="#c23a4a" strokeWidth="2.500" fill="none" strokeDasharray="1 9" strokeLinecap="round" opacity="0.7" />
+      <Live a="eaRoll 2.2s cubic-bezier(.5, 0, .7, 1) infinite"><circle cx="46" cy="14" r="11" fill="#ffd45e" /><circle cx="42" cy="10" r="3.500" fill="#fff" opacity="0.8" /></Live>
+      <Live a="eaTwinkle 1.5s ease-in-out infinite"><path d="M150 34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" /></Live>
+    </>
+  ),
+  scrambler: g => (
+    <>
+      <path d="M170 24V126" stroke="#fff" strokeWidth="10" strokeLinecap="round" opacity="0.55" />
+      <Live a="eaRoad 0.5s linear infinite"><path d="M14 118H160" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.4" strokeDasharray="18 12" /></Live>
+      <Live a="eaHover 0.4s ease-in-out infinite">
+        <path d="M28 84H112L132 76V96H28Z" fill={`url(#${g})`} /><rect x="24" y="80" width="112" height="14" rx="6" fill="#ffe3bb" />
+        <circle cx="52" cy="100" r="16" fill="#4a3708" /><circle cx="52" cy="100" r="6" fill="#ffe3bb" /><circle cx="110" cy="100" r="16" fill="#4a3708" /><circle cx="110" cy="100" r="6" fill="#ffe3bb" />
+        <path d="M34 80V44" stroke="#ffd45e" strokeWidth="6" strokeLinecap="round" /><rect x="24" y="30" width="20" height="20" rx="5" fill="#ffd45e" />
+        <Live a="eaSway 1.2s ease-in-out infinite" o={[132, 78]}><path d="M132 40C142 40 149 54 149 64C149 74 142 80 132 80C122 80 115 74 115 64C115 54 122 40 132 40Z" fill="#fff" /><path d="M124 58C126 52 129 48 133 47" stroke="#e6d9b8" strokeWidth="4" strokeLinecap="round" fill="none" /></Live>
+      </Live>
+    </>
+  ),
+  'write-it-do-it': g => (
+    <>
+      <g transform="rotate(-7 62 70)"><rect x="26" y="22" width="70" height="94" rx="9" fill={`url(#${g})`} /><Live a="eaDraw 2.4s ease-out infinite"><path pathLength="100" strokeDasharray="100" d="M38 42H84M38 56H78M38 70H84M38 84H68" stroke="#3f7a4a" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.6" /></Live></g>
+      <Live a="eaSway 1.4s ease-in-out infinite" o={[72, 98]}><path d="M72 98L78 82L106 42L118 50L90 90Z" fill="#ffd45e" /><path d="M72 98L78 82L90 90Z" fill="#ffe9c4" /><path d="M106 42L111 35C114 32 122 37 121 42L118 50Z" fill="#ff9a8a" /></Live>
+      <rect x="112" y="96" width="50" height="26" rx="5" fill="#8fd8ff" /><rect x="122" y="90" width="12" height="7" rx="2" fill="#8fd8ff" /><rect x="142" y="90" width="12" height="7" rx="2" fill="#8fd8ff" />
+      <Live a="eaBob 1.8s ease-in-out infinite"><rect x="124" y="62" width="34" height="24" rx="5" fill="#ff9a6b" /><rect x="134" y="56" width="12" height="7" rx="2" fill="#ff9a6b" /></Live>
+    </>
+  ),
 };
 
 /** Illustration for one event, drawn to sit on that event's colour. */

@@ -1,0 +1,44 @@
+# Rules
+flights :: How many official flights may you make, and how many count? :: Up to five. The three longest are added.
+mass :: What are the mass limits? :: More than 3.5 g and less than 10.0 g, for the whole flight.
+box :: How is size checked? :: The assembled glider must fit in a lidless box no bigger than 32.0 × 24.0 × 47.0 cm outside.
+nose :: How is a blunt nose checked? :: It must not touch the bottom of a standard lip balm cap.
+boron :: Which material is banned? :: Boron
+log-size :: What does a complete flight log need? :: 10 or more flights and at least 4 parameters, with units.
+log-params :: Which three log parameters are required? :: Estimated peak height, relaxed elastic length and flight time. You choose the fourth.
+log-mult :: What are the three log multipliers? :: 1.2 for complete, 1.1 for partial, 1.0 for none.
+handle :: What are the limits on the launch handle? :: Under 1 m in every direction, held by one student, and the elastic stays on it.
+kits :: May you use a kit? :: Yes, if no joints are glued and no wings are covered in advance.
+violation :: What happens if the glider breaks a construction rule? :: It is ranked behind every team with no violations.
+timers :: How is each flight timed? :: Three timers, and the middle time counts.
+# Climb
+energy :: How much energy does an elastic store if the pull rises steadily to F over a stretch d? :: E = ½Fd
+height-speed :: How high can a glider go from launch speed v with no drag? :: h = v^2^ ÷ 2g
+peak-energy :: How much energy lifts a 5.0 g glider 8.0 m? :: 0.39 J :: mgh = 0.0050 × 9.81 × 8.0
+loop :: Why does a glider loop right after launch? :: Too much lift at high speed, often from too much decalage or a flat launch.
+bank :: Why launch with the wings banked? :: It climbs in a spiral and reaches the top already turning, so it does not stall.
+transition :: What is the transition? :: The change at the top from a fast climb to a slow glide.
+# Glide
+time :: What two things set time aloft after the climb? :: Peak height divided by sink rate.
+sink :: How is sink rate found from glide speed? :: Sink rate = glide speed ÷ (L/D)
+loading :: What is wing loading? :: Weight divided by wing area.
+heavier :: What does extra weight do to sink rate for the same wing? :: It raises it, with the square root of the weight.
+aspect :: Formula for aspect ratio :: Span^2^ ÷ wing area
+aspect-why :: Why does a long, narrow wing glide better? :: Less lift leaks around the tips, so there is less induced drag.
+reynolds :: Roughly what Reynolds number does a small glider fly at? :: About 10,000, far below a real airplane.
+thin-wing :: What wing section works best at such a low Reynolds number? :: A thin one with a sharp leading edge and slight curve.
+induced :: What is induced drag? :: Drag that comes from making lift, strongest at low speed.
+stall :: What is a stall? :: The wing's angle of attack is too high, the airflow separates and lift drops suddenly.
+aoa :: What is angle of attack? :: The angle between the wing chord and the oncoming air.
+# Stability and trim
+dihedral :: What does dihedral do? :: It rolls the glider back to level after a bump.
+decalage :: What is decalage? :: The angle between the wing and the horizontal stabilizer.
+cg-forward :: What does moving the center of gravity forward do? :: It makes the glider more stable but costs some glide.
+bobbing :: The glider bobs nose up, then drops. What do you change? :: Add a little nose weight or reduce the stabilizer's angle.
+diving :: The glider dives in a hand glide. What do you change? :: Take off nose weight or raise the stabilizer's trailing edge.
+spiral :: The glider spirals into the floor. Name two fixes. :: Less rudder, and more dihedral or a straighter wing.
+warp :: The glider always rolls one way at launch. What do you look for? :: A twisted wing panel.
+fin :: What does the vertical fin do? :: It keeps the nose pointed along the flight path.
+one-change :: Why change only one thing between test flights? :: So you know what caused the difference and can repeat it.
+order :: What do you trim before any powered launch? :: Balance point, then a straight and level hand glide.
+rim :: How high is a basketball rim, for estimating height? :: 3.05 m

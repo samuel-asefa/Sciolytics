@@ -1,0 +1,59 @@
+# Rules and scoring
+bring :: What may you bring? :: Writing utensils only. No calculator and no notes.
+team :: How big is a team, and how long is the test? :: Up to three students, about 50 minutes.
+free-errors :: How many wrong letters are free in a plaintext answer? :: Two. Each one after that costs 100 points.
+crypt-errors :: How many errors are free in a cryptarithm? :: None
+timing :: Formula for the timing bonus :: 2 × (600 − seconds), for the first question
+special :: Special bonus for 1, 2 and 3 questions :: 150, 400 and 750 points
+new :: Which cipher is new for 2027? :: Homophonic
+gone :: Which two ciphers were removed for 2027? :: Affine and Hill
+b-only :: Which two ciphers are only in Division B? :: Atbash and Caesar
+crib :: What is a crib? :: A piece of the plaintext you are given to help break a cipher
+# Substitution
+aristocrat :: What is an aristocrat? :: A simple substitution cipher with the spaces kept
+patristocrat :: What is a patristocrat? :: A simple substitution cipher with spaces removed, in groups of five
+xenocrypt :: What is a Xenocrypt? :: An aristocrat in another language. Here it is Spanish.
+self :: What can a letter never stand for in an aristocrat? :: Itself
+freq :: Six most common letters in English :: E, T, A, O, I, N
+single :: What can a one-letter English word be? :: A or I
+spanish :: Two most common letters in Spanish :: E and A
+k1 :: Where is the keyword in a K1 alphabet? :: In the plaintext alphabet
+k2 :: Where is the keyword in a K2 alphabet? :: In the ciphertext alphabet
+k3 :: What is a K3 alphabet? :: The same keyed alphabet in both rows, shifted
+digraphs :: Most common letter pair in English :: TH
+# Quick ciphers
+atbash :: What does Atbash do? :: It flips the alphabet: A and Z swap, B and Y swap.
+caesar :: What does a Caesar cipher do? :: It shifts every letter by the same amount.
+caesar-the :: AOL is probably THE. What is the shift? :: 7
+bacon-count :: How many letters does the Baconian alphabet have, and why? :: 24, because I/J and U/V share codes
+bacon-a :: Baconian codes for A, B and C :: AAAAA, AAAAB, AAABA
+bacon-swap :: Baconian groups keep starting with BB. What went wrong? :: Your two kinds of symbol are swapped.
+# Porta, Nihilist, Checkerboard
+porta-pairs :: How do Porta key letters work? :: In pairs. A and B use one row, C and D the next, and so on.
+porta-half :: What does Porta always do to a letter from A to M? :: Turns it into one from N to Z
+porta-inverse :: How do you decrypt Porta? :: The same way you encrypt it
+porta-a :: With Porta key letter A, what does A become? :: N
+polybius :: What is a Polybius square? :: A 5 × 5 grid of the alphabet, with I and J in one cell
+polybius-order :: Which comes first in a Polybius number, row or column? :: Row
+nihilist :: How do you encrypt with Nihilist? :: Add the message letter's number to the key letter's number.
+nihilist-22 :: A Nihilist sum is 22. What were the two numbers? :: 11 and 11
+checker :: How is a letter written in the 5 × 5 Checkerboard? :: As its row letter, then its column letter, from two five-letter words
+# Fractionated Morse
+fm-steps :: Three steps of Fractionated Morse :: Morse with x marks, cut into threes, swap each group for a letter
+fm-x :: How are letters and words separated in Fractionated Morse? :: x between letters, xx between words
+fm-order :: In what order do the groups run? :: Dot, dash, x in each place, from ... to xx-
+morse-sos :: Morse for S and O :: S is ··· and O is −−−
+morse-et :: The two one-symbol Morse letters :: E is · and T is −
+# Columnar and Homophonic
+columnar :: What does a columnar transposition change? :: The order of the letters, not the letters themselves
+columnar-order :: In what order are the columns read? :: Alphabetical order of the key letters
+columnar-20 :: 20 letters of columnar text. Which widths fit? :: 2, 4, 5 or 10 columns
+homo :: Why do letter counts fail against a Homophonic cipher? :: Each letter has four numbers to choose from.
+homo-start :: Which numbers do the four keyword letters get? :: 01, 26, 51 and 76
+homo-one :: What does one known letter tell you in a Homophonic table? :: Its whole row, because each row counts up in order
+homo-00 :: What does 00 mean? :: 100
+# Cryptarithms
+crypt-carry :: What is the extra digit at the far left of a two-number sum? :: 1
+crypt-zero :: Which digit can no number start with? :: 0
+crypt-even :: B + B ends in A with nothing carried in. What do you know about A? :: It is even.
+crypt-xy :: X + Y = Y in one column. What is X? :: 0, or 9 if there is a carry in

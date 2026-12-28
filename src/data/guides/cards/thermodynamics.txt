@@ -1,0 +1,80 @@
+# Basics
+temp-vs-heat :: Temperature or heat: average kinetic energy of particles? :: Temperature. Heat is energy moving because of a temperature difference.
+internal :: What is internal energy? :: The total energy of all the particles in a material.
+equilibrium :: What is thermal equilibrium? :: Two objects at the same temperature, with no net heat flow.
+kelvin :: Convert 25 °C to kelvin. :: 298.15 K
+absolute-zero :: Absolute zero in Celsius :: −273.15 °C
+zeroth :: What does the zeroth law allow? :: Thermometers, because objects in equilibrium with a third are in equilibrium with each other.
+first-law :: First law of thermodynamics :: ΔU = Q − W. Energy is conserved.
+second-law :: What does the second law say about entropy? :: The entropy of an isolated system never decreases.
+third-law :: What does the third law say? :: You cannot reach absolute zero.
+entropy :: What is entropy, in plain words? :: A measure of how spread out energy is, and how many ways particles can be arranged.
+entropy-change :: Entropy change at constant temperature :: ΔS = Q ÷ T
+adiabatic :: What is an adiabatic process? :: One with no heat entering or leaving.
+isothermal :: What is held constant in an isothermal process? :: Temperature.
+isochoric :: Why is no work done in an isochoric process? :: The volume does not change.
+pump-warm :: Why does a bike pump get hot? :: Compressing the air adiabatically turns work into internal energy.
+# Calorimetry
+q-mcdt :: Formula for heat with a temperature change :: Q = mcΔT
+water-c :: Specific heat of liquid water :: 4.184 J/(g·°C)
+high-c :: Why does water moderate coastal climates? :: Its high specific heat means it changes temperature slowly.
+metals-c :: Which has the lower specific heat, copper or aluminum? :: Copper, 0.385 against 0.897 J/(g·°C).
+calorimetry :: What is the basic calorimetry idea? :: Heat lost by the hot object equals heat gained by the cold one.
+mix-temp :: Equal masses at 80 °C and 20 °C mix. Final temperature? :: 50 °C
+# Phase changes
+q-ml :: Formula for heat in a phase change :: Q = mL
+lf-lv :: Heat of fusion and vaporization for water :: 334 J/g and 2,260 J/g
+flat :: Why is temperature flat during melting? :: The energy breaks bonds instead of speeding particles up.
+steam-burn :: Why is a steam burn worse than hot water at the same temperature? :: Condensing steam releases 2,260 J/g before it even starts to cool.
+sublimation :: What is sublimation? Give an example. :: Solid straight to gas, as with dry ice.
+deposition :: What is deposition? :: Gas straight to solid, as with frost.
+evap-cool :: Why does evaporation cool what is left? :: The fastest molecules leave, lowering the average energy.
+# Heat transfer
+three-ways :: Three ways heat moves :: Conduction, convection, radiation.
+conduction-eq :: Conduction rate formula :: Q/t = kAΔT ÷ L
+k-high :: Which has the highest thermal conductivity: copper, glass or foam? :: Copper, about 400 W/(m·K).
+still-air :: Why is still air a good insulator? :: Its conductivity is very low, as long as it cannot flow.
+foam-why :: How does foam insulate? :: It traps air in pockets too small for convection.
+convection-why :: Why does warm fluid rise? :: It expands, becomes less dense, and is pushed up by cooler fluid.
+lid :: Why does the lid matter most on an insulated container? :: Warm air rises, so most convective loss goes out the top.
+radiation-eq :: Radiation power formula :: P = εσA(T^4^ − T~surr~^4^)
+sigma :: Value of the Stefan-Boltzmann constant :: 5.67 × 10^−8^ W/(m^2^·K^4^)
+emissivity :: Which emits more: a shiny foil surface or a dull black one? :: Dull black. Shiny foil has low emissivity.
+thermos :: How does a thermos stop all three kinds of transfer? :: A vacuum stops conduction and convection, a silvered surface stops radiation.
+newton-cool :: Newton's law of cooling :: T = T~s~ + (T~0~ − T~s~)e^−kt^
+cooling-rate :: Why does cooling slow down over time? :: The rate depends on the temperature gap, which shrinks.
+# Device
+device-job :: What does the 2027 device have to do? :: Collect heat from a lamp and warm 100 mL of water.
+split :: How are the 100 points split? :: Test 50, water temperature 30, prediction 20.
+cube :: Size limit for the device with its cup :: A 30.0 cm cube
+no-touch :: What happens if you touch the device while the lamp is on? :: Both device scores become 0.
+banned :: Name three materials you may not use. :: Asbestos, mineral wool and fiberglass.
+four-jobs :: Four jobs of a good heat collector :: Catch light, absorb it at the cup, stop heat leaving, and stay light.
+dark-sleeve :: Why put a thin dark sleeve around the cup? :: Dark, matte surfaces absorb radiation well, right where the water is.
+clear-cover :: Why use a clear cover? :: It lets light in and holds warm air, which cuts convection.
+light-parts :: Why keep device parts thin and light? :: Heat that warms the device never reaches the water.
+log :: Six things to record in every test run :: Bulb height, bulb wattage, heating time, room temperature, start temperature, end temperature.
+one-change :: Why change one thing at a time? :: So you know which change caused the difference.
+predict :: How do you predict the final temperature? :: Start temperature plus the gain from your graph for that height and time.
+not-linear :: Does 15 minutes give 1.5 times the gain of 10 minutes? :: No, less. The water loses heat faster as it warms.
+# Engines
+efficiency :: Efficiency of a heat engine :: W ÷ Q~H~ = 1 − Q~C~/Q~H~
+carnot :: Best possible efficiency between two temperatures :: 1 − T~C~/T~H~, in kelvin
+fridge :: What is the coefficient of performance of a fridge? :: Q~C~/W, ideally T~C~/(T~H~ − T~C~).
+expansion :: Linear expansion formula :: ΔL = αL~0~ΔT
+bimetal :: Why does a bimetallic strip bend when heated? :: Its two metals expand by different amounts.
+water-anomaly :: What is odd about water between 0 and 4 °C? :: It shrinks as it warms, so ice floats and ponds freeze from the top.
+cal-joule :: How many joules in a calorie? :: 4.184
+# Systems and history
+open-closed :: Open or closed system: energy crosses but matter does not? :: Closed
+intensive :: What is an intensive property? Give two. :: One that does not depend on amount, such as temperature and density.
+triple :: What is the triple point? :: The one temperature and pressure where all three phases exist together.
+critical :: What happens past the critical point? :: Liquid and gas can no longer be told apart.
+ice-line :: Why does water's solid-liquid line lean left? :: Ice takes up more room than water, so pressure favors the liquid.
+isochoric-work :: What is zero in an isochoric process? :: Work, because the volume does not change.
+black :: Joseph Black :: Latent heat and specific heat
+carnot-who :: Sadi Carnot :: The upper limit on engine efficiency
+joule-who :: James Joule :: Showed that work and heat are both forms of energy
+clausius :: Rudolf Clausius :: A clear second law, and the word entropy
+boltzmann :: Ludwig Boltzmann :: S = k ln W, entropy as a count of arrangements
+planck :: Max Planck :: Explained blackbody light with packets of energy

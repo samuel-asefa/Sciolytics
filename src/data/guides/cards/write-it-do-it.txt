@@ -1,0 +1,40 @@
+# Rules
+roles :: What are the two roles? :: The writer describes the model. The builder rebuilds it from the words.
+times :: How long does each partner get? :: 25 minutes to write and 20 minutes to build
+sketch-part :: What happens if the writer sketches part of the model? :: The team drops to Tier 2.
+sketch-all :: What happens if the writer draws the whole model? :: The team is disqualified.
+labels :: Are labels and abbreviations allowed? :: Yes, with or without a key
+points :: What does each piece earn points for? :: Size, color, place, direction and connection
+extra :: What is the penalty for unused parts? :: None
+tie :: What breaks a tie? :: The shorter building time
+bring :: What may you bring? :: Writing utensils only
+touch :: May the writer touch the model? :: Only if the supervisor allows it
+builder-ask :: What may the builder ask the writer? :: Nothing. The words have to be enough.
+# The system
+frame :: What is a frame? :: A fixed idea of which side is front, left, right and back
+corner :: Which corner do you count from? :: The front left
+order-pair :: In (3, 2), which number is which? :: 3 across from the left, then 2 back from the front
+clock :: How do clock directions work? :: Look straight down. 12 points to the back, 3 to the right, 6 toward you.
+nine-three :: What does "long side from 9 to 3" mean? :: It lies left to right.
+twelve-six :: What does "long side from 12 to 6" mean? :: It lies front to back.
+unit :: What makes a good unit? :: Something the builder can count on the parts, such as studs
+key :: What is a parts key? :: A list of short codes with the color and size of each kind of piece
+# Writing
+first :: What does the writer do before writing? :: Look at the whole model, count the pieces and find its layers
+bottom-up :: In what order do you describe the pieces? :: From the bottom up, in building order
+line :: What goes in each line? :: Piece, where, which way, how it is attached
+check :: What is a check line? :: A count or height the builder can compare with, after each group
+overview :: Why end with an overview? :: It lets the builder catch a mirror-image mistake.
+same-word :: Why use the same word every time? :: Two words for one part look like two different parts.
+next-to :: What is better than "next to"? :: "Touching the right side of" or "2 studs to the right of"
+sideways :: What is better than "sideways"? :: "Flat, with the long side from 9 to 3 o'clock"
+lean :: How do you describe a leaning piece? :: The clock direction it leans toward, and how far
+time-left :: Little time is left. What matters most? :: Finishing the base and main pieces before decoration
+# Building
+read-first :: What does the builder do first? :: Read the whole description
+sort :: What does the builder do before building? :: Sort and count the parts using the key
+rotate :: What must the builder never do? :: Turn the model without turning it back
+stuck :: A line makes no sense. What do you do? :: Build the rest, then come back with the leftover parts.
+decoy :: What are leftover parts of one kind likely to be? :: Decoys. They cost nothing.
+swap :: Why should partners swap roles in practice? :: The writer learns what a builder needs to know.
+sort-errors :: How do you find what to practice? :: Sort your mistakes: missing, wrong place, wrong direction, wrong connection.

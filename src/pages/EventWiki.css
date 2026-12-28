@@ -165,8 +165,8 @@
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 500;
-  color: var(--ev);
-  background: color-mix(in srgb, var(--ev) 12%, transparent);
+  color: color-mix(in srgb, var(--ev) 55%, var(--text-primary));
+  background: color-mix(in srgb, var(--ev) 18%, transparent);
   flex-shrink: 0;
 }
 
@@ -399,8 +399,12 @@
     z-index: 20;
     padding: 12px 0;
     margin: -12px 0 16px;
-    background: color-mix(in srgb, var(--canvas) 85%, transparent);
+    scrollbar-width: none;
+    background: var(--canvas);
   }
+  .wiki-toc-mobile::-webkit-scrollbar { display: none; }
+  /* The section bar sticks under the header, so headings have to stop below both */
+  .wiki-section { scroll-margin-top: calc(var(--nav-h) + 74px); }
   .wiki-toc-mobile a {
     flex-shrink: 0;
     height: 30px;
@@ -421,5 +425,7 @@
   .wiki-hero-icon { width: 50px; height: 50px; border-radius: 15px; }
   .wiki-hint { display: none; }
   .wiki-section-heading { font-size: 21px; }
+  .wiki-table { font-size: 14px; }
+  .wiki-table th, .wiki-table td { padding: 10px; }
   .wiki-note-pop { width: min(300px, calc(100vw - 32px)); }
 }

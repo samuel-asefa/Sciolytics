@@ -1,0 +1,78 @@
+# Respiratory system
+conducting-zone :: What is the difference between the conducting zone and the respiratory zone? :: The conducting zone only moves air (nose to terminal bronchioles). The respiratory zone exchanges gas (respiratory bronchioles to alveoli).
+right-bronchus :: Why do inhaled objects usually end up in the right lung? :: The right primary bronchus is wider, shorter and more vertical than the left.
+carina :: What is the carina? :: The ridge where the trachea splits into the two primary bronchi.
+lobes :: How many lobes does each lung have? :: Right lung three, left lung two. :: The left lung also has a cardiac notch and a lingula.
+type-two :: Which alveolar cells make surfactant? :: Type II alveolar cells. :: Type I cells are flat and do the gas exchange.
+surfactant :: What does surfactant do? :: Lowers surface tension so small alveoli do not collapse. :: Premature babies may lack it.
+epiglottis :: What does the epiglottis do? :: Covers the opening of the larynx when you swallow, so food goes down the esophagus.
+boyle :: State Boyle's law and say how it explains breathing in. :: P~1~V~1~ = P~2~V~2~. The chest gets bigger, so lung pressure drops below the outside air and air flows in.
+quiet-exhale :: Which muscles are used in quiet exhalation? :: None. It is passive: the diaphragm and external intercostals relax and the lungs recoil. :: Forced exhalation uses the internal intercostals and abdominals.
+vital-capacity :: Which volumes add up to vital capacity? :: Tidal volume + inspiratory reserve + expiratory reserve.
+residual :: Why can a spirometer not measure residual volume? :: It only measures air that moves, and residual volume never leaves the lungs. :: So it cannot give FRC or TLC either.
+alveolar-vent :: Formula for alveolar ventilation :: (Tidal volume − dead space) × breathing rate
+bohr :: What is the Bohr effect? :: More CO~2~ and acid make hemoglobin release oxygen more easily (the curve shifts right).
+right-shift :: Name four things that shift the oxygen curve to the right. :: Higher temperature, more CO~2~, lower pH and more 2,3-BPG.
+co2-transport :: How does most carbon dioxide travel in the blood? :: As bicarbonate ions, about 70%.
+carbonic-anhydrase :: What does carbonic anhydrase do? :: Speeds up CO~2~ + H~2~O ⇌ H~2~CO~3~ inside red blood cells.
+breathing-drive :: What is the main signal that controls how fast you breathe? :: The CO~2~ level, sensed as a pH change by central chemoreceptors in the medulla.
+resp-acidosis :: What causes respiratory acidosis? :: Breathing too little, so CO~2~ builds up and blood pH falls.
+obstructive :: How does the FEV~1~/FVC ratio tell obstructive from restrictive disease? :: Low in obstructive disease; normal or high in restrictive disease.
+emphysema :: What is destroyed in emphysema? :: The alveolar walls, which cuts surface area and elastic recoil.
+cftr :: Which protein is faulty in cystic fibrosis? :: The CFTR chloride channel. :: It is autosomal recessive.
+co-poison :: Why is carbon monoxide so dangerous? :: It binds hemoglobin more than 200 times as tightly as oxygen does.
+# Digestive system
+gut-layers :: Name the four layers of the digestive tract from the inside out. :: Mucosa, submucosa, muscularis externa, serosa.
+plexuses :: Which nerve plexus controls gut movement, and which controls secretion? :: Myenteric (Auerbach's) controls movement. Submucosal (Meissner's) controls secretion.
+parietal :: What do parietal cells make? :: Hydrochloric acid and intrinsic factor.
+chief :: What do chief cells make? :: Pepsinogen, plus gastric lipase.
+intrinsic-factor :: What is intrinsic factor for? :: Absorbing vitamin B~12~ in the ileum. :: Without it you get pernicious anemia.
+zymogen :: What is a zymogen? Give an example. :: An enzyme made in an inactive form. Pepsinogen becomes pepsin in stomach acid.
+enterokinase :: What does enterokinase do? :: Turns trypsinogen into trypsin, which then activates the other pancreatic enzymes.
+bile :: Is bile an enzyme? What does it do? :: No. Bile salts emulsify fat into small drops so lipase can work faster.
+bile-made :: Where is bile made and where is it stored? :: Made in the liver, stored in the gallbladder.
+lacteal :: What is a lacteal? :: A lymph vessel inside each villus that absorbs fats, carried as chylomicrons.
+secretin :: What triggers secretin and what does it do? :: Acid in the duodenum. It makes the pancreas release bicarbonate.
+cck :: What does CCK do? :: Contracts the gallbladder, releases pancreatic enzymes and signals fullness. Fat and protein trigger it.
+portal-vein :: What does the hepatic portal vein carry? :: Nutrient-rich blood from the gut to the liver.
+calories :: Calories per gram of carbohydrate, protein and fat :: 4, 4 and 9.
+fat-vitamins :: Which vitamins are fat-soluble? :: A, D, E and K.
+crohns-uc :: Tell Crohn's disease from ulcerative colitis. :: Crohn's: anywhere in the tract, patchy, full thickness. Ulcerative colitis: colon only, continuous, inner lining.
+ulcer :: What are the two most common causes of peptic ulcers? :: *Helicobacter pylori* and NSAID painkillers.
+celiac :: What happens to the small intestine in celiac disease? :: An immune reaction to gluten flattens the villi, so absorption drops.
+hepatitis-spread :: Which hepatitis viruses spread through food and water? :: A and E. :: B, C and D spread through blood and body fluids.
+# Immune system
+innate-adaptive :: How does adaptive immunity differ from innate? :: Adaptive is slower at first, specific to one antigen and has memory. Innate is fast and the same each time.
+b-t-mature :: Where do B cells and T cells mature? :: B cells in bone marrow, T cells in the thymus.
+wbc-order :: List white blood cells from most to least common. :: Neutrophils, lymphocytes, monocytes, eosinophils, basophils. :: Never Let Monkeys Eat Bananas.
+mhc :: Which T cells read MHC I and which read MHC II? :: CD8 reads MHC I. CD4 reads MHC II. :: Rule of eight: 1 × 8 and 2 × 4.
+perforin :: How do cytotoxic T cells kill? :: Perforin makes pores and granzymes go in and trigger apoptosis.
+plasma-cell :: What does a plasma cell do? :: It is an activated B cell that releases large amounts of antibody.
+igg :: Which antibody crosses the placenta? :: IgG. It is also the most common in blood.
+iga :: Which antibody is in tears, saliva and breast milk? :: IgA.
+igm :: Which antibody appears first in a new infection? :: IgM, a pentamer.
+ige :: Which antibody causes allergy? :: IgE, bound to mast cells and basophils.
+opsonization :: What is opsonization? :: Coating a microbe with antibody or complement so phagocytes grab it more easily.
+passive :: Is breast milk active or passive immunity? :: Natural passive. The antibodies are given, so protection does not last.
+hypersensitivity :: Name the four types of hypersensitivity. :: I immediate (IgE), II cytotoxic, III immune complex, IV delayed (T cells).
+hiv-target :: Which cells does HIV destroy? :: CD4 helper T cells. :: AIDS: fewer than 200 per microliter, or certain infections.
+anaphylaxis :: First treatment for anaphylaxis? :: Epinephrine.
+universal-donor :: Which blood type is the universal red cell donor, and why? :: O negative. Its cells carry no A, B or Rh antigen.
+interferon :: What do interferons do? :: Virus-infected cells release them to warn neighbours to block viral growth.
+# State and Nationals
+compliance-def :: Lung compliance formula :: ΔV ÷ ΔP
+resist-r4 :: An airway narrows to half its radius. How much does resistance rise? :: 16 times
+altitude :: First body response to high altitude :: Breathing faster, which lowers CO~2~ and makes blood more basic.
+pleurisy :: Pleurisy :: Inflamed lung lining, with sharp pain on each breath.
+silicosis :: Silicosis comes from which dust? :: Silica, from mining, sandblasting or cutting stone.
+achalasia :: Achalasia :: The lower esophageal sphincter will not relax.
+hirschsprung :: Hirschsprung disease :: Nerve cells missing from the end of the colon.
+kupffer :: What are Kupffer cells? :: Macrophages in the liver.
+hdl-ldl :: HDL or LDL: brings cholesterol back to the liver? :: HDL
+cvid :: CVID :: B cells do not become plasma cells, so antibodies are low.
+superantigen :: What does a superantigen do? :: Links MHC II to many T cells at once.
+tlr4 :: What does TLR4 recognize? :: Lipopolysaccharide from gram-negative bacteria.
+il2 :: What does IL-2 do? :: Makes T cells multiply.
+grafts :: Autograft or allograft: from another person? :: Allograft
+car-t :: What is CAR-T therapy? :: A patient's T cells given a receptor for a marker on the cancer.
+philadelphia :: Which leukemia has the Philadelphia chromosome? :: CML

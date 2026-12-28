@@ -1,0 +1,44 @@
+# Rules and scoring
+launches :: How many launches do you get, and in how long? :: Two launches in five minutes, with one or two rockets.
+score :: What is your score? :: The time of your better launch, after any penalty multipliers.
+bottle :: What bottle is allowed? :: One plastic bottle of 1 L or less that held a carbonated drink, with its label shown.
+propellant :: What pushes the rocket? :: Compressed air only. No water.
+attach :: How may parts be attached to the bottle? :: With tape only. No glue, cutting, sanding or heat.
+fins-height :: How far above the bottle opening must fins be? :: At least 5 cm
+no-metal :: Which materials are banned? :: Metal, and Mylar or ultrafilm for the parachute.
+no-sep :: Payload never separates. What happens to the score? :: Timing stops when the rocket lands and the time is × 0.90.
+log-part :: Multiplier for an incomplete log? :: 0.85
+log-none :: Multiplier for no log? :: 0.70
+ceiling :: What happens if the rocket hits the ceiling going up? :: Timing stops there and the time is × 0.25.
+log-need :: What does a complete log need? :: 10 or more flights and at least 5 parameters, with units.
+log-params :: Which three log parameters are required? :: Launch pressure, estimated peak height and time aloft.
+pressure-just :: What must the log justify? :: The launch pressure you chose.
+ball-rule :: How is the ball joined to the parachute? :: With tape only. The ball may not be altered.
+# Launch
+force :: Formula for the force from pressure :: F = P × A
+coast :: What decides the height once the air is gone? :: Speed, mass and drag while it coasts.
+light :: Why is the lightest rocket not always highest? :: It has little momentum, so drag stops it quickly.
+stable :: When is a rocket stable? :: When the center of mass is ahead of the center of pressure.
+swing :: What is the swing test? :: Spin the rocket on a string at its balance point. A stable one points into the wind.
+unstable :: Two fixes for an unstable rocket :: Add nose mass, or use bigger fins farther back.
+fins :: What do fins do? :: They move the center of pressure back, so the rocket corrects itself.
+psi :: How many pascals is 1 psi? :: About 6,895 Pa
+# Separation
+when :: When should the payload separate? :: At the peak, when the rocket is slowest.
+early :: What happens if it separates too early? :: The canopy opens at high speed, tears or stops the climb.
+fit-test :: How do you test the nose fit? :: It stays on when shaken upright and slides off when tipped over.
+loose :: The nose falls off at launch. What do you do? :: Add a layer of tape inside to tighten the fit.
+# Parachute
+terminal :: What is terminal velocity? :: The steady speed where drag equals weight.
+formula :: Formula for a parachute's fall speed :: v = √(2mg ÷ ρC~d~A)
+double-d :: You double the canopy's diameter at the same mass. What happens to fall speed? :: It halves.
+four-m :: The payload gets four times heavier. What happens to fall speed? :: It doubles.
+too-big :: Why not use the biggest canopy possible? :: It weighs more, opens later and is harder to pack.
+vent :: What does a small center hole do? :: It lets air escape and stops the canopy swinging.
+lines :: How long should shroud lines be? :: At least about as long as the canopy is wide, and all equal.
+fold :: How should the canopy be folded? :: Into a wedge, then back and forth like a fan, never rolled tight.
+fold-when :: When should you pack the parachute? :: Just before launch, because plastic holds its creases.
+ball :: Mass and width of a standard ping pong ball :: About 2.7 g and 40 mm
+# Measuring height
+height :: Formula for peak height from an angle :: h = distance × tan(angle) + eye height
+graph :: Which graph makes the log useful? :: Peak height against launch pressure.

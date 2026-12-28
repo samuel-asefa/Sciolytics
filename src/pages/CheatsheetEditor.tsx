@@ -8,9 +8,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { cheatsheetService, type Cheatsheet } from '../services/studyService';
 import { useToast } from '../components/Toast';
 import PageLoadingScreen from '../components/PageLoadingScreen';
-import { renderSheet, wikiToMarkup } from '../lib/sheetMarkup';
-import { wikiData } from '../data/wikiData';
-import { EVENTS } from '../lib/events';
+import { renderSheet, guideToMarkup } from '../lib/sheetMarkup';
+import { loadGuide } from '../data/guides';
+import { EVENTS, eventMeta } from '../lib/events';
 import './Cheatsheets.css';
 
 // US Letter at 96dpi with 0.35in margins
@@ -133,11 +133,14 @@ export default function CheatsheetEditor() {
     requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(lineStart + text.length, lineStart + text.length); });
   };
 
-  const importWiki = () => {
-    const w = Object.values(wikiData).find(x => x.name === sheet.event);
-    if (!w || w.subtopics.length === 0) { toast('No wiki notes for this event yet', 'info'); return; }
-    update({ content: `${sheet.content.trimEnd()}\n\n${wikiToMarkup(w)}` });
-    toast('Wiki notes appended');
+  const importGuide = async () => {
+    const id = eventMeta(sheet.event).wikiId;
+    const guide = id ? await loadGuide(id).catch(() => null) : null;
+    if (!guide) { toast('Could not load a guide for this event', 'error'); return; }
+    // Read the sheet again: it may have been edited while the guide loaded
+    const now = latest.current ?? sheet;
+    update({ content: `${now.content.trimEnd()}\n\n${guideToMarkup(guide, now.format)}` });
+    toast('Guide added to the end of your sheet');
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -241,7 +244,7 @@ export default function CheatsheetEditor() {
             <button title="Bullet list" onClick={() => insertLine('- ')}><List size={16} /></button>
             <button title="Table" onClick={() => insertLine('| Term | Meaning |\n| --- | --- |\n|  |  |\n')}><Table size={16} /></button>
             <span className="sheet-format-sep" />
-            <button className="sheet-format-text" title="Append this event’s wiki notes" onClick={importWiki}><BookOpen size={16} /> Import wiki</button>
+            <button className="sheet-format-text" title="Add this event’s guide to the end" onClick={importGuide}><BookOpen size={16} /> Import guide</button>
           </div>
           <textarea
             ref={textRef}

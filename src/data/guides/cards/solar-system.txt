@@ -1,0 +1,62 @@
+# Habitability
+three-needs :: Three things life as we know it needs :: Liquid water, chemical building blocks (CHNOPS) and energy.
+chnops :: What does CHNOPS stand for? :: Carbon, hydrogen, nitrogen, oxygen, phosphorus, sulfur.
+hz-def :: What is the habitable zone? :: The range of distances from a star where water could be liquid on a planet's surface.
+hz-bright :: A star is 4 times as bright as the Sun. How much farther out is its habitable zone? :: About 2 times (square root of 4).
+red-dwarf :: Two problems for planets in a red dwarf's habitable zone :: Tidal locking and strong flares.
+outside-hz :: Why can moons far outside the habitable zone have oceans? :: Tidal heating keeps water liquid under the ice.
+biosignature :: What is a biosignature? :: A sign that life might have made, such as oxygen and methane together.
+extremophile :: What is an extremophile? :: An organism that thrives in extreme heat, cold, salt, acid or pressure.
+vents :: Why do hydrothermal vents matter in the search for life? :: Life there uses chemical energy with no sunlight, as it might in an ocean moon.
+mag-field :: How does a magnetic field help a planet stay habitable? :: It turns aside solar wind that would strip the air.
+# Formation
+frost-line :: What is the frost line? :: The distance beyond which ice could condense in the young solar system, roughly 3 AU.
+accretion :: What is accretion? :: Small bodies sticking together to build larger ones.
+differentiation :: What is differentiation? :: Heavy material sinks to form a core and light material rises to form a crust.
+dh :: What does the D/H ratio tell us? :: Where water came from, and how much hydrogen a world has lost to space.
+craters-age :: What does a heavily cratered surface tell you? :: It is old.
+age-ss :: Age of the solar system :: About 4.6 billion years
+# Venus and Mars
+venus-air :: What is Venus's air made of? :: About 96% CO~2~, with sulfuric acid clouds.
+venus-runaway :: What is a runaway greenhouse? :: Warming evaporates water, which traps more heat, until the oceans are gone.
+venus-day :: What is odd about Venus's spin? :: It is backward, and its 243-day rotation is longer than its 225-day year.
+magellan :: Which mission mapped Venus with radar? :: Magellan.
+mars-water :: Three kinds of evidence for ancient water on Mars :: River valleys and deltas, layered lake mud, clays and hematite.
+mars-lost :: Why did Mars lose most of its air? :: It lost its magnetic field, and the solar wind stripped the air away.
+olympus :: Tallest volcano in the solar system :: Olympus Mons on Mars, about 22 km.
+jezero :: Which rover is in Jezero crater, and why there? :: Perseverance. The crater held a lake with a river delta.
+gale :: Which rover is in Gale crater? :: Curiosity.
+ingenuity :: What was Ingenuity? :: The first aircraft to make a powered flight on another planet.
+maven :: What did MAVEN study? :: How Mars loses its atmosphere to space.
+# Ocean moons
+tidal :: What causes tidal heating? :: A planet's changing pull flexes a moon as it moves along an oval orbit.
+resonance :: Which three moons are in a 1 : 2 : 4 resonance? :: Io, Europa and Ganymede.
+europa :: Why is Europa a top target for life? :: A salty ocean touching rock under an ice shell.
+ganymede :: What is unique about Ganymede? :: It is the largest moon and the only one known with its own magnetic field.
+enceladus :: What did Cassini find in the plume of Enceladus? :: Water, salts, hydrogen, organics and phosphate.
+tiger :: Where are the "tiger stripes"? :: At the south pole of Enceladus. They are cracks that feed the plume.
+titan :: What fills the lakes of Titan? :: Liquid methane and ethane.
+titan-air :: What is special about Titan's air? :: It is thick and mostly nitrogen, the only thick atmosphere on a moon.
+huygens :: Which probe landed on Titan? :: Huygens, in 2005.
+clipper :: Which NASA mission is on its way to Europa? :: Europa Clipper, launched in October 2024.
+juice :: Which ESA mission will orbit Ganymede? :: JUICE.
+dragonfly :: What is Dragonfly? :: A drone-like NASA lander planned for Titan.
+# Small worlds
+dwarf-def :: What makes a dwarf planet different from a planet? :: It has not cleared its orbit.
+dwarf-five :: Name the five official dwarf planets. :: Ceres, Pluto, Haumea, Makemake, Eris.
+makemake :: What covers Makemake? :: Frozen methane.
+bennu :: What is Bennu, and which mission sampled it? :: A carbon-rich, rubble-pile asteroid. OSIRIS-REx.
+bennu-found :: What did the Bennu sample contain? :: Clay minerals, salts from brine, and amino acids.
+rosetta :: Which mission orbited comet 67P, and what was its lander? :: Rosetta and Philae.
+comet-tails :: Which comet tail always points straight away from the Sun? :: The blue ion tail.
+comet-home :: Where do long-period comets come from? :: The Oort cloud.
+meteor-words :: Meteoroid, meteor or meteorite: on the ground? :: Meteorite.
+# Exoplanets
+transit :: What does the transit method measure? :: The planet's size and year length, from dips in starlight.
+rv :: What does the radial velocity method measure? :: The planet's minimum mass, from the star's wobble.
+density :: Which two methods together give density? :: Transit (size) and radial velocity (mass).
+transmission :: How can a transit show what a planet's air is made of? :: Gases remove their own colors from starlight passing through.
+trappist :: What is special about TRAPPIST-1? :: Seven rocky planets around an ultracool red dwarf, several in the habitable zone.
+kepler452 :: Why is Kepler-452 b compared to Earth? :: It has a 385-day year around a Sun-like star.
+lhs1140 :: What might LHS 1140 b be? :: A water or ice world in a red dwarf's habitable zone.
+kepler3 :: Kepler's third law for the solar system :: P^2^ = a^3^, in years and AU.

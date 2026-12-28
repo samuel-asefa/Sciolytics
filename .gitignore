@@ -1,2 +1,5 @@
 node_modules
 .agents
+dist
+.DS_Store
+.env.local

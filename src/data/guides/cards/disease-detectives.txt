@@ -1,0 +1,74 @@
+# Vocabulary
+endemic :: Endemic, epidemic or pandemic: always present at a usual level? :: Endemic.
+outbreak :: What makes a group of cases an outbreak? :: More cases than expected in a limited place and time.
+incidence-prev :: Incidence or prevalence: new cases this year? :: Incidence. Prevalence counts all existing cases.
+vector :: What is a vector? :: A living carrier of disease, such as a mosquito or tick.
+fomite :: What is a fomite? :: An object that carries germs, such as a doorknob.
+reservoir :: What is a reservoir? :: Where a germ normally lives and multiplies.
+zoonosis :: What is a zoonosis? :: A disease that passes from animals to people.
+incubation :: What is the incubation period? :: Time from exposure to first symptoms.
+triad :: Three parts of the epidemiologic triad :: Agent, host, environment.
+ppt :: Descriptive epidemiology looks at which three things? :: Person, place and time.
+snow :: What did John Snow do? :: Mapped cholera deaths in London in 1854 and traced them to the Broad Street pump.
+chain :: Links in the chain of infection, in order :: Agent, reservoir, portal of exit, transmission, portal of entry, susceptible host.
+# Investigation
+first-step :: What must you do before calling something an outbreak? :: Compare the number of cases with the usual number.
+case-def :: Four parts of a case definition :: Clinical signs, person, place, time.
+case-def-no :: What should never be in a case definition? :: The exposure you suspect.
+confirmed :: What separates a confirmed case from a probable one? :: A positive lab test.
+line-list :: What is a line list? :: A table with one row per case and one column per fact.
+when-control :: When should control measures start? :: As soon as there is a likely source, even before the investigation ends.
+last-step :: What is the final step of an investigation? :: Communicate the findings.
+# Epi curves
+point-source :: Steep rise and slower fall within one incubation period. Which curve? :: Point source.
+propagated :: Several peaks, each taller, about one incubation period apart. Which curve? :: Propagated (person to person).
+continuous :: A long plateau. Which curve? :: Continuous common source.
+curve-axis :: What goes on each axis of an epi curve? :: Onset time across, number of cases up.
+exposure-time :: How do you estimate exposure time from a point-source curve? :: Count back the minimum incubation from the first case and the maximum from the last.
+# Studies
+case-control :: How are people chosen in a case-control study? :: By whether they are sick or well. Then you look back at exposure.
+cohort :: How are people chosen in a cohort study? :: By whether they were exposed. Then you compare disease.
+rare-disease :: Best design for a rare disease :: Case-control.
+picnic :: Best design for illness after a wedding with a guest list :: Retrospective cohort.
+cross-sectional :: Weak point of a cross-sectional study :: It cannot tell whether exposure or disease came first.
+ecologic-fallacy :: What is the ecologic fallacy? :: Assuming that what is true for a group is true for each person in it.
+confounder :: What is a confounder? :: A third factor tied to both the exposure and the disease.
+recall-bias :: Which bias is common in case-control studies? :: Recall bias: sick people remember exposures better.
+# Math
+attack-rate :: Attack rate formula :: Ill ÷ total exposed × 100%
+rr :: Relative risk formula and study type :: [a/(a + b)] ÷ [c/(c + d)], for cohort studies.
+or :: Odds ratio formula and study type :: ad ÷ bc, for case-control studies.
+rr-one :: What does a relative risk of 0.5 mean? :: The exposed group had half the risk, so the exposure looks protective.
+ci :: A 95% confidence interval runs from 0.8 to 2.4. Significant? :: No. It includes 1.
+sensitivity :: Sensitivity formula :: TP ÷ (TP + FN) :: The share of sick people the test catches.
+specificity :: Specificity formula :: TN ÷ (TN + FP) :: The share of well people the test clears.
+ppv :: What happens to PPV when a disease is rare? :: It falls, because false positives outnumber true ones.
+cfr :: Case fatality formula :: Deaths from the disease ÷ people with it × 100%
+vaccine-eff :: Vaccine efficacy formula :: (ARU − ARV) ÷ ARU × 100%
+herd :: Herd immunity threshold formula :: 1 − 1/R~0~ :: R~0~ = 4 gives 75%.
+# Cause and prevention
+temporality :: Which Bradford Hill consideration is required? :: Temporality: the cause must come before the disease.
+dose-response :: What is a dose-response relationship? :: More exposure goes with more disease.
+quarantine :: Quarantine or isolation: exposed but not sick? :: Quarantine. Isolation is for sick people.
+primary :: Primary, secondary or tertiary prevention: vaccination? :: Primary.
+secondary :: Primary, secondary or tertiary prevention: cancer screening? :: Secondary.
+surveillance :: Active or passive surveillance: the health department phones clinics? :: Active.
+# Foodborne clues
+staph :: Sudden vomiting 1 to 6 hours after ham left on a warm table :: *Staphylococcus aureus* toxin.
+perfringens :: Cramps and diarrhea 6 to 24 hours after a big pot of gravy, no fever :: *Clostridium perfringens*.
+norovirus :: Fast-spreading vomiting on a cruise ship, 12 to 48 hours :: Norovirus.
+ecoli :: Bloody diarrhea and kidney failure after ground beef :: *E. coli* O157:H7.
+hep-a :: Jaundice about a month after eating shellfish :: Hepatitis A.
+botulism :: Paralysis moving downward after home-canned beans :: Botulism.
+listeria :: Soft cheese, danger in pregnancy :: *Listeria*.
+# Natural history
+subclinical :: What is the subclinical stage? :: Changes have started but there are no symptoms.
+latency :: Incubation or latency: used for chronic disease? :: Latency
+level-vaccine :: A vaccine is which level of prevention? :: Primary
+level-screen :: Screening is which level of prevention? :: Secondary
+level-rehab :: Rehabilitation is which level of prevention? :: Tertiary
+infectivity :: Infectivity formula :: Infected ÷ exposed
+pathogenicity :: Pathogenicity formula :: Ill ÷ infected
+virulence :: Virulence formula :: Severe or fatal ÷ ill
+broad-def :: A broader case definition does what to sensitivity? :: Raises it, and lowers predictive value positive.
+semmelweis :: Ignaz Semmelweis :: Hand washing in a maternity ward, 1847

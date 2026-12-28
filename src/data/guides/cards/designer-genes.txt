@@ -1,0 +1,74 @@
+# Inheritance
+testcross :: What is a testcross for? :: Crossing with a homozygous recessive to reveal an unknown genotype.
+dihybrid :: Phenotype ratio of AaBb × AaBb :: 9 : 3 : 3 : 1
+epistasis-ratio :: A dihybrid cross gives 9:3:4. What is going on? :: Recessive epistasis: one gene's recessive genotype hides the other gene.
+incomplete-vs-co :: Incomplete dominance or codominance? :: Incomplete: a blend in between. Codominant: both show side by side, like type AB blood.
+penetrance :: Penetrance or expressivity? :: Penetrance is how many people with the genotype show the trait. Expressivity is how strongly it shows.
+ar-carrier :: Healthy sibling of a person with a recessive disease: chance of being a carrier? :: 2/3
+xlr-pedigree :: Three signs of X-linked recessive inheritance :: Mostly males affected, no father-to-son passing, affected mothers have all affected sons.
+mito-pedigree :: How do mitochondrial traits pass down? :: From an affected mother to all her children. Fathers do not pass them on.
+xld-father :: An affected father has all affected daughters and no affected sons. Pattern? :: X-linked dominant.
+# Mapping and statistics
+rf :: Formula for recombination frequency :: Recombinants ÷ total offspring × 100%. :: 1% = 1 map unit
+rf-max :: What is the highest recombination frequency you can measure? :: 50%, which looks the same as genes on different chromosomes.
+three-point :: In a three-point cross, how do you find the middle gene? :: Compare the double crossovers (rarest classes) with the parentals. The gene that switched is in the middle.
+chi-square :: Formula for chi-square :: Σ (O − E)^2^ ÷ E :: Degrees of freedom = classes − 1
+chi-reject :: Your chi-square is above the critical value. What does it mean? :: The data do not fit the model, so reject it.
+# Chromosomes
+meiosis-separate :: What separates in meiosis I and in meiosis II? :: Homologs in I, sister chromatids in II.
+crossing-over :: When does crossing over happen? :: Prophase I.
+turner :: Karyotype of Turner syndrome :: 45,X
+klinefelter :: Karyotype of Klinefelter syndrome :: 47,XXY
+barr :: How many Barr bodies does an XXY cell have? :: One. It is the number of X chromosomes minus one.
+imprinting :: Prader-Willi and Angelman: which is which? :: Prader-Willi, father's copy of 15q missing. Angelman, mother's copy missing.
+philadelphia :: What is the Philadelphia chromosome? :: A t(9;22) translocation that makes BCR-ABL and causes chronic myeloid leukemia.
+# Replication
+chargaff :: DNA is 22% A. How much is G? :: 28%
+helicase :: Which enzyme unzips DNA? :: Helicase.
+primase :: Why does replication need primase? :: DNA polymerase can only add to an existing strand, so primase lays an RNA primer first.
+okazaki :: Why are Okazaki fragments made? :: Polymerase only builds 5′ to 3′, so the lagging strand is made in short pieces away from the fork.
+ligase :: What does ligase do? :: Seals breaks in the DNA backbone.
+meselson :: What did Meselson and Stahl show? :: Replication is semiconservative.
+telomerase :: What does telomerase do? :: Extends chromosome ends using its own RNA template.
+# Expression
+rna-processing :: Three steps in eukaryotic mRNA processing :: 5′ cap, poly-A tail, splicing out introns.
+start-stop :: Start codon and stop codons :: AUG starts. UAA, UAG and UGA stop.
+ribosome-sites :: What happens at the A, P and E sites? :: New tRNA arrives at A, the chain sits at P, empty tRNA exits at E.
+silent :: Silent, missense or nonsense: a codon changes to a stop. :: Nonsense.
+frameshift :: Which insertions cause a frameshift? :: Any length not divisible by three.
+transition :: Transition or transversion: A to G? :: Transition (purine to purine).
+sickle :: What mutation causes sickle cell disease? :: A missense change, glutamic acid to valine, in beta-globin.
+ner :: Which repair pathway fixes thymine dimers? :: Nucleotide excision repair. :: It is broken in xeroderma pigmentosum.
+# Regulation
+lac-on :: When is the *lac* operon fully on? :: Lactose present and glucose low.
+trp :: Is the *trp* operon inducible or repressible? :: Repressible. Tryptophan activates its repressor.
+acetylation :: What does histone acetylation do? :: Opens chromatin and raises transcription.
+methylation :: What does DNA methylation at a promoter usually do? :: Silences the gene.
+mirna :: What do miRNA and siRNA do? :: Guide RISC to block translation or cut matching mRNA.
+# Biotechnology
+pcr-steps :: Three steps of a PCR cycle and their temperatures :: Denature about 95 °C, anneal about 50 to 65 °C, extend 72 °C.
+pcr-copies :: Copies after n cycles from N~0~ starting copies :: N~0~ × 2^n^
+qpcr-ct :: Sample A has a Ct 3 lower than sample B. Compare them. :: A had about 8 times more starting template.
+gel-direction :: Which way does DNA run in a gel, and which pieces go farthest? :: Toward the positive end. Small pieces go farthest.
+blots :: Southern, northern and western blots find what? :: DNA, RNA and protein.
+ddntp :: Why does a dideoxynucleotide stop a strand? :: It has no 3′ OH for the next nucleotide to join.
+blue-white :: In blue-white screening, which colonies carry the insert? :: White, because the insert breaks *lacZ*.
+pam :: What is a PAM? :: The short sequence (NGG for *S. pyogenes* Cas9) that must sit beside the target for Cas9 to cut.
+cas9-repair :: How is a Cas9 cut repaired? :: By end joining, which often disables the gene, or by copying a supplied template.
+# Populations
+hwe :: Hardy-Weinberg equations :: p + q = 1 and p^2^ + 2pq + q^2^ = 1
+hwe-conditions :: Five conditions for Hardy-Weinberg :: No mutation, no migration, no selection, random mating, very large population.
+carrier-freq :: Disease affects 1 in 2,500 (recessive). Carrier frequency? :: About 0.039, or 1 in 26. :: q = 0.02
+founder :: Founder effect or bottleneck: a few people settle an island. :: Founder effect.
+ortholog :: Ortholog or paralog: genes split by duplication. :: Paralog. Orthologs split by speciation.
+# Immune genes and fitness
+vdj :: What does V(D)J recombination do? :: Joins one V, one D and one J segment to make a unique receptor gene.
+rag :: Which enzymes cut DNA in V(D)J recombination? :: RAG1 and RAG2
+light-vj :: Which segments do light chains use? :: V and J only
+class-switch :: What changes in class switching, and what stays? :: The constant region changes. The antigen-binding part stays.
+aid :: Which enzyme starts class switching? :: AID
+complement-normal :: Two recessive mutants are crossed and the offspring are normal. Same gene or different? :: Different genes
+rel-fit :: Relative fitness of a genotype with 4.0 offspring when the best has 5.0 :: 0.80
+sel-coef :: Selection coefficient formula :: s = 1 − w
+clade :: What is a clade? :: An ancestor and all of its descendants.
+exvivo :: Ex vivo or in vivo: cells treated outside the body? :: Ex vivo
