@@ -6,7 +6,7 @@
 
 **The free study platform for Science Olympiad competitors, captains and coaches.**
 
-26,000+ practice questions · AI-graded free response · spaced-repetition flashcards · print-ready cheat sheets · live partner tests · event wikis · team HQ · deep analytics
+26,500+ practice questions · AI-graded free response · spaced-repetition flashcards · print-ready cheat sheets · live partner tests · event wikis · team HQ · deep analytics
 
 [![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -38,7 +38,7 @@
 ## Features
 
 ### Practice
-- **Question bank** of 26,000+ questions across all 33 events of the 2027 season: 1,692 from past tournaments, marked with their source, and the rest written for Sciolytics. Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
+- **Question bank** of 26,500+ questions across all 33 events of the 2027 season: 1,692 from past tournaments, marked with their source, and the rest written for Sciolytics. Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
 - **Test runner** with timer, question navigator, keyboard controls, bookmarks, skip/return, and a "finish" review.
 - **AI grading** for free-response answers against the official key, plus an **"Explain my mistake"** AI tutor for missed multiple-choice questions.
 - **Results** with a score ring, per-subtopic breakdown, full answer review, **retry missed**, and **send misses to flashcards**.
