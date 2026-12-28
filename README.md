@@ -1,68 +1,92 @@
 <div align="center">
 
-<img src="public/favicon.svg" width="72" alt="Sciolytics logo" />
+<img src="public/favicon.svg" width="80" alt="Sciolytics logo" />
 
 # Sciolytics
 
-**The free study platform for Science Olympiad competitors, captains and coaches.**
+### Free Science Olympiad practice for all 33 events
 
-26,500+ practice questions · AI-graded free response · spaced-repetition flashcards · print-ready cheat sheets · live partner tests · event wikis · team HQ · deep analytics
+26,500+ questions · 1,850+ flashcards · an illustrated guide for every event · Divisions B and C
+
+[![Start practicing](https://img.shields.io/badge/Start_practicing-free-1f6feb?style=for-the-badge)](https://sciolytics.vercel.app)
+[![Read the event guides](https://img.shields.io/badge/Read_the_event_guides-all_33-0e9aa7?style=for-the-badge)](https://sciolytics.vercel.app/wiki)
+
+<a href="https://sciolytics.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.jpg" />
+    <img src="docs/images/home-light.jpg" width="100%" alt="The Sciolytics homepage with a practice question from Circuit Lab" />
+  </picture>
+</a>
+
+</div>
+
+## What you get
+
+<table>
+  <tr><td nowrap><b>26,500+ questions</b></td><td>Easy, medium and hard, in multiple choice and free response, for every event of the 2027 season</td></tr>
+  <tr><td nowrap><b>33 event guides</b></td><td>Illustrated, with worked examples, and open to read without an account</td></tr>
+  <tr><td nowrap><b>1,850+ flashcards</b></td><td>Key terms on a spaced repetition schedule, plus a card for every question</td></tr>
+  <tr><td nowrap><b>AI feedback</b></td><td>Written answers are compared with the answer key, and you can ask why you missed something</td></tr>
+  <tr><td nowrap><b>Partner tests</b></td><td>Take one test together on a shared answer sheet, live</td></tr>
+  <tr><td nowrap><b>Team tools</b></td><td>Rosters, assignments, a calendar and announcements in one place</td></tr>
+</table>
+
+## See a question, then ask why
+
+Cross out choices, mark questions for review, and ask Bunsen to explain the ones you miss.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/practice-dark.jpg" />
+  <img src="docs/images/practice-light.jpg" width="100%" alt="A Dynamic Planet question about glaciers with an explanation beside it" />
+</picture>
+
+## A guide for every event
+
+Highlight a passage, add a note, or turn a guide into a cheat sheet.
+
+<a href="https://sciolytics.vercel.app/wiki">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/guides-dark.jpg" />
+    <img src="docs/images/guides-light.jpg" width="100%" alt="The event wiki, with an illustrated card for each Science Olympiad event" />
+  </picture>
+</a>
+
+## Everything in it
+
+### Practice
+- **Question bank** for all 33 events: 1,692 questions from past tournaments, marked with their source, and the rest written for Sciolytics. Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
+- **Timed tests** with a question navigator, bookmarks, keyboard controls and a review before you finish.
+- **Graded free response** and an **Explain my mistake** tutor for missed multiple choice.
+- **Question Rush**: race the clock on one event and earn up to three stars.
+- **Results** by subtopic, with **retry missed** and **send misses to flashcards**.
+
+### Study
+- **Study planner** that spreads your events out until tournament day and exports to your calendar.
+- **Flashcards** with spaced repetition, a deck of your mistakes and a cram mode.
+- **Cheat sheets** with a live 8.5×11 preview, 1–4 columns, guide import, and a meter that shows whether it fits.
+- **Analytics** that point to your weakest subtopics.
+
+### Together
+- **Partner mode**: share a 6-character code and answer one test on the same live sheet.
+- **Teams**: join codes, rosters that flag conflicts, assignments with due dates, roles and a shared calendar.
+- **Test builder**: write questions by hand or import them from your notes with AI, then share the test with the community.
+
+### Make it yours
+- 9 accent colors, 6 brightness modes and 9 backgrounds. It follows your device’s light or dark setting on the first visit.
+- `⌘K` or `Ctrl+K` jumps to any page, event, guide or deck.
+
+---
+
+## For developers
+
+[Tech stack](#tech-stack) · [Getting started](#getting-started) · [Firebase setup](#firebase-setup) · [Project structure](#project-structure) · [Question bank](#question-bank) · [Data model](#data-model) · [Contributing](#contributing)
+
+### Tech stack
 
 [![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20AI%20Logic-ffca28?logo=firebase&logoColor=black)](https://firebase.google.com/)
-
-[**sciolytics.vercel.app**](https://sciolytics.vercel.app)
-
-</div>
-
----
-
-## Contents
-
-- [Features](#features)
-- [Tech stack](#tech-stack)
-- [Getting started](#getting-started)
-- [Firebase setup](#firebase-setup)
-- [Project structure](#project-structure)
-- [Question bank](#question-bank)
-- [Data model](#data-model)
-- [Design system](#design-system)
-- [Keyboard shortcuts](#keyboard-shortcuts)
-- [Deployment](#deployment)
-- [Contributing](#contributing)
-
----
-
-## Features
-
-### Practice
-- **Question bank** of 26,500+ questions across all 33 events of the 2027 season: 1,692 from past tournaments, marked with their source, and the rest written for Sciolytics. Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
-- **Test runner** with timer, question navigator, keyboard controls, bookmarks, skip/return, and a "finish" review.
-- **AI grading** for free-response answers against the official key, plus an **"Explain my mistake"** AI tutor for missed multiple-choice questions.
-- **Results** with a score ring, per-subtopic breakdown, full answer review, **retry missed**, and **send misses to flashcards**.
-- **Try-a-question demo** on the landing page: visitors can answer past tournament questions before signing up.
-
-### Study
-- **Flashcards** (spaced repetition): key terms for every event plus a card for every question; Again/Hard/Good/Easy scheduling with a Mistakes deck and cram mode.
-- **Cheat sheets**: markdown-style editor with a live 8.5×11 preview, 1–4 columns, adjustable type, wiki import, a **fit meter** for one-sheet (front & back) events, and print/PDF.
-- **Event wiki** (public, SEO-indexed): a full illustrated guide per event with **highlights and personal annotations**, and one-click export of your notes to a cheat sheet.
-- **Bookmarks**: reveal answers, filter by event, practice or flashcard your saved questions.
-
-### Together
-- **Partner mode**: share a 6-character code and take one test on a shared, real-time answer sheet. See who answered what, where your partner is, flag questions for each other, and submit on a shared timer.
-- **Teams**: join codes, rosters by event with conflict blocks, team stream, assignments with due dates, roles & permissions, a shared calendar, notifications.
-- **Community tests**: browse by event/division, sort by top-rated/newest/size, and **rate tests 1–5 stars**. Admins can approve and merge questions into the official bank.
-- **Test builder**: write MCQ/FRQ by hand, **import with AI** from notes, and **modify any question with AI** (harder, easier, rephrase, stronger distractors, write explanation, convert MCQ↔FRQ, or custom instruction) with a before/after review. Organize tests in **folders** and tag them by event and division.
-
-### Everywhere
-- **Dashboard** with daily goal ring, streak, activity trend/heatmap, weakest-event focus areas, favorite events and quick tools.
-- **⌘K command palette** to jump to any page, event, wiki or deck.
-- **Themes**: 9 accent colors × 5 brightness modes (follows your OS on first visit), animated backgrounds.
-- **Fully responsive** with a mobile drawer nav, and route-level code splitting so the landing page stays fast.
-
-## Tech stack
 
 | Layer | Choice |
 | --- | --- |
@@ -72,9 +96,9 @@
 | Icons / charts | lucide-react, Recharts |
 | Auth / DB | Firebase Authentication (Google), Cloud Firestore |
 | AI | Gemini via **Firebase AI Logic** (`firebase/ai`); no API key in the client |
-| Fonts | Geist, Geist Mono, Instrument Serif |
+| Fonts | DM Sans, Inter, Noto Serif, Geist Mono |
 
-## Getting started
+### Getting started
 
 ```bash
 npm install
@@ -87,7 +111,7 @@ npm run guides     # check every guide and flashcard deck
 
 Requires Node 18+.
 
-## Firebase setup
+### Firebase setup
 
 The app ships with the production Firebase web config as a fallback. To point at your own project, create `.env.local`:
 
@@ -111,7 +135,7 @@ Then in the Firebase console:
 firebase deploy --only firestore:rules
 ```
 
-## Project structure
+### Project structure
 
 ```text
 src/
@@ -128,14 +152,14 @@ src/
 └── App.tsx            routes (public vs. protected), lazy loading, page titles
 ```
 
-## Question bank
+### Question bank
 
 - `src/data/questionBank.ts` holds the past tournament questions, each with its tournament and year.
 - `questions/original/<event>.mjs` holds the original questions for one event: facts, tables and worked problems. `questions/kit.mjs` turns them into multiple choice and free response questions at three difficulties.
 - `npm run questions` puts both together in `src/data/bank/`, one file per event, so a page only downloads the event it needs. It stops with an error on a repeated question, a missing answer or a cipher that does not decode.
 - Run `npm run guides` afterwards to update the counts shown around the site.
 
-## Data model
+### Data model
 
 | Path | Contents |
 | --- | --- |
@@ -152,11 +176,11 @@ src/
 | `teams/**` | teams, subteams, stream, assignments, events, roles |
 | `officialQuestions/*` | admin-approved community questions |
 
-## Design system
+### Design system
 
 Tokens live in `src/index.css`: `--primary-color`, `--accent-2`, `--canvas`, `--bg-white` (card surface), `--text-*`, `--border-*`, radii, shadows. Each brightness mode redefines the surface and text tokens, and each color theme redefines the accent. Shared primitives use the `.ui-` prefix (`.ui-btn`, `.ui-card`, `.ui-chip`, `.ui-segment`, `.ui-input`, `.ui-empty`, `.ui-kbd`, `.ui-modal`, …). New UI should compose these instead of inline styles.
 
-## Keyboard shortcuts
+### Keyboard shortcuts
 
 | Where | Keys |
 | --- | --- |
@@ -166,11 +190,11 @@ Tokens live in `src/index.css`: `--primary-color`, `--accent-2`, `--canvas`, `--
 | Cheat sheets | `⌘B` bold · `⌘H` highlight · `⌘S` save |
 | Test builder | `⌘S` save |
 
-## Deployment
+### Deployment
 
 Vercel (`vercel.json`) builds with `npm run build` and serves `dist/` with an SPA rewrite. `public/` holds the favicon, PWA manifest and icons, `og-image.jpg`, `robots.txt` and `sitemap.xml` (public wiki pages are listed for search engines).
 
-## Contributing
+### Contributing
 
 Issues and PRs are welcome. To add questions, create a test in **Create**, make it public, and an admin can merge it into the official bank. For code, keep new pages on the design tokens and `.ui-*` primitives, and run `npm run lint && npm run build` before opening a PR.
 
