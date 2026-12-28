@@ -6,13 +6,9 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
 
     // ── Users ────────────────────────────────────────────────────────────────
-    // profile is readable by any signed-in user (team rosters, leaderboards)
-    match /users/{uid}/profile/data {
-      allow read: if signedIn();
-      allow write: if signedIn() && request.auth.uid == uid;
-    }
-    // everything else under a user (progress, sessions, bookmarks, flashcards,
-    // cheatsheets, wikiNotes, notifications) is private to that user
+    // Everything under a user (profile, progress, sessions, bookmarks, flashcards,
+    // cheatsheets, wikiNotes, notifications) is private to that user. Teammates see
+    // only the name each member shares in teams/{teamId}/people.
     match /users/{uid}/{document=**} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
@@ -71,6 +67,15 @@ service cloud.firestore {
       );
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
 
+      // The name each member shows to this team, and nothing else about them
+      match /people/{uid} {
+        allow read: if isMember(teamId);
+        allow create, update: if isMember(teamId) && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 100;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
       match /subteams/{subteamId} {
         allow read, create, update: if isMember(teamId);
         allow delete: if isManager(teamId);
@@ -137,7 +142,8 @@ service cloud.firestore {
 
     // ── Partner mode ─────────────────────────────────────────────────────────
     match /partnerSessions/{code} {
-      allow read: if signedIn();
+      // Opening a session takes its code. Listing sessions would show who is in them.
+      allow get: if signedIn();
       allow create: if signedIn()
         && request.resource.data.hostId == request.auth.uid
         && request.resource.data.questionIds.size() <= 100;

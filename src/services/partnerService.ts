@@ -49,9 +49,9 @@ export function normalizeCode(raw: string) {
 
 const ref = (code: string) => doc(db, 'partnerSessions', code);
 
-interface Me { uid: string; displayName: string | null; email: string | null; photoURL: string | null }
+interface Me { uid: string; displayName: string | null; photoURL: string | null }
 
-const nameOf = (me: Me) => me.displayName || me.email?.split('@')[0] || 'Partner';
+const nameOf = (me: Me) => me.displayName || 'Partner';
 
 export const partnerService = {
   async create(me: Me, data: { title: string; event: string; questionIds: string[]; timeLimitSec: number | null }): Promise<string> {

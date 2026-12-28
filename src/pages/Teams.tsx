@@ -75,7 +75,7 @@ export default function Teams() {
   
   const [customTests, setCustomTests] = useState<CustomTest[]>([]);
 
-  const [profiles, setProfiles] = useState<Record<string, Record<string, string>>>({});
+  const [names, setNames] = useState<Record<string, string>>({});
   const [roles, setRoles] = useState<TeamRole[]>([]);
   const [eventCategories, setEventCategories] = useState<EventCategory[]>([]);
 
@@ -142,14 +142,14 @@ export default function Teams() {
     loadEventCategories(activeTeam.id);
     if (activeTab === 'stream') loadStream(activeTeam.id);
     if (activeTab === 'assignments') loadAssignments(activeTeam.id);
-    if (activeTab === 'people') loadProfiles(activeTeam.members);
+    if (activeTab === 'people') loadNames(activeTeam);
   }, [activeTeam]);
 
   useEffect(() => {
     if (!activeTeam) return;
     if (activeTab === 'stream') loadStream(activeTeam.id);
     if (activeTab === 'assignments') loadAssignments(activeTeam.id);
-    if (activeTab === 'people') loadProfiles(activeTeam.members);
+    if (activeTab === 'people') loadNames(activeTeam);
     if (activeTab === 'roster') loadEventCategories(activeTeam.id);
   }, [activeTab]);
 
@@ -196,13 +196,9 @@ export default function Teams() {
     catch (err) { console.error(err); }
   };
 
-  const loadProfiles = async (uids: string[]) => {
-    const profs: Record<string, Record<string, string>> = {};
-    for (const id of uids) {
-      try { profs[id] = await firestoreService.getProfile(id); }
-      catch { profs[id] = {}; }
-    }
-    setProfiles(profs);
+  const loadNames = async (team: Team) => {
+    try { setNames(await firestoreService.getMemberNames(team)); }
+    catch (err) { console.error(err); }
   };
 
   const loadRoles = async (teamId: string) => {
@@ -277,7 +273,7 @@ export default function Teams() {
 
   const handleSendStreamMessage = async () => {
     if (!activeTeam || !newStreamMsg.trim()) return;
-    const authorName = profiles[uid]?.fullName || profiles[uid]?.displayName || currentUser?.displayName || currentUser?.email?.split('@')[0] || 'Unknown';
+    const authorName = names[uid] || currentUser?.displayName || 'Teammate';
     await firestoreService.addStreamMessage(activeTeam.id, uid, authorName, newStreamMsg.trim());
     setNewStreamMsg('');
     loadStream(activeTeam.id);
@@ -370,8 +366,7 @@ export default function Teams() {
     a.click();
   };
 
-  const getMemberName = (memberId: string) =>
-    profiles[memberId]?.fullName || profiles[memberId]?.displayName || profiles[memberId]?.email?.split('@')[0] || 'Anonymous User';
+  const getMemberName = (memberId: string) => names[memberId] || 'Teammate';
 
   const getMemberRole = (memberId: string): TeamRole | null => {
     const roleId = activeTeam?.memberRoles?.[memberId];
@@ -383,9 +378,7 @@ export default function Teams() {
 
   if (loading) return <PageLoadingScreen loading label="Loading your teams" />;
 
-  const myName = getMemberName(uid) === 'Anonymous User'
-    ? (currentUser?.displayName || currentUser?.email?.split('@')[0] || 'You')
-    : getMemberName(uid);
+  const myName = names[uid] || currentUser?.displayName || 'You';
   const canAdmin = !!activeTeam && isAdmin(activeTeam);
   const TABS: { id: string; label: string; icon: React.ReactNode; count?: number }[] = [
     { id: 'roster', label: 'Roster', icon: <LayoutGrid size={16} /> },

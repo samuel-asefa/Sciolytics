@@ -6,6 +6,9 @@ All notable changes to Sciolytics are listed here. Versions follow [semantic ver
 
 ### Security
 - Teams can only be seen and changed by their members
+- Profiles are private. Teammates see only your name, never your email, school or bio
+- Partner sessions can only be opened with their code
+- Updated every package with a known security problem
 
 ### Fixed
 - Every guide now has its own title, description and address in search results

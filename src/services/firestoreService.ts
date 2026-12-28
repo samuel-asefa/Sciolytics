@@ -17,7 +17,7 @@ import {
   arrayRemove,
   deleteField,
 } from 'firebase/firestore';
-import { db } from '../config/firebase';
+import { auth, db } from '../config/firebase';
 import type { Question } from '../data/questionBank';
 
 export const ADMIN_EMAIL = 'samuelasefa20@gmail.com';
@@ -40,6 +40,27 @@ export interface Team {
 const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O or 1/I/L
 function newJoinCode(): string {
   return Array.from(crypto.getRandomValues(new Uint32Array(6)), n => CODE_LETTERS[n % CODE_LETTERS.length]).join('');
+}
+
+/** The name a member shows to their teams. Never falls back to the email address. */
+async function sharedName(uid: string): Promise<string> {
+  const profile = await firestoreService.getProfile(uid);
+  return (profile.fullName || auth.currentUser?.displayName || 'Teammate').slice(0, 100);
+}
+
+const namesShared = new Set<string>();
+async function shareName(uid: string, teamId: string, name?: string): Promise<void> {
+  const key = `${teamId}/${uid}`;
+  if (!name && namesShared.has(key)) return;
+  namesShared.add(key);
+  try {
+    const ref = doc(db, 'teams', teamId, 'people', uid);
+    const next = name ?? await sharedName(uid);
+    if ((await getDoc(ref)).data()?.name !== next) await setDoc(ref, { name: next });
+  } catch (err) {
+    namesShared.delete(key);
+    console.warn('Could not share your name with the team:', err);
+  }
 }
 
 /** Teams made before join codes had their own lookup get one the first time a member loads the team. */
@@ -418,20 +439,21 @@ export const firestoreService = {
     return snap.exists() ? (snap.data() as Record<string, string>) : {};
   },
 
-  async syncUserAuthData(user: { uid: string; email: string | null; displayName: string | null }): Promise<void> {
-    const profileRef = doc(db, 'users', user.uid, 'profile', 'data');
-    const updateData: Record<string, any> = {};
-    if (user.email) updateData.email = user.email;
-    if (user.displayName) updateData.displayName = user.displayName;
-    
-    if (Object.keys(updateData).length > 0) {
-      await setDoc(profileRef, updateData, { merge: true });
-    }
+  async syncUserAuthData(user: { uid: string; displayName: string | null }): Promise<void> {
+    await setDoc(doc(db, 'users', user.uid, 'profile', 'data'), {
+      ...(user.displayName ? { displayName: user.displayName } : {}),
+      // Google sign-in already holds the email. Older versions saved a copy here, so remove it.
+      email: deleteField(),
+    }, { merge: true });
   },
 
   async saveProfile(uid: string, profileData: Record<string, string>): Promise<void> {
-    // merge: never wipe fields written elsewhere (email/displayName sync, division)
+    // merge: never wipe fields written elsewhere (displayName sync, division)
     await setDoc(doc(db, 'users', uid, 'profile', 'data'), profileData, { merge: true });
+    if ('fullName' in profileData) {
+      const [name, teams] = await Promise.all([sharedName(uid), this.getUserTeams(uid).catch(() => [])]);
+      await Promise.all(teams.map(t => shareName(uid, t.id, name)));
+    }
   },
 
   // --- Teams Methods ---
@@ -452,6 +474,7 @@ export const firestoreService = {
       name: 'Team A',
       roster: {}
     });
+    await shareName(uid, docRef.id);
 
     return { id: docRef.id, name, division, ownerId: uid, members: [uid], joinCode };
   },
@@ -465,7 +488,7 @@ export const firestoreService = {
     const teamRef = doc(db, 'teams', codeSnap.data().teamId as string);
     // Only members can read a team, so join first and read it after
     await updateDoc(teamRef, { members: arrayUnion(uid) });
-    const teamSnap = await getDoc(teamRef);
+    const [teamSnap] = await Promise.all([getDoc(teamRef), shareName(uid, teamRef.id)]);
     return teamSnap.exists() ? ({ ...teamSnap.data(), id: teamSnap.id } as Team) : null;
   },
 
@@ -473,8 +496,19 @@ export const firestoreService = {
     const q = query(collection(db, 'teams'), where('members', 'array-contains', uid));
     const snap = await getDocs(q);
     const teams = snap.docs.map(d => ({ ...d.data(), id: d.id } as Team));
-    teams.forEach(t => void registerJoinCode(t));
+    teams.forEach(t => { void registerJoinCode(t); void shareName(uid, t.id); });
     return teams;
+  },
+
+  /** Names by user id. Someone who hasn't signed in lately may only be known from their messages. */
+  async getMemberNames(team: Team): Promise<Record<string, string>> {
+    const snap = await getDocs(collection(db, 'teams', team.id, 'people'));
+    const names: Record<string, string> = {};
+    snap.forEach(d => { names[d.id] = d.data().name as string; });
+    if (team.members.some(m => !names[m])) {
+      for (const msg of await this.getStreamMessages(team.id)) names[msg.authorId] ??= msg.authorName;
+    }
+    return names;
   },
 
   async getTeamSubteams(teamId: string): Promise<Subteam[]> {
@@ -499,7 +533,11 @@ export const firestoreService = {
   },
 
   async leaveTeam(uid: string, teamId: string): Promise<void> {
-    await updateDoc(doc(db, 'teams', teamId), { members: arrayRemove(uid) });
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'teams', teamId), { members: arrayRemove(uid) });
+    batch.delete(doc(db, 'teams', teamId, 'people', uid));
+    await batch.commit();
+    namesShared.delete(`${teamId}/${uid}`);
   },
 
   async deleteTeam(teamId: string): Promise<void> {
