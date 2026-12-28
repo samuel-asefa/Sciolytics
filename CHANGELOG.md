@@ -80,6 +80,7 @@ A full rebuild of Sciolytics, with a complete guide for every 2027 event.
 
 First release.
 
-[2.0.1]: https://github.com/samuel-asefa/Sciolytics/compare/v2.0.0...v2.0.1
-[2.0.0]: https://github.com/samuel-asefa/Sciolytics/compare/v1.0.0...v2.0.0
-[1.0.0]: https://github.com/samuel-asefa/Sciolytics/releases/tag/v1.0.0
+[2.1.0]: https://github.com/sciolytics/Sciolytics/compare/v2.0.1...v2.1.0
+[2.0.1]: https://github.com/sciolytics/Sciolytics/compare/v2.0.0...v2.0.1
+[2.0.0]: https://github.com/sciolytics/Sciolytics/compare/v1.0.0...v2.0.0
+[1.0.0]: https://github.com/sciolytics/Sciolytics/releases/tag/v1.0.0
