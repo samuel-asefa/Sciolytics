@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Globe, Search, Star, ArrowRight, CheckCircle2, FileText, PlusSquare, SlidersHorizontal } from 'lucide-react';
+import { Globe, Search, Star, ArrowRight, CheckCircle2, FileText, SlidersHorizontal } from 'lucide-react';
+import { PageHead } from '../components/PageHead';
+import Bunsen from '../components/Bunsen';
 import { useAuth } from '../contexts/AuthContext';
 import { firestoreService, type CustomTest, type RatingSummary, isAdmin } from '../services/firestoreService';
 import { useToast } from '../components/Toast';
@@ -30,7 +32,7 @@ function Stars({ value, mine, onRate, disabled }: { value: number; mine?: number
             role={onRate ? 'radio' : undefined}
             aria-checked={mine === n}
           >
-            <Star size={15} fill={fill ? 'currentColor' : 'none'} />
+            <Star size={16} fill={fill ? 'currentColor' : 'none'} />
           </button>
         );
       })}
@@ -130,19 +132,14 @@ export default function Community() {
 
   return (
     <div className="ui-page community">
-      <header className="ui-page-head">
-        <div>
-          <span className="ui-eyebrow"><Globe size={13} /> Community</span>
-          <h1>Community tests</h1>
-          <p>Tests written and shared by Science Olympiad competitors. Rate the ones that helped so the best rise to the top.</p>
-        </div>
-        <Link to="/create" className="ui-btn ui-btn-outline"><PlusSquare size={16} /> Share a test</Link>
-      </header>
+      <PageHead icon={Globe} title="Community tests" actions={<Link to="/create" className="ui-btn ui-btn-ink">Share a test</Link>}>
+        Written and shared by other competitors. Rate the ones that helped and they move up the list.
+      </PageHead>
 
-      <div className="community-toolbar ui-card">
+      <div className="community-toolbar">
         <label className="ui-search community-search">
           <Search size={16} />
-          <input className="ui-input" placeholder="Search tests…" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search tests" />
+          <input className="ui-input" placeholder="Search tests" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search tests" />
         </label>
         <select className="ui-input community-select" value={eventFilter} onChange={e => setEventFilter(e.target.value)} aria-label="Filter by event">
           <option value="All">All events</option>
@@ -150,11 +147,11 @@ export default function Community() {
         </select>
         <div className="ui-segment" aria-label="Division">
           {(['All', 'B', 'C'] as const).map(d => (
-            <button key={d} className={divFilter === d ? 'is-active' : ''} onClick={() => setDivFilter(d)}>{d === 'All' ? 'All div.' : `Div ${d}`}</button>
+            <button key={d} className={divFilter === d ? 'is-active' : ''} onClick={() => setDivFilter(d)}>{d === 'All' ? 'Both' : `Div ${d}`}</button>
           ))}
         </div>
         <div className="community-sort">
-          <SlidersHorizontal size={14} />
+          <SlidersHorizontal size={16} />
           <select className="ui-input" value={sort} onChange={e => setSort(e.target.value as Sort)} aria-label="Sort">
             <option value="top">Top rated</option>
             <option value="new">Newest</option>
@@ -179,10 +176,10 @@ export default function Community() {
 
       {visible.length === 0 ? (
         <div className="ui-card ui-empty">
-          <div className="ui-empty-icon"><Globe size={24} /></div>
+          <Bunsen size={84} mood="think" />
           <h3>{tests.length === 0 ? 'No community tests yet' : 'No tests match these filters'}</h3>
-          <p>{tests.length === 0 ? 'Be the first! Build a test in Create and switch it to public.' : 'Try another event or clear the search.'}</p>
-          {tests.length === 0 && <Link to="/create" className="ui-btn ui-btn-primary">Create a test</Link>}
+          <p>{tests.length === 0 ? 'Build one in the test builder and publish it to be the first.' : 'Try another event or clear the search.'}</p>
+          {tests.length === 0 && <Link to="/create" className="ui-btn ui-btn-ink">Create a test</Link>}
         </div>
       ) : (
         <div className="community-grid">
@@ -194,14 +191,14 @@ export default function Community() {
             return (
               <article key={t.id} className="ui-card ctest" style={{ ['--ev' as string]: m.color }}>
                 <div className="ctest-top">
-                  <span className="ctest-event"><m.icon size={13} /> {event}</span>
+                  <span className="ctest-event"><m.icon size={16} /> {event}</span>
                   {isMine && <span className="ui-chip ui-chip-primary">Yours</span>}
                 </div>
                 <h3>{t.title || 'Untitled test'}</h3>
                 <p className="ctest-desc">{t.description || 'No description provided.'}</p>
                 <div className="ctest-meta">
-                  <span><FileText size={13} /> {t.questions.length} Qs</span>
-                  <span>{mcq} MCQ · {t.questions.length - mcq} FRQ</span>
+                  <span><FileText size={16} /> {t.questions.length} questions</span>
+                  <span>{mcq} multiple choice</span>
                   <span>Div {division}</span>
                 </div>
                 <div className="ctest-rating">
@@ -209,10 +206,10 @@ export default function Community() {
                   <span className="ctest-rating-text ui-tnum">{r ? `${r.avg.toFixed(1)} · ${r.count} rating${r.count === 1 ? '' : 's'}` : 'No ratings yet'}</span>
                 </div>
                 <div className="ctest-actions">
-                  <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={() => navigate(`/test/${t.id}`)}>Take test <ArrowRight size={14} /></button>
+                  <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={() => navigate(`/test/${t.id}`)}>Take test <ArrowRight size={16} /></button>
                   {isUserAdmin && (
                     <button className="ui-btn ui-btn-soft ui-btn-sm" onClick={() => handlePublish(t)} disabled={publishingId === t.id} title="Approve & publish to the official bank">
-                      <CheckCircle2 size={14} /> {publishingId === t.id ? 'Publishing…' : 'Approve'}
+                      <CheckCircle2 size={16} /> {publishingId === t.id ? 'Publishing…' : 'Approve'}
                     </button>
                   )}
                 </div>

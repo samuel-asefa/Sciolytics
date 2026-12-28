@@ -14,7 +14,9 @@ import {
   type Team, type Subteam, type StreamMessage, type TeamAssignment,
   type TeamRole, type EventCategory, type CustomTest
 } from '../services/firestoreService';
+import { PageHead } from '../components/PageHead';
 import PageLoadingScreen from '../components/PageLoadingScreen';
+import Bunsen from '../components/Bunsen';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function formatTime(ts: unknown): string {
@@ -24,14 +26,7 @@ function formatTime(ts: unknown): string {
   return d.toLocaleString('default', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
-const BANNER_PRESETS = [
-  'linear-gradient(135deg,#1757c7,#06b6d4)',
-  'linear-gradient(135deg,#0c4a6e,#0ea5e9)',
-  'linear-gradient(135deg,#065f46,#10b981)',
-  'linear-gradient(135deg,#1e3a8a,#6366f1)',
-  'linear-gradient(135deg,#7f1d1d,#f97316)',
-  'linear-gradient(135deg,#0f172a,#475569)',
-];
+const BANNER_PRESETS = ['#23506f', '#1f6f78', '#2f6b45', '#7a5a14', '#9a4a1c', '#a53c50', '#8d3468', '#5b3ca8', '#31406b'];
 
 const EMOJIS = ['🧪','🔬','⚗️','🧬','🦠','⚡','🔭','🌿','🏗️','🧲','📐','🌊','🔥','💡','🏆'];
 const CAT_COLORS = ['#1f6feb','#06b6d4','#10b981','#f59e0b','#ef4444','#ec4899','#6366f1'];
@@ -393,11 +388,11 @@ export default function Teams() {
     : getMemberName(uid);
   const canAdmin = !!activeTeam && isAdmin(activeTeam);
   const TABS: { id: string; label: string; icon: React.ReactNode; count?: number }[] = [
-    { id: 'roster', label: 'Roster', icon: <LayoutGrid size={15} /> },
-    { id: 'stream', label: 'Stream', icon: <MessageSquare size={15} />, count: streamMessages.length || undefined },
-    { id: 'assignments', label: 'Assignments', icon: <ClipboardList size={15} />, count: assignments.length || undefined },
-    { id: 'people', label: 'People', icon: <Users size={15} />, count: activeTeam?.members?.length },
-    { id: 'settings', label: 'Settings', icon: <Settings size={15} /> },
+    { id: 'roster', label: 'Roster', icon: <LayoutGrid size={16} /> },
+    { id: 'stream', label: 'Stream', icon: <MessageSquare size={16} />, count: streamMessages.length || undefined },
+    { id: 'assignments', label: 'Assignments', icon: <ClipboardList size={16} />, count: assignments.length || undefined },
+    { id: 'people', label: 'People', icon: <Users size={16} />, count: activeTeam?.members?.length },
+    { id: 'settings', label: 'Settings', icon: <Settings size={16} /> },
   ];
   const today = new Date().toISOString().slice(0, 10);
 
@@ -409,13 +404,12 @@ export default function Teams() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="tm ui-page">
+    <div className="ui-page">
+      <PageHead icon={Users} title="Teams">Rosters, assignments, a team stream and a shared calendar.</PageHead>
+      <div className="tm">
       {/* ── Sidebar ── */}
       <aside className="tm-side ui-card">
-        <div className="tm-side-head">
-          <span className="ui-eyebrow"><Users size={13} /> Teams</span>
-        </div>
-
+        <h2 className="tm-side-title">Your teams</h2>
         {teams.length > 0 && (
           <div className="tm-team-list">
             {teams.map(team => (
@@ -424,7 +418,7 @@ export default function Teams() {
                 className={`tm-team${activeTeam?.id === team.id ? ' is-active' : ''}`}
                 onClick={() => setActiveTeam(team)}
               >
-                <span className="tm-team-badge" style={{ background: team.bannerColor || 'var(--brand-gradient)' }}>{initials(team.name)}</span>
+                <span className="tm-team-badge" style={{ background: team.bannerColor || 'var(--deep)' }}>{initials(team.name)}</span>
                 <span className="tm-team-text">
                   <span className="tm-team-name">{team.name}</span>
                   <span className="tm-team-meta">Division {team.division} · {team.members?.length ?? 0} members</span>
@@ -441,7 +435,7 @@ export default function Teams() {
 
         <div className="tm-side-links">
           <Link to="/upcoming" className={`tm-side-link${location.pathname === '/upcoming' ? ' is-active' : ''}`}>
-            <Calendar size={16} /> Upcoming events <ChevronRight size={14} className="tm-side-chev" />
+            <Calendar size={16} /> Upcoming events <ChevronRight size={16} className="tm-side-chev" />
           </Link>
           {activeTeam && (
             <button className="tm-side-link" onClick={() => setActiveTab('settings')}>
@@ -456,9 +450,9 @@ export default function Teams() {
         {!activeTeam ? (
           <div className="tm-empty">
             <div className="tm-empty-head">
-              <div className="ui-empty-icon"><Users size={24} /></div>
-              <h1>{teams.length ? 'Add another team' : 'Bring your team together'}</h1>
-              <p>Rosters by event, a team stream, assignments, roles and a shared calendar. Join with a code from your captain, or start a team yourself.</p>
+              <Bunsen size={104} mood="cheer" />
+              <h2>{teams.length ? 'Add another team' : 'Bring your team together'}</h2>
+              <p>Join with a code from your captain, or start a team yourself.</p>
             </div>
             <div className="tm-empty-grid">
               <form className="ui-card tm-empty-card" onSubmit={e => { e.preventDefault(); handleJoinTeam(); }}>
@@ -477,31 +471,31 @@ export default function Teams() {
                   <button type="button" className={createDivisionInput === 'B' ? 'is-active' : ''} onClick={() => setCreateDivisionInput('B')}>Division B</button>
                   <button type="button" className={createDivisionInput === 'C' ? 'is-active' : ''} onClick={() => setCreateDivisionInput('C')}>Division C</button>
                 </div>
-                <button className="ui-btn ui-btn-primary" disabled={!createNameInput.trim()}>Create team</button>
+                <button className="ui-btn ui-btn-ink" disabled={!createNameInput.trim()}>Create team</button>
               </form>
             </div>
           </div>
         ) : (
           <>
             {/* ── Header ── */}
-            <header className="tm-hero" style={{ background: activeTeam.bannerColor || 'var(--brand-gradient)' }}>
+            <header className="tm-hero" style={{ background: activeTeam.bannerColor || 'var(--deep)' }}>
               <div className="tm-hero-text">
                 <div className="tm-hero-chips">
                   <span className="tm-hero-chip">Division {activeTeam.division}</span>
                   <span className="tm-hero-chip">{activeTeam.members?.length || 0} member{activeTeam.members?.length === 1 ? '' : 's'}</span>
                   {activeTeam.ownerId === uid && <span className="tm-hero-chip"><Crown size={12} /> Owner</span>}
                 </div>
-                <h1>{activeTeam.name}</h1>
+                <h2>{activeTeam.name}</h2>
               </div>
               <div className="tm-hero-actions">
                 <button className="tm-code" onClick={copyJoinCode} title="Copy join code">
                   <span className="tm-code-label">Join code</span>
                   <span className="tm-code-value">{activeTeam.joinCode}</span>
-                  <Copy size={14} />
+                  <Copy size={16} />
                 </button>
-                <button className="tm-glass" title="Export roster as CSV" onClick={handleExportRoster} aria-label="Export roster"><Download size={17} /></button>
+                <button className="tm-glass" title="Export roster as CSV" onClick={handleExportRoster} aria-label="Export roster"><Download size={18} /></button>
                 <button className="tm-glass is-danger" title={activeTeam.ownerId === uid ? 'Delete team' : 'Leave team'} onClick={handleLeaveTeam} aria-label={activeTeam.ownerId === uid ? 'Delete team' : 'Leave team'}>
-                  {activeTeam.ownerId === uid ? <Trash2 size={17} /> : <LogOut size={17} />}
+                  {activeTeam.ownerId === uid ? <Trash2 size={18} /> : <LogOut size={18} />}
                 </button>
               </div>
             </header>
@@ -527,18 +521,18 @@ export default function Teams() {
                     {subteams.length === 0 && <span className="ui-muted">No subteams yet</span>}
                   </div>
                   <div className="tm-toolbar-actions">
-                    {activeSubteam && <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={handleEditSubteamName}><Pencil size={14} /> Rename</button>}
-                    <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={handleAddSubteam}><Plus size={14} /> Add subteam</button>
+                    {activeSubteam && <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={handleEditSubteamName}><Pencil size={16} /> Rename</button>}
+                    <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={handleAddSubteam}><Plus size={16} /> Add subteam</button>
                   </div>
                 </div>
 
                 {activeSubteam && (
                   eventCategories.length === 0 ? (
                     <div className="ui-card ui-empty">
-                      <div className="ui-empty-icon"><Tag size={22} /></div>
+                      <Bunsen size={84} mood="think" />
                       <h3>No event blocks yet</h3>
                       <p>Group your events into conflict blocks (for example “Block 1” or “Chemistry Events”) and assign two members to each.</p>
-                      <button className="ui-btn ui-btn-primary" onClick={() => setActiveTab('settings')}>Set up event blocks</button>
+                      <button className="ui-btn ui-btn-ink" onClick={() => setActiveTab('settings')}>Set up event blocks</button>
                     </div>
                   ) : (
                     <div className="tm-blocks">
@@ -559,7 +553,7 @@ export default function Teams() {
                                 return (
                                   <div key={ei} className="tm-event">
                                     <div className="tm-event-name">
-                                      <span className="tm-event-icon" style={{ color: m.color, background: `color-mix(in srgb, ${m.color} 12%, transparent)` }}><m.icon size={14} /></span>
+                                      <span className="tm-event-icon" style={{ color: m.color, background: `color-mix(in srgb, ${m.color} 12%, transparent)` }}><m.icon size={16} /></span>
                                       {eventName}
                                     </div>
                                     <div className="tm-event-inputs">
@@ -592,13 +586,13 @@ export default function Teams() {
               <div className="tm-panel tm-narrow">
                 <form className="ui-card tm-composer" onSubmit={e => { e.preventDefault(); handleSendStreamMessage(); }}>
                   <span className="tm-avatar">{initials(myName)}</span>
-                  <input className="ui-input" placeholder="Announce something to your team…" value={newStreamMsg} onChange={e => setNewStreamMsg(e.target.value)} aria-label="New message" />
-                  <button className="ui-btn ui-btn-primary" disabled={!newStreamMsg.trim()}><Send size={15} /> Post</button>
+                  <input className="ui-input" placeholder="Post to the team" value={newStreamMsg} onChange={e => setNewStreamMsg(e.target.value)} aria-label="New message" />
+                  <button className="ui-btn ui-btn-ink" disabled={!newStreamMsg.trim()}><Send size={16} /> Post</button>
                 </form>
 
                 {pinnedMessages.length > 0 && (
                   <div className="tm-pinned">
-                    <span className="tm-section-label"><Pin size={13} /> Pinned</span>
+                    <span className="tm-section-label"><Pin size={16} /> Pinned</span>
                     {pinnedMessages.map(msg => (
                       <StreamMsgCard key={msg.id} msg={msg} uid={uid} isAdmin={canAdmin}
                         editingMsgId={editingMsgId} editMsgContent={editMsgContent}
@@ -613,7 +607,7 @@ export default function Teams() {
 
                 {unpinnedMessages.length === 0 && pinnedMessages.length === 0 ? (
                   <div className="ui-card ui-empty">
-                    <div className="ui-empty-icon"><MessageSquare size={22} /></div>
+                    <Bunsen size={84} mood="sleep" />
                     <h3>No messages yet</h3>
                     <p>Post practice times, reminders or shout-outs. Share custom tests here from the Create page.</p>
                   </div>
@@ -641,7 +635,7 @@ export default function Teams() {
                     <h2>Assignments</h2>
                     <p className="ui-muted">Give the team tests to finish by a due date.</p>
                   </div>
-                  {!showAssignmentModal && <button className="ui-btn ui-btn-primary" onClick={() => setShowAssignmentModal(true)}><Plus size={15} /> New assignment</button>}
+                  {!showAssignmentModal && <button className="ui-btn ui-btn-ink" onClick={() => setShowAssignmentModal(true)}><Plus size={16} /> New assignment</button>}
                 </div>
 
                 {showAssignmentModal && (
@@ -660,7 +654,7 @@ export default function Teams() {
                     </div>
                     <div className="tm-form-actions">
                       <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setShowAssignmentModal(false)}>Cancel</button>
-                      <button className="ui-btn ui-btn-primary" disabled={!assignmentTitle.trim()}>Create assignment</button>
+                      <button className="ui-btn ui-btn-ink" disabled={!assignmentTitle.trim()}>Create assignment</button>
                     </div>
                   </form>
                 )}
@@ -668,7 +662,7 @@ export default function Teams() {
                 {assignments.length === 0 ? (
                   !showAssignmentModal && (
                     <div className="ui-card ui-empty">
-                      <div className="ui-empty-icon"><ClipboardList size={22} /></div>
+                      <Bunsen size={84} mood="think" />
                       <h3>No assignments yet</h3>
                       <p>Create one and attach a custom test so everyone practices the same material.</p>
                     </div>
@@ -679,7 +673,7 @@ export default function Teams() {
                       const overdue = !!a.dueDate && a.dueDate < today;
                       return (
                         <div key={a.id} className="ui-card tm-assign">
-                          <span className={`tm-assign-icon${overdue ? ' is-late' : ''}`}><ClipboardList size={17} /></span>
+                          <span className={`tm-assign-icon${overdue ? ' is-late' : ''}`}><ClipboardList size={18} /></span>
                           <div className="tm-assign-body">
                             <h4>{a.title}</h4>
                             {a.description && <p>{a.description}</p>}
@@ -689,13 +683,13 @@ export default function Teams() {
                                   <Calendar size={12} /> {overdue ? 'Was due' : 'Due'} {new Date(a.dueDate + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                                 </span>
                               )}
-                              {a.customTestId && <Link to={`/test/${a.customTestId}`} className="ui-btn ui-btn-soft ui-btn-sm"><FileText size={13} /> Take test</Link>}
+                              {a.customTestId && <Link to={`/test/${a.customTestId}`} className="ui-btn ui-btn-soft ui-btn-sm"><FileText size={16} /> Take test</Link>}
                             </div>
                           </div>
                           {canAdmin && (
                             <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon tm-del" aria-label="Delete assignment"
                               onClick={async () => { if (a.id && confirm(`Delete “${a.title}”?`)) { await firestoreService.deleteAssignment(activeTeam.id, a.id); loadAssignments(activeTeam.id); } }}>
-                              <Trash2 size={15} />
+                              <Trash2 size={16} />
                             </button>
                           )}
                         </div>
@@ -714,7 +708,7 @@ export default function Teams() {
                     <h2>People</h2>
                     <p className="ui-muted">{activeTeam.members?.length || 0} members. Invite more with the join code <b>{activeTeam.joinCode}</b>.</p>
                   </div>
-                  <button className="ui-btn ui-btn-outline" onClick={copyJoinCode}><Copy size={15} /> Copy invite code</button>
+                  <button className="ui-btn ui-btn-outline" onClick={copyJoinCode}><Copy size={16} /> Copy invite code</button>
                 </div>
                 <div className="ui-card tm-people">
                   {activeTeam.members?.map(memberId => {
@@ -761,7 +755,7 @@ export default function Teams() {
                 <Section icon={<Pencil size={16} />} title="General" desc="Rename your team.">
                   <label><span className="ui-label">Team name</span><input className="ui-input" value={settingsTeamName} onChange={e => setSettingsTeamName(e.target.value)} /></label>
                   <div className="tm-form-actions">
-                    <button className="ui-btn ui-btn-primary" onClick={handleSaveSettings} disabled={settingsSaving}>{settingsSaving ? 'Saving…' : 'Save changes'}</button>
+                    <button className="ui-btn ui-btn-ink" onClick={handleSaveSettings} disabled={settingsSaving}>{settingsSaving ? 'Saving…' : 'Save changes'}</button>
                   </div>
                 </Section>
 
@@ -777,7 +771,7 @@ export default function Teams() {
                     </label>
                   </div>
                   <div className="tm-form-actions">
-                    <button className="ui-btn ui-btn-primary" onClick={handleSaveSettings}>Apply banner</button>
+                    <button className="ui-btn ui-btn-ink" onClick={handleSaveSettings}>Apply banner</button>
                   </div>
                 </Section>
 
@@ -792,7 +786,7 @@ export default function Teams() {
                         {canAdmin && (
                           <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label={`Delete role ${r.name}`}
                             onClick={async () => { if (r.id) { await firestoreService.deleteTeamRole(activeTeam.id, r.id); setRoles(p => p.filter(x => x.id !== r.id)); } }}>
-                            <Trash2 size={14} />
+                            <Trash2 size={16} />
                           </button>
                         )}
                       </div>
@@ -815,7 +809,7 @@ export default function Teams() {
                       ))}
                     </div>
                     <div className="tm-form-actions">
-                      <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={handleCreateRole} disabled={!newRoleName.trim()}><Plus size={14} /> Create role</button>
+                      <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={handleCreateRole} disabled={!newRoleName.trim()}><Plus size={16} /> Create role</button>
                     </div>
                   </div>
                 </Section>
@@ -838,12 +832,12 @@ export default function Teams() {
                               ))}
                             </div>
                             <form className="tm-inline" onSubmit={e => { e.preventDefault(); if (newEventInput.trim()) { setEditCatEvents(p => [...p, newEventInput.trim()]); setNewEventInput(''); } }}>
-                              <input className="ui-input" placeholder="Add an event…" value={newEventInput} onChange={e => setNewEventInput(e.target.value)} />
+                              <input className="ui-input" placeholder="Event name" value={newEventInput} onChange={e => setNewEventInput(e.target.value)} />
                               <button className="ui-btn ui-btn-outline ui-btn-sm">Add</button>
                             </form>
                             <div className="tm-form-actions">
                               <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => setEditingCatId(null)}>Cancel</button>
-                              <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={() => cat.id && handleSaveCategoryEdit(cat.id)}>Save</button>
+                              <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={() => cat.id && handleSaveCategoryEdit(cat.id)}>Save</button>
                             </div>
                           </div>
                         ) : (
@@ -853,11 +847,11 @@ export default function Teams() {
                               <div className="tm-cat-actions">
                                 <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label={`Edit ${cat.name}`}
                                   onClick={() => { setEditingCatId(cat.id || null); setEditCatName(cat.name); setEditCatIcon(cat.icon || ''); setEditCatEvents(cat.events); setNewEventInput(''); }}>
-                                  <Edit2 size={14} />
+                                  <Edit2 size={16} />
                                 </button>
                                 <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label={`Delete ${cat.name}`}
                                   onClick={async () => { if (cat.id && confirm(`Delete block “${cat.name}”?`)) { await firestoreService.deleteEventCategory(activeTeam.id, cat.id); setEventCategories(p => p.filter(c => c.id !== cat.id)); } }}>
-                                  <Trash2 size={14} />
+                                  <Trash2 size={16} />
                                 </button>
                               </div>
                             </div>
@@ -868,7 +862,7 @@ export default function Teams() {
                     ))}
                   </div>
                   {!showCatForm ? (
-                    <button className="ui-btn ui-btn-outline" onClick={() => setShowCatForm(true)}><Plus size={15} /> Add block</button>
+                    <button className="ui-btn ui-btn-outline" onClick={() => setShowCatForm(true)}><Plus size={16} /> Add block</button>
                   ) : (
                     <div className="tm-subform">
                       <span className="tm-subform-title">New block</span>
@@ -882,7 +876,7 @@ export default function Teams() {
                       </div>
                       <div className="tm-form-actions">
                         <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => { setShowCatForm(false); setNewCatIcon(''); }}>Cancel</button>
-                        <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={handleAddCategory} disabled={!newCatName.trim()}>Add block</button>
+                        <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={handleAddCategory} disabled={!newCatName.trim()}>Add block</button>
                       </div>
                     </div>
                   )}
@@ -890,7 +884,7 @@ export default function Teams() {
 
                 <Section icon={<AlertTriangle size={16} />} title="Danger zone" desc={activeTeam.ownerId === uid ? 'Deleting removes the team for everyone.' : 'You can rejoin later with the code.'} danger>
                   <button className="ui-btn ui-btn-danger" onClick={handleLeaveTeam}>
-                    {activeTeam.ownerId === uid ? <><Trash2 size={15} /> Delete team</> : <><LogOut size={15} /> Leave team</>}
+                    {activeTeam.ownerId === uid ? <><Trash2 size={16} /> Delete team</> : <><LogOut size={16} /> Leave team</>}
                   </button>
                 </Section>
               </div>
@@ -907,7 +901,7 @@ export default function Teams() {
             <input className="ui-input" autoFocus placeholder="e.g. Team A" value={nameModal.value} onChange={e => setNameModal({ ...nameModal, value: e.target.value })} />
             <div className="tm-form-actions">
               <button type="button" className="ui-btn ui-btn-ghost" onClick={() => setNameModal(null)}>Cancel</button>
-              <button className="ui-btn ui-btn-primary" disabled={!nameModal.value.trim()}>{nameModal.mode === 'add' ? 'Add subteam' : 'Save'}</button>
+              <button className="ui-btn ui-btn-ink" disabled={!nameModal.value.trim()}>{nameModal.mode === 'add' ? 'Add subteam' : 'Save'}</button>
             </div>
           </form>
         </div>
@@ -919,10 +913,11 @@ export default function Teams() {
           <div className="ui-modal tm-modal" onMouseDown={e => e.stopPropagation()}>
             <h3>Join code for {activeTeam.name}</h3>
             <div className="tm-big-code">{activeTeam.joinCode}</div>
-            <div className="tm-form-actions"><button className="ui-btn ui-btn-primary" onClick={() => setShowJoinCode(false)}>Done</button></div>
+            <div className="tm-form-actions"><button className="ui-btn ui-btn-ink" onClick={() => setShowJoinCode(false)}>Done</button></div>
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
@@ -990,10 +985,10 @@ function StreamMsgCard({ msg, uid, isAdmin, editingMsgId, editMsgContent, openMs
               {openMsgMenu === msg.id && (
                 <div className="tm-menu">
                   {msg.authorId === uid && (
-                    <button onClick={() => { setEditingMsgId(msg.id || null); setEditMsgContent(msg.content); setOpenMsgMenu(null); }}><Edit2 size={14} /> Edit</button>
+                    <button onClick={() => { setEditingMsgId(msg.id || null); setEditMsgContent(msg.content); setOpenMsgMenu(null); }}><Edit2 size={16} /> Edit</button>
                   )}
-                  <button onClick={() => { onPin(msg); setOpenMsgMenu(null); }}><Pin size={14} /> {msg.pinnedAt ? 'Unpin' : 'Pin'}</button>
-                  <button className="danger" onClick={() => { onDelete(msg); setOpenMsgMenu(null); }}><Trash2 size={14} /> Delete</button>
+                  <button onClick={() => { onPin(msg); setOpenMsgMenu(null); }}><Pin size={16} /> {msg.pinnedAt ? 'Unpin' : 'Pin'}</button>
+                  <button className="danger" onClick={() => { onDelete(msg); setOpenMsgMenu(null); }}><Trash2 size={16} /> Delete</button>
                 </div>
               )}
             </div>
@@ -1003,8 +998,8 @@ function StreamMsgCard({ msg, uid, isAdmin, editingMsgId, editMsgContent, openMs
         {isEditing ? (
           <form className="tm-inline" onSubmit={e => { e.preventDefault(); onEdit(msg); }}>
             <input className="ui-input" value={editMsgContent} onChange={e => setEditMsgContent(e.target.value)} autoFocus />
-            <button className="ui-btn ui-btn-primary ui-btn-sm ui-btn-icon" aria-label="Save"><Check size={15} /></button>
-            <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => setEditingMsgId(null)} aria-label="Cancel"><X size={15} /></button>
+            <button className="ui-btn ui-btn-ink ui-btn-sm ui-btn-icon" aria-label="Save"><Check size={16} /></button>
+            <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => setEditingMsgId(null)} aria-label="Cancel"><X size={16} /></button>
           </form>
         ) : (
           <p className="tm-msg-text">{msg.content}</p>
@@ -1017,7 +1012,7 @@ function StreamMsgCard({ msg, uid, isAdmin, editingMsgId, editMsgContent, openMs
               <span className="tm-attach-title">{msg.customTestTitle || 'Custom test'}</span>
               <span className="tm-attach-sub">Shared test</span>
             </div>
-            <Link to={`/test/${msg.customTestId}`} className="ui-btn ui-btn-primary ui-btn-sm">Take test</Link>
+            <Link to={`/test/${msg.customTestId}`} className="ui-btn ui-btn-ink ui-btn-sm">Take test</Link>
           </div>
         )}
       </div>

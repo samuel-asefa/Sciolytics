@@ -1,0 +1,38 @@
+.set { display: flex; flex-direction: column; gap: 40px; }
+.set .ui-page-head { margin-bottom: -14px; }
+.set-stage { position: relative; isolation: isolate; display: flex; align-items: flex-end; justify-content: center; gap: 28px; min-height: 330px; padding: 40px 32px 0; border-radius: 28px; border: 2px solid var(--border-color); overflow: hidden; background: var(--canvas); }
+.set-window { display: grid; grid-template-columns: 92px 1fr; width: min(560px, 100%); height: 262px; border-radius: 20px 20px 0 0; border: 2px solid var(--border-color); border-bottom: 0; background: var(--bg-white); overflow: hidden; box-shadow: var(--shadow-float); }
+.set-window-side { background: var(--side-bg); padding: 18px 14px; display: flex; flex-direction: column; gap: 10px; }
+.set-window-side i { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.24); } .set-window-side i:nth-child(2) { background: #fff; }
+.set-window-main { padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+.set-window-main b { font-family: var(--font-display); font-size: 18px; font-weight: 500; letter-spacing: -0.03em; }
+.set-window-main p { font-family: var(--font-question); font-size: 15px; }
+.set-window-main > span { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--border-color); font-family: var(--font-question); font-size: 14px; }
+.set-window-main > span em { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ghost); font: 600 12px var(--font-sans); }
+.set-window-main .is-on { border-color: var(--primary-color); background: var(--tint-2); } .set-window-main .is-on em { background: var(--primary-color); border-color: var(--primary-color); color: #fff; }
+.set-bunsen { flex-shrink: 0; margin-bottom: 14px; }
+
+.set button { position: relative; padding: 0; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 500; text-align: left; }
+.set-tick { position: absolute; right: 9px; top: 9px; z-index: 3; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--on-ink); box-shadow: 0 0 0 3px var(--surface-solid); animation: popIn 0.25s var(--ease-spring); }
+
+.set-themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px; }
+.set .set-themes button { text-align: center; }
+.set-swatch { position: relative; display: block; height: 92px; margin-bottom: 9px; border-radius: 20px; overflow: hidden; }
+.set-swatch i { position: absolute; left: 26%; right: -10%; top: 30%; bottom: -10%; border-radius: 50% 0 0 0; } .set-swatch i + i { left: 58%; top: 58%; border-radius: 50% 0 0 0; }
+
+.set-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+.set-mode { position: relative; display: grid; grid-template-columns: 26px 1fr; height: 98px; margin-bottom: 9px; border-radius: 18px; overflow: hidden; }
+.set-mode > span:not(.set-tick) { display: flex; flex-direction: column; gap: 8px; padding: 17px 14px; }
+.set-mode > span i { display: block; height: 6px; border-radius: 5px; }
+
+.set-bgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 16px; }
+.set-bg { position: relative; display: block; aspect-ratio: 16 / 9; margin-bottom: 11px; border-radius: 20px; overflow: hidden; background: var(--canvas); }
+.set-bg canvas { display: block; width: 100%; height: 100%; }
+.set-bgs button > b { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 500; letter-spacing: -0.025em; }
+.set-bgs button > span:last-child { font-size: 14px; font-weight: 400; color: var(--text-secondary); }
+
+.set-swatch::after, .set-mode::after, .set-bg::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 9%, transparent); transition: box-shadow 0.18s; }
+.set button:hover > :first-child::after { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text-primary) 30%, transparent); }
+.set .is-on > :first-child::after { box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px var(--surface-solid); }
+
+@media (max-width: 760px) { .set-bgs { grid-template-columns: 1fr 1fr; gap: 18px 12px; } .set-stage { padding: 26px 16px 0; } .set-bunsen { display: none; } .set-window { grid-template-columns: 54px 1fr; } }

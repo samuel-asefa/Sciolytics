@@ -169,7 +169,7 @@ export default function CheatsheetEditor() {
   return (
     <div className="sheet-editor">
       <div className="sheet-toolbar no-print">
-        <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => navigate('/cheatsheets')}><ArrowLeft size={15} /> Sheets</button>
+        <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => navigate('/cheatsheets')}><ArrowLeft size={16} /> Sheets</button>
         <input
           className="sheet-title-input"
           value={sheet.title}
@@ -177,10 +177,10 @@ export default function CheatsheetEditor() {
           aria-label="Sheet title"
         />
         <span className={`sheet-save is-${save}`}>
-          {save === 'saving' ? <><Loader2 size={13} className="spin" /> Saving</> : save === 'dirty' ? 'Edited' : save === 'error' ? <><AlertTriangle size={13} /> Not saved</> : <><Check size={13} /> Saved</>}
+          {save === 'saving' ? <><Loader2 size={16} className="spin" /> Saving</> : save === 'dirty' ? 'Edited' : save === 'error' ? <><AlertTriangle size={16} /> Not saved</> : <><Check size={16} /> Saved</>}
         </span>
         <div className="sheet-toolbar-right">
-          <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={() => window.print()}><Printer size={15} /> Print / PDF</button>
+          <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={() => window.print()}><Printer size={16} /> Print / PDF</button>
         </div>
       </div>
 
@@ -207,41 +207,41 @@ export default function CheatsheetEditor() {
         <div className="sheet-ctl">
           <span>Font size</span>
           <div className="stepper sheet-stepper">
-            <button aria-label="Smaller" onClick={() => update({ fontSize: Math.max(5, +(sheet.fontSize - 0.5).toFixed(1)) })}><Minus size={13} /></button>
+            <button aria-label="Smaller" onClick={() => update({ fontSize: Math.max(5, +(sheet.fontSize - 0.5).toFixed(1)) })}><Minus size={16} /></button>
             <span className="ui-tnum">{sheet.fontSize}pt</span>
-            <button aria-label="Larger" onClick={() => update({ fontSize: Math.min(16, +(sheet.fontSize + 0.5).toFixed(1)) })}><Plus size={13} /></button>
+            <button aria-label="Larger" onClick={() => update({ fontSize: Math.min(16, +(sheet.fontSize + 0.5).toFixed(1)) })}><Plus size={16} /></button>
           </div>
         </div>
         <div className={`sheet-fit ${sheet.format === 'binder' ? 'is-info' : fits ? 'is-ok' : 'is-over'}`}>
           {sheet.format === 'binder' ? (
-            <><BookOpen size={15} /> {pages} page{pages === 1 ? '' : 's'}</>
+            <><BookOpen size={16} /> {pages} page{pages === 1 ? '' : 's'}</>
           ) : fits ? (
-            <><CheckCircle2 size={15} /> Fits on one sheet · {pages === 1 ? 'front only' : 'front & back'}</>
+            <><CheckCircle2 size={16} /> Fits on one sheet · {pages === 1 ? 'front only' : 'front & back'}</>
           ) : (
-            <><AlertTriangle size={15} /> {pages} pages: {pages - 2} over. Shrink the font or add columns.</>
+            <><AlertTriangle size={16} /> {pages} pages: {pages - 2} over. Shrink the font or add columns.</>
           )}
         </div>
       </div>
 
       <div className="sheet-mobile-tabs no-print">
         <div className="ui-segment">
-          <button className={mobileTab === 'edit' ? 'is-active' : ''} onClick={() => setMobileTab('edit')}><PenLine size={14} /> Edit</button>
-          <button className={mobileTab === 'preview' ? 'is-active' : ''} onClick={() => setMobileTab('preview')}><Eye size={14} /> Preview</button>
+          <button className={mobileTab === 'edit' ? 'is-active' : ''} onClick={() => setMobileTab('edit')}><PenLine size={16} /> Edit</button>
+          <button className={mobileTab === 'preview' ? 'is-active' : ''} onClick={() => setMobileTab('preview')}><Eye size={16} /> Preview</button>
         </div>
       </div>
 
       <div className={`sheet-panes no-print show-${mobileTab}`}>
         <div className="sheet-edit-pane ui-card">
           <div className="sheet-format-bar">
-            <button title="Heading" onClick={() => insertLine('## ')}><Heading2 size={15} /></button>
-            <button title="Bold (⌘B)" onClick={() => wrap('**')}><Bold size={15} /></button>
-            <button title="Highlight (⌘H)" onClick={() => wrap('==')}><Highlighter size={15} /></button>
-            <button title="Subscript, e.g. H~2~O" onClick={() => wrap('~', '~', '2')}><Subscript size={15} /></button>
-            <button title="Superscript, e.g. x^2^" onClick={() => wrap('^', '^', '2')}><Superscript size={15} /></button>
-            <button title="Bullet list" onClick={() => insertLine('- ')}><List size={15} /></button>
-            <button title="Table" onClick={() => insertLine('| Term | Meaning |\n| --- | --- |\n|  |  |\n')}><Table size={15} /></button>
+            <button title="Heading" onClick={() => insertLine('## ')}><Heading2 size={16} /></button>
+            <button title="Bold (⌘B)" onClick={() => wrap('**')}><Bold size={16} /></button>
+            <button title="Highlight (⌘H)" onClick={() => wrap('==')}><Highlighter size={16} /></button>
+            <button title="Subscript, e.g. H~2~O" onClick={() => wrap('~', '~', '2')}><Subscript size={16} /></button>
+            <button title="Superscript, e.g. x^2^" onClick={() => wrap('^', '^', '2')}><Superscript size={16} /></button>
+            <button title="Bullet list" onClick={() => insertLine('- ')}><List size={16} /></button>
+            <button title="Table" onClick={() => insertLine('| Term | Meaning |\n| --- | --- |\n|  |  |\n')}><Table size={16} /></button>
             <span className="sheet-format-sep" />
-            <button className="sheet-format-text" title="Append this event’s wiki notes" onClick={importWiki}><BookOpen size={14} /> Import wiki</button>
+            <button className="sheet-format-text" title="Append this event’s wiki notes" onClick={importWiki}><BookOpen size={16} /> Import wiki</button>
           </div>
           <textarea
             ref={textRef}

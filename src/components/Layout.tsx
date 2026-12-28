@@ -1,76 +1,127 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  User, Settings, LogOut, Bell, CheckCircle2, Calendar, ClipboardList, ChevronDown, Menu, X,
+  User, Settings, LogOut, Bell, CheckCircle2, Calendar, ClipboardList, ChevronsUpDown, Menu, X,
   Search, Moon, Sun, BookOpen, Layers, FileText, Bookmark, HelpCircle, Info, Mail, HeartHandshake,
-  LayoutDashboard, PenTool, BarChart3, Users, Globe, PlusSquare, Handshake,
+  House, CircleHelp, ChartColumn, Users, Globe, SquarePen, Handshake, Zap, CalendarCheck, PanelLeft, Flag,
 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import BackgroundRenderer from './BackgroundRenderer';
 import CommandPalette from './CommandPalette';
-import Logo from './Logo';
+import Logo, { LogoMark } from './Logo';
+import PublicNav from './PublicNav';
+import PublicFooter from './PublicFooter';
 import { notificationService } from '../services/notificationService';
 import type { AppNotification } from '../services/notificationService';
+import { usePlanner } from '../lib/planner';
 import '../styles/layout.css';
 
-interface LayoutProps {
-  children: ReactNode;
-}
+interface NavItem { to: string; label: string; icon: LucideIcon; isNew?: boolean }
 
-interface NavItem { to: string; label: string; icon: typeof User; desc?: string }
-
-const PRIMARY: NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/practice', label: 'Practice', icon: PenTool },
-];
-
-const STUDY: NavItem[] = [
-  { to: '/wiki', label: 'Event Wiki', icon: BookOpen, desc: 'Rules, notes & reference for every event' },
-  { to: '/flashcards', label: 'Flashcards', icon: Layers, desc: 'Spaced-repetition decks from real questions' },
-  { to: '/cheatsheets', label: 'Cheat Sheets', icon: FileText, desc: 'Build print-ready note sheets' },
-  { to: '/bookmarks', label: 'Bookmarks', icon: Bookmark, desc: 'Questions you saved for later' },
-];
-
-const SECONDARY: NavItem[] = [
-  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { to: '/teams', label: 'Teams', icon: Users },
-  { to: '/community', label: 'Community', icon: Globe },
-  { to: '/create', label: 'Create', icon: PlusSquare },
+const GROUPS: { title?: string; items: NavItem[] }[] = [
+  {
+    items: [
+      { to: '/dashboard', label: 'Home', icon: House },
+      { to: '/practice', label: 'Question bank', icon: CircleHelp },
+      { to: '/rush', label: 'Question Rush', icon: Zap, isNew: true },
+      { to: '/planner', label: 'Study planner', icon: CalendarCheck, isNew: true },
+      { to: '/analytics', label: 'Analytics', icon: ChartColumn },
+    ],
+  },
+  {
+    title: 'Study',
+    items: [
+      { to: '/flashcards', label: 'Flashcards', icon: Layers },
+      { to: '/wiki', label: 'Event wiki', icon: BookOpen },
+      { to: '/cheatsheets', label: 'Cheat sheets', icon: FileText },
+      { to: '/bookmarks', label: 'Bookmarks', icon: Bookmark },
+    ],
+  },
+  {
+    title: 'Together',
+    items: [
+      { to: '/partner', label: 'Partner mode', icon: Handshake },
+      { to: '/teams', label: 'Teams', icon: Users },
+      { to: '/community', label: 'Community', icon: Globe },
+      { to: '/create', label: 'Create a test', icon: SquarePen },
+    ],
+  },
 ];
 
 const MORE: NavItem[] = [
-  { to: '/partner', label: 'Partner Mode', icon: Handshake },
-  { to: '/help', label: 'Help & FAQ', icon: HelpCircle },
+  { to: '/help', label: 'Help and FAQ', icon: HelpCircle },
   { to: '/about', label: 'About', icon: Info },
   { to: '/contact', label: 'Contact', icon: Mail },
   { to: '/join', label: 'Join the team', icon: HeartHandshake },
 ];
 
-/** Routes that should feel full-focus (no footer). */
+/** Full-focus routes: the sidebar folds to icons so the test has the room. */
 const FOCUS_ROUTES = ['/practice/test', '/test/', '/partner/'];
+const SIDE_KEY = 'sciolytics:sidebar';
 
-export default function Layout({ children }: LayoutProps) {
+export default function Layout({ children }: { children: ReactNode }) {
+  const { currentUser } = useAuth();
+  return currentUser ? <AppShell>{children}</AppShell> : <GuestShell>{children}</GuestShell>;
+}
+
+function useShortcuts(setPaletteOpen: (fn: (o: boolean) => boolean) => void, onEscape: () => void) {
+  const escRef = useRef(onEscape);
+  escRef.current = onEscape;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen(o => !o);
+      } else if (e.key === '/' && !typing) {
+        e.preventDefault();
+        setPaletteOpen(() => true);
+      } else if (e.key === 'Escape') escRef.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [setPaletteOpen]);
+}
+
+/** Visitors keep the public nav and footer on wiki, help and about pages. */
+function GuestShell({ children }: { children: ReactNode }) {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  useShortcuts(setPaletteOpen, () => {});
+  return (
+    <div className="guest">
+      <BackgroundRenderer />
+      <a href="#main" className="skip-link">Skip to content</a>
+      <PublicNav onSearch={() => setPaletteOpen(true)} />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <main id="main" className="guest-main">{children}</main>
+      <PublicFooter />
+    </div>
+  );
+}
+
+function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { currentUser, logout } = useAuth();
   const { isDark, toggleDark } = useTheme();
+  const { plan, daysLeft } = usePlanner();
 
-  const [openMenu, setOpenMenu] = useState<null | 'study' | 'user' | 'notifs'>(null);
+  const [openMenu, setOpenMenu] = useState<null | 'user' | 'notifs'>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-  const [scrolled, setScrolled] = useState(false);
+  const [folded, setFolded] = useState(() => {
+    try { return localStorage.getItem(SIDE_KEY) === 'folded'; } catch { return false; }
+  });
 
-  const navRef = useRef<HTMLElement>(null);
-  const syncedUidRef = useRef<string>('');
+  const shellRef = useRef<HTMLDivElement>(null);
+  const syncedUidRef = useRef('');
 
-  // Close menus on route change
-  useEffect(() => {
-    setOpenMenu(null);
-    setDrawerOpen(false);
-  }, [location.pathname]);
+  useEffect(() => { setOpenMenu(null); setDrawerOpen(false); }, [location.pathname]);
 
   // Real-time notifications + one-time team sync per session
   useEffect(() => {
@@ -88,56 +139,32 @@ export default function Layout({ children }: LayoutProps) {
     return () => unsubscribe();
   }, [currentUser]);
 
-  // Click outside closes dropdowns
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) setOpenMenu(null);
+      const t = e.target as HTMLElement;
+      if (!t.closest('.side-popover, [data-menu-trigger]')) setOpenMenu(null);
     };
     document.addEventListener('mousedown', onDown);
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
 
-  // ⌘K / Ctrl+K / "/" opens the command palette; Esc closes menus
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement;
-      const typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setPaletteOpen(o => !o);
-      } else if (e.key === '/' && !typing) {
-        e.preventDefault();
-        setPaletteOpen(true);
-      } else if (e.key === 'Escape') {
-        setOpenMenu(null);
-        setDrawerOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  useShortcuts(setPaletteOpen, () => { setOpenMenu(null); setDrawerOpen(false); });
 
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [drawerOpen]);
 
+  if (!currentUser) return null;
+
+  const toggleFold = () => setFolded(f => {
+    try { localStorage.setItem(SIDE_KEY, f ? 'open' : 'folded'); } catch { /* storage unavailable */ }
+    return !f;
+  });
+
   const unread = notifications.filter(n => !n.read).length;
 
-  const markAllRead = async () => {
-    if (!currentUser) return;
-    await notificationService.markAllRead(currentUser.uid);
-  };
-
   const handleNotifClick = async (notif: AppNotification) => {
-    if (!currentUser) return;
     if (!notif.read) await notificationService.markRead(currentUser.uid, notif.id);
     setOpenMenu(null);
     if (notif.teamId) navigate('/teams');
@@ -152,273 +179,140 @@ export default function Layout({ children }: LayoutProps) {
     }
   };
 
-  const displayName = currentUser?.displayName || currentUser?.email?.split('@')[0] || 'User';
-  const userInitials = currentUser?.displayName
+  const displayName = currentUser.displayName || currentUser.email?.split('@')[0] || 'User';
+  const initials = currentUser.displayName
     ? currentUser.displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
-    : currentUser?.email?.[0].toUpperCase() || 'U';
+    : currentUser.email?.[0].toUpperCase() || 'U';
+  const avatar = currentUser.photoURL
+    ? <img src={currentUser.photoURL} alt="" className="side-avatar" referrerPolicy="no-referrer" />
+    : <span className="side-avatar">{initials}</span>;
 
-  const getNotifIcon = (type: AppNotification['type']) => {
-    switch (type) {
-      case 'team': return <User size={15} />;
-      case 'assignment': return <ClipboardList size={15} />;
-      case 'event': return <Calendar size={15} />;
-      default: return <Bell size={15} />;
-    }
-  };
-
-  const notifTint: Record<string, string> = {
-    team: '#10b981', assignment: '#f59e0b', event: '#8b5cf6', system: '#3b82f6',
-  };
-
-  const studyActive = STUDY.some(s => location.pathname.startsWith(s.to));
   const isFocus = FOCUS_ROUTES.some(r => location.pathname.startsWith(r));
+  const isFolded = (folded || isFocus) && !drawerOpen;
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
-  const linkClass = ({ isActive }: { isActive: boolean }) => `nav-link${isActive ? ' active' : ''}`;
-
   return (
-    <div className="layout">
+    <div ref={shellRef} className={`shell${isFolded ? ' is-folded' : ''}`}>
       <BackgroundRenderer />
       <a href="#main" className="skip-link">Skip to content</a>
 
-      <header ref={navRef} className={`app-nav${scrolled ? ' is-scrolled' : ''}`}>
-        <div className="app-nav-inner">
-          <div className="nav-left">
-            <button
-              className="nav-icon-btn nav-burger"
-              aria-label="Open menu"
-              onClick={() => setDrawerOpen(true)}
-            >
-              <Menu size={20} />
-            </button>
-            <Link to={currentUser ? '/dashboard' : '/'} className="logo-container" aria-label="Sciolytics home">
-              <Logo size={30} />
-            </Link>
-          </div>
-
-          <nav className="nav-center" aria-label="Primary">
-            {currentUser ? (
-              <>
-                {PRIMARY.map(item => (
-                  <NavLink key={item.to} to={item.to} className={linkClass} end={item.to === '/practice'}>
-                    {item.label}
-                  </NavLink>
-                ))}
-                <div className="nav-dropdown">
-                  <button
-                    className={`nav-link${studyActive ? ' active' : ''}`}
-                    aria-expanded={openMenu === 'study'}
-                    onClick={() => setOpenMenu(openMenu === 'study' ? null : 'study')}
-                  >
-                    Study <ChevronDown size={14} className={`chev${openMenu === 'study' ? ' open' : ''}`} />
-                  </button>
-                  {openMenu === 'study' && (
-                    <div className="nav-popover nav-mega">
-                      {STUDY.map(item => (
-                        <Link key={item.to} to={item.to} className="mega-item">
-                          <span className="mega-icon"><item.icon size={17} /></span>
-                          <span>
-                            <span className="mega-title">{item.label}</span>
-                            <span className="mega-desc">{item.desc}</span>
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                {SECONDARY.map(item => (
-                  <NavLink key={item.to} to={item.to} className={linkClass}>
-                    {item.label}
-                  </NavLink>
-                ))}
-              </>
-            ) : (
-              <>
-                <NavLink to="/wiki" className={linkClass}>Event Wiki</NavLink>
-                <Link to="/#features" className="nav-link">Features</Link>
-                <Link to="/#faq" className="nav-link">FAQ</Link>
-                <NavLink to="/about" className={linkClass}>About</NavLink>
-              </>
-            )}
-          </nav>
-
-          <div className="nav-right">
-            <button className="nav-search" onClick={() => setPaletteOpen(true)} aria-label="Search (Command K)">
-              <Search size={15} />
-              <span className="nav-search-label">Search</span>
-              <span className="nav-search-kbd"><kbd className="ui-kbd">{isMac ? '⌘' : 'Ctrl'}</kbd><kbd className="ui-kbd">K</kbd></span>
-            </button>
-
-            <button
-              className="nav-icon-btn"
-              onClick={toggleDark}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={isDark ? 'Light mode' : 'Dark mode'}
-            >
-              {isDark ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-
-            {currentUser ? (
-              <>
-                <div className="nav-dropdown">
-                  <button
-                    className="nav-icon-btn"
-                    aria-label={`Notifications${unread ? ` (${unread} unread)` : ''}`}
-                    onClick={() => setOpenMenu(openMenu === 'notifs' ? null : 'notifs')}
-                  >
-                    <Bell size={18} />
-                    {unread > 0 && <span className="nav-badge">{unread > 9 ? '9+' : unread}</span>}
-                  </button>
-                  {openMenu === 'notifs' && (
-                    <div className="nav-popover nav-notifs align-right">
-                      <div className="notifs-head">
-                        <h3>Notifications</h3>
-                        {unread > 0 && <button onClick={markAllRead}>Mark all read</button>}
-                      </div>
-                      <div className="notifs-list">
-                        {notifications.length > 0 ? notifications.map(notif => (
-                          <button
-                            key={notif.id}
-                            className={`notif-item${notif.read ? '' : ' unread'}`}
-                            onClick={() => handleNotifClick(notif)}
-                          >
-                            <span className="notif-icon" style={{ color: notifTint[notif.type] ?? '#3b82f6', background: `color-mix(in srgb, ${notifTint[notif.type] ?? '#3b82f6'} 12%, transparent)` }}>
-                              {getNotifIcon(notif.type)}
-                            </span>
-                            <span className="notif-body">
-                              <span className="notif-title-row">
-                                <span className="notif-title">{notif.title}</span>
-                                <span className="notif-time">{notif.time}</span>
-                              </span>
-                              <span className="notif-msg">{notif.message}</span>
-                            </span>
-                          </button>
-                        )) : (
-                          <div className="notifs-empty">
-                            <CheckCircle2 size={28} />
-                            <span>You're all caught up</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="nav-dropdown">
-                  <button
-                    className="user-chip"
-                    aria-label="Account menu"
-                    aria-expanded={openMenu === 'user'}
-                    onClick={() => setOpenMenu(openMenu === 'user' ? null : 'user')}
-                  >
-                    {currentUser.photoURL ? (
-                      <img src={currentUser.photoURL} alt="" className="user-avatar-img" referrerPolicy="no-referrer" />
-                    ) : (
-                      <span className="user-avatar">{userInitials}</span>
-                    )}
-                    <ChevronDown size={14} className={`chev${openMenu === 'user' ? ' open' : ''}`} />
-                  </button>
-                  {openMenu === 'user' && (
-                    <div className="nav-popover nav-user align-right">
-                      <div className="user-card">
-                        <span className="user-card-name">{displayName}</span>
-                        <span className="user-card-email">{currentUser.email}</span>
-                      </div>
-                      <Link to="/profile" className="menu-item"><User size={16} />Profile</Link>
-                      <Link to="/settings" className="menu-item"><Settings size={16} />Settings</Link>
-                      <div className="menu-divider" />
-                      {MORE.map(item => (
-                        <Link key={item.to} to={item.to} className="menu-item"><item.icon size={16} />{item.label}</Link>
-                      ))}
-                      <div className="menu-divider" />
-                      <button className="menu-item danger" onClick={handleLogout}><LogOut size={16} />Log out</button>
-                    </div>
-                  )}
-                </div>
-              </>
-            ) : (
-              <Link to="/login" state={{ from: location.pathname }} className="ui-btn ui-btn-ink ui-btn-sm nav-signin">
-                Sign in
-              </Link>
-            )}
-          </div>
-        </div>
+      {/* Phone bar */}
+      <header className="phone-bar">
+        <button className="phone-btn" aria-label="Open menu" onClick={() => setDrawerOpen(true)}><Menu size={20} /></button>
+        <Link to="/dashboard" aria-label="Sciolytics home" className="phone-logo"><Logo size={28} /></Link>
+        <button className="phone-btn" aria-label="Search" onClick={() => setPaletteOpen(true)}><Search size={20} /></button>
       </header>
 
-      {/* Mobile drawer */}
-      {drawerOpen && (
-        <div className="drawer-backdrop" onClick={() => setDrawerOpen(false)}>
-          <aside className="drawer" onClick={e => e.stopPropagation()} aria-label="Menu">
-            <div className="drawer-head">
-              <Logo size={28} />
-              <button className="nav-icon-btn" aria-label="Close menu" onClick={() => setDrawerOpen(false)}>
-                <X size={20} />
-              </button>
-            </div>
-            <button className="drawer-search" onClick={() => { setDrawerOpen(false); setPaletteOpen(true); }}>
-              <Search size={16} /> Search events, pages, actions…
+      {drawerOpen && <div className="side-scrim" onClick={() => setDrawerOpen(false)} />}
+
+      <aside className={`side${drawerOpen ? ' is-open' : ''}`} aria-label="Main menu">
+        <div className="side-head">
+          <Link to="/dashboard" className="side-logo" aria-label="Sciolytics home">
+            {isFolded ? <LogoMark size={32} /> : <Logo size={30} />}
+          </Link>
+          {!isFocus && (
+            <button className="side-icon side-fold" onClick={toggleFold} aria-label={folded ? 'Expand menu' : 'Collapse menu'} title={folded ? 'Expand menu' : 'Collapse menu'}>
+              <PanelLeft size={18} />
             </button>
-            {currentUser ? (
-              <>
-                <DrawerGroup title="Train" items={[...PRIMARY, ...SECONDARY.slice(0, 1)]} />
-                <DrawerGroup title="Study" items={STUDY} />
-                <DrawerGroup title="Together" items={[...SECONDARY.slice(1), MORE[0]]} />
-                <DrawerGroup title="Sciolytics" items={MORE.slice(1)} />
-                <div className="drawer-foot">
-                  <Link to="/settings" className="menu-item"><Settings size={16} />Settings</Link>
-                  <button className="menu-item danger" onClick={handleLogout}><LogOut size={16} />Log out</button>
-                </div>
-              </>
-            ) : (
-              <>
-                <DrawerGroup title="Explore" items={[STUDY[0], ...MORE.slice(1)]} />
-                <div className="drawer-foot">
-                  <Link to="/login" className="ui-btn ui-btn-primary" style={{ width: '100%' }}>Sign in with Google</Link>
-                </div>
-              </>
-            )}
-          </aside>
+          )}
+          <button className="side-icon side-close" onClick={() => setDrawerOpen(false)} aria-label="Close menu"><X size={18} /></button>
         </div>
-      )}
+
+        <button className="side-search" onClick={() => { setDrawerOpen(false); setPaletteOpen(true); }} aria-label="Search">
+          <Search size={17} />
+          <span className="side-label">Search</span>
+          <span className="side-keys">{isMac ? '⌘' : 'Ctrl '}K</span>
+        </button>
+
+        <nav className="side-nav" aria-label="Primary">
+          {GROUPS.map((g, i) => (
+            <div key={i} className="side-group">
+              {g.title && <span className="side-title">{g.title}</span>}
+              {g.items.map(item => (
+                <NavLink key={item.to} to={item.to} data-tip={item.label} className={({ isActive }) => `side-link${isActive ? ' is-active' : ''}`}>
+                  <item.icon size={18} strokeWidth={2.1} />
+                  <span className="side-label">{item.label}</span>
+                  {item.isNew && <span className="side-new">New</span>}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className="side-foot">
+          {plan.testDate && daysLeft !== null && daysLeft >= 0 && (
+            <Link to="/planner" className="side-count" data-tip={`${daysLeft} days left`}>
+              <Flag size={16} />
+              <span className="side-label"><b>{daysLeft === 0 ? 'Today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'}`}</b> {daysLeft === 0 ? 'is' : 'to'} {plan.testName || 'tournament day'}</span>
+            </Link>
+          )}
+          <div className="side-tools">
+            <button className="side-icon" data-menu-trigger aria-label={`Notifications${unread ? ` (${unread} unread)` : ''}`} title="Notifications" onClick={() => setOpenMenu(openMenu === 'notifs' ? null : 'notifs')}>
+              <Bell size={18} />{unread > 0 && <span className="side-dot" />}
+            </button>
+            <button className="side-icon" onClick={toggleDark} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}>
+              {isDark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+            <Link to="/settings" className="side-icon" aria-label="Settings" title="Settings"><Settings size={18} /></Link>
+          </div>
+          <button className="side-user" data-menu-trigger aria-expanded={openMenu === 'user'} aria-label="Account menu" onClick={() => setOpenMenu(openMenu === 'user' ? null : 'user')}>
+            {avatar}
+            <span className="side-label side-user-name">{displayName}</span>
+            <ChevronsUpDown size={15} className="side-label" />
+          </button>
+        </div>
+
+        {openMenu === 'user' && (
+          <div className="side-popover">
+            <div className="user-card">
+              <span className="user-card-name">{displayName}</span>
+              <span className="user-card-email">{currentUser.email}</span>
+            </div>
+            <Link to="/profile" className="menu-item"><User size={17} />Profile</Link>
+            <Link to="/settings" className="menu-item"><Settings size={17} />Settings</Link>
+            <Link to="/upcoming" className="menu-item"><Calendar size={17} />Team calendar</Link>
+            <div className="menu-divider" />
+            {MORE.map(item => <Link key={item.to} to={item.to} className="menu-item"><item.icon size={17} />{item.label}</Link>)}
+            <div className="menu-divider" />
+            <button className="menu-item danger" onClick={handleLogout}><LogOut size={17} />Log out</button>
+          </div>
+        )}
+
+        {openMenu === 'notifs' && (
+          <div className="side-popover side-notifs">
+            <div className="notifs-head">
+              <h3>Notifications</h3>
+              {unread > 0 && <button onClick={() => notificationService.markAllRead(currentUser.uid)}>Mark all read</button>}
+            </div>
+            <div className="notifs-list">
+              {notifications.length > 0 ? notifications.map(n => (
+                <button key={n.id} className={`notif-item${n.read ? '' : ' unread'}`} onClick={() => handleNotifClick(n)}>
+                  <span className="notif-icon">{NOTIF_ICONS[n.type] ?? <Bell size={16} />}</span>
+                  <span className="notif-body">
+                    <span className="notif-title-row"><span className="notif-title">{n.title}</span><span className="notif-time">{n.time}</span></span>
+                    <span className="notif-msg">{n.message}</span>
+                  </span>
+                </button>
+              )) : (
+                <div className="notifs-empty"><CheckCircle2 size={26} /><span>You’re all caught up</span></div>
+              )}
+            </div>
+          </div>
+        )}
+      </aside>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
 
-      <main id="main" className="main-content">
-        {children}
-      </main>
-
-      {!isFocus && (
-        <footer className="app-footer">
-          <div className="app-footer-inner">
-            <span className="app-footer-brand">
-              <Logo size={20} />
-              <span className="ui-muted">© {new Date().getFullYear()}</span>
-            </span>
-            <nav className="app-footer-links" aria-label="Footer">
-              <Link to="/wiki">Wiki</Link>
-              <Link to="/help">Help</Link>
-              <Link to="/about">About</Link>
-              <Link to="/contact">Contact</Link>
-              <Link to="/join">Join us</Link>
-            </nav>
-            <span className="app-footer-note">Not affiliated with or endorsed by Science Olympiad, Inc.</span>
-          </div>
-        </footer>
-      )}
+      <div className="shell-body">
+        <main id="main" className="main-content">{children}</main>
+        {!isFocus && <p className="shell-note">Sciolytics is not affiliated with or endorsed by Science Olympiad, Inc.</p>}
+      </div>
     </div>
   );
 }
 
-function DrawerGroup({ title, items }: { title: string; items: NavItem[] }) {
-  return (
-    <div className="drawer-group">
-      <span className="drawer-group-title">{title}</span>
-      {items.map(item => (
-        <NavLink key={item.to} to={item.to} className={({ isActive }) => `drawer-link${isActive ? ' active' : ''}`}>
-          <item.icon size={18} />
-          {item.label}
-        </NavLink>
-      ))}
-    </div>
-  );
-}
+const NOTIF_ICONS: Partial<Record<AppNotification['type'], ReactNode>> = {
+  team: <Users size={16} />,
+  assignment: <ClipboardList size={16} />,
+  event: <Calendar size={16} />,
+};

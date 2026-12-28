@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, RotateCcw, Shuffle, PartyPopper, Layers, Settings2, Keyboard } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Shuffle, Settings2, Keyboard } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { questionService } from '../services/questionService';
 import { studyService, previewInterval, type CardState, type Rating } from '../services/studyService';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import { EVENTS, eventMeta } from '../lib/events';
 import type { Question } from '../data/questionBank';
+import Bunsen from '../components/Bunsen';
 import './Flashcards.css';
 
 const NEW_PER_SESSION = 20;
@@ -134,7 +135,7 @@ export default function FlashcardSession() {
   return (
     <div className="ui-page flash-session" style={{ ['--ev' as string]: meta.color }}>
       <div className="flash-bar">
-        <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => navigate('/flashcards')}><ArrowLeft size={15} /> Decks</button>
+        <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => navigate('/flashcards')}><ArrowLeft size={16} /> Decks</button>
         <div className="flash-bar-title">
           <span className="flash-bar-name">{deckName}</span>
           <span className="flash-bar-count ui-tnum">{Math.min(pos + (done ? 0 : 1), total)} / {total}</span>
@@ -166,7 +167,7 @@ export default function FlashcardSession() {
 
       {done ? (
         <div className="ui-card flash-done">
-          <div className="flash-done-icon">{total === 0 ? <Layers size={28} /> : <PartyPopper size={28} />}</div>
+          <Bunsen size={96} mood={total === 0 ? 'sleep' : 'cheer'} />
           <h2>{total === 0 ? (slug === 'mistakes' ? 'No mistakes to review' : 'Nothing due right now') : 'Session complete'}</h2>
           <p className="ui-muted">
             {total === 0
@@ -183,8 +184,8 @@ export default function FlashcardSession() {
             </div>
           )}
           <div className="flash-done-actions">
-            <button className="ui-btn ui-btn-primary" onClick={() => { setCram(true); setSeed(s => s + 1); }}><Shuffle size={15} /> Cram this deck</button>
-            {!cram && total > 0 && <button className="ui-btn ui-btn-outline" onClick={() => setSeed(s => s + 1)}><RotateCcw size={15} /> Study more</button>}
+            <button className="ui-btn ui-btn-ink" onClick={() => { setCram(true); setSeed(s => s + 1); }}><Shuffle size={16} /> Cram this deck</button>
+            {!cram && total > 0 && <button className="ui-btn ui-btn-outline" onClick={() => setSeed(s => s + 1)}><RotateCcw size={16} /> Study more</button>}
             <Link to="/flashcards" className="ui-btn ui-btn-ghost">All decks</Link>
           </div>
         </div>
@@ -199,7 +200,7 @@ export default function FlashcardSession() {
             >
               <div className="flash-face flash-front">
                 <div className="flash-face-top">
-                  <span className="flash-chip"><meta.icon size={13} /> {current.event}</span>
+                  <span className="flash-chip"><meta.icon size={16} /> {current.event}</span>
                   {current.subtopic && <span className="flash-sub">{current.subtopic}</span>}
                   {cards[current.id]?.missed && <span className="flash-missed">Missed</span>}
                 </div>
@@ -211,7 +212,7 @@ export default function FlashcardSession() {
                     </ol>
                   )}
                 </div>
-                <span className="flash-hint">Click or press <kbd className="ui-kbd">Space</kbd> to reveal</span>
+                <span className="flash-hint"><span className="only-keys">Click or press <kbd className="ui-kbd">Space</kbd> to reveal</span><span className="only-touch">Tap to reveal</span></span>
               </div>
               <div className="flash-face flash-back">
                 <div className="flash-face-top">
@@ -235,7 +236,7 @@ export default function FlashcardSession() {
               </button>
             ))}
           </div>
-          <p className="flash-keys"><Keyboard size={13} /> <kbd className="ui-kbd">Space</kbd> flip · <kbd className="ui-kbd">1</kbd>–<kbd className="ui-kbd">4</kbd> rate</p>
+          <p className="flash-keys"><Keyboard size={16} /> <kbd className="ui-kbd">Space</kbd> flip · <kbd className="ui-kbd">1</kbd>–<kbd className="ui-kbd">4</kbd> rate</p>
         </>
       )}
     </div>

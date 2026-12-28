@@ -1,0 +1,240 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Personality layer: the cast, marker underlines, stickers, subject cards
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* ── The cast ── */
+.cast { overflow: visible; display: block; flex-shrink: 0; }
+.cast-shadow { fill: rgba(10, 15, 40, 0.09); }
+:root[data-brightness="slightly-dark"] .cast-shadow,
+:root[data-brightness="dark"] .cast-shadow,
+:root[data-brightness="darker"] .cast-shadow { fill: rgba(0, 0, 0, 0.4); }
+
+.cast-eyes { transform-box: fill-box; transform-origin: center; animation: castBlink 5.4s infinite; }
+.mood-cheer .cast-eyes, .mood-sleep .cast-eyes { animation: none; }
+@keyframes castBlink { 0%, 95.5%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
+
+/* ── Marker underline ── */
+.scribble-u { position: relative; display: inline-block; white-space: nowrap; }
+
+.scribble-u > svg {
+  position: absolute;
+  left: -1%;
+  bottom: -0.1em;
+  width: 102%;
+  height: 0.2em;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.scribble-u path {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: scribbleDraw 0.9s 0.35s cubic-bezier(.6, .05, .25, 1) forwards;
+}
+
+@keyframes scribbleDraw { to { stroke-dashoffset: 0; } }
+
+/* ── Stickers ── */
+.sticker {
+  --st: #e5e8ff;
+  --st-line: #ccd2ff;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--st-size, 88px);
+  height: var(--st-size, 88px);
+  border-radius: 26%;
+  background: var(--st);
+  border: 2px solid var(--st-line);
+}
+
+.sticker > svg { width: 74%; height: 74%; overflow: visible; }
+
+/* ── Subject cards ── */
+.ev-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 122px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--ev);
+  color: #fff;
+  text-decoration: none;
+  text-align: left;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.ev-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--ev) 34%, color-mix(in srgb, var(--ev) 55%, transparent) 58%, transparent 80%);
+}
+
+.ev-card .ev-art {
+  position: absolute;
+  z-index: -2;
+  right: -6px;
+  top: 50%;
+  height: 128%;
+  width: auto;
+  transform: translateY(-50%);
+  transition: transform 0.5s var(--ease-out);
+}
+
+.ev-card:hover .ev-art { transform: translateY(-50%) scale(1.06) rotate(-2deg); }
+.ev-card:hover { filter: brightness(1.05); }
+
+.ev-name { font-size: 16px; font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; max-width: 72%; }
+.ev-meta { font-size: 13px; color: rgba(255, 255, 255, 0.92); margin-top: 3px; }
+
+.ev-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; }
+
+.ev-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 13px;
+  border-radius: 999px;
+  border: 0;
+  background: #fff;
+  color: #0a0a0a;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ev-pill:hover { background: #f1f1f1; }
+.ev-pill svg { transition: transform 0.2s var(--ease-out); }
+.ev-card:hover .ev-pill svg { transform: translateX(2px); }
+
+.ev-corner { position: absolute; top: 10px; right: 10px; z-index: 1; }
+
+.ev-round {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 10, 30, 0.28);
+  color: #fff;
+  text-decoration: none;
+}
+
+.ev-round:hover { background: rgba(10, 10, 30, 0.45); }
+.ev-round.is-on { background: #fff; color: #e5335f; }
+
+.ev-card.is-selected { box-shadow: 0 0 0 3px var(--canvas), 0 0 0 6px var(--ev); }
+.ev-card.is-dimmed { opacity: 0.5; }
+
+.ev-bar { width: 58%; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.3); margin-top: 10px; overflow: hidden; }
+.ev-bar > span { display: block; height: 100%; border-radius: inherit; background: #fff; }
+
+.ev-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 12px;
+}
+
+/* small square event glyph used in lists */
+.ev-glyph {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ev);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scribble-u path { stroke-dashoffset: 0; animation: none; }
+}
+
+/* ── Illustrated valley (footer, banner, sign-in) ──
+   Every tone is mixed from the active theme, then cooled toward night in dark modes. */
+.scene {
+  --night: 0%;
+  --night-ink: #0e1526;
+  --sc-sky: color-mix(in oklab, var(--bright) 42%, #fff);
+  display: block;
+  overflow: hidden;
+}
+
+:root[data-brightness="slightly-dark"] .scene { --night: 52%; }
+:root[data-brightness="dark"] .scene { --night: 64%; }
+:root[data-brightness="darker"] .scene { --night: 76%; }
+
+.sky-0 { stop-color: var(--canvas); }
+.sky-1 { stop-color: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 24%, #fff)); }
+.sky-2 { stop-color: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 50%, #fff)); }
+.scene-banner .sky-0 { stop-color: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 78%, var(--primary-color))); }
+.scene-banner .sky-1 { stop-color: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 66%, #fff)); }
+.scene-banner .sky-2 { stop-color: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 26%, #fff6e2)); }
+
+.sun-0 { stop-color: #fff3c4; stop-opacity: 0.9; }
+.sun-1 { stop-color: #fff3c4; stop-opacity: 0; }
+.sc-sun { fill: #ffe08a; }
+.sc-far { fill: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 62%, #e9f1ff)); }
+.sc-peak-shade { fill: var(--deep); opacity: 0.13; }
+.sc-snow { fill: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.55), #fff); }
+.sc-mist { fill: color-mix(in oklab, var(--night-ink) var(--night), #fff); opacity: 0.36; }
+.sc-mid { fill: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--accent-2) 42%, #a5dca0)); }
+.sc-near { fill: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--accent-2) 30%, #74c67b)); }
+.grass-0 { stop-color: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--accent-2) 20%, #57b266)); }
+.grass-1 { stop-color: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--accent-2) 20%, #3f9853)); }
+.sc-lake { fill: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--bright) 74%, #fff)); }
+.sc-stem { stroke: #2f7a42; stroke-width: 2.500; stroke-linecap: round; }
+.sc-pine-a > path:first-of-type { fill: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--deep) 30%, #3c9a5c)); stroke: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--deep) 30%, #3c9a5c)); }
+.sc-pine-b > path:first-of-type { fill: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--deep) 24%, #62b67c)); stroke: color-mix(in oklab, var(--night-ink) var(--night), color-mix(in oklab, var(--deep) 24%, #62b67c)); }
+.sc-pine-shade { fill: #0b3a2a; opacity: 0.14; }
+.sc-trunk { fill: #7a5636; }
+.sc-wall { fill: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.6), #f7f9fc); }
+.sc-wall-shade { fill: var(--deep); opacity: 0.16; }
+.sc-dome { fill: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.5), color-mix(in oklab, var(--primary-color) 74%, #fff)); }
+.sc-dome-shade { fill: var(--deep); opacity: 0.3; }
+.sc-cloud { fill: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.8), #fff); animation: cloudDrift 80s ease-in-out infinite alternate; }
+.sc-cloud-shade { fill: var(--bright); opacity: 0.16; }
+/* after dark the far range needs to stand off the sky, and the sun becomes a moon */
+:root[data-brightness="slightly-dark"] .scene-banner .sc-far,
+:root[data-brightness="dark"] .scene-banner .sc-far,
+:root[data-brightness="darker"] .scene-banner .sc-far,
+:root[data-brightness="slightly-dark"] .scene-footer .sc-far,
+:root[data-brightness="dark"] .scene-footer .sc-far,
+:root[data-brightness="darker"] .scene-footer .sc-far { fill: color-mix(in oklab, var(--night-ink) calc(var(--night) * 0.72), color-mix(in oklab, var(--bright) 70%, #e9f1ff)); }
+:root[data-brightness="slightly-dark"] .sc-sun,
+:root[data-brightness="dark"] .sc-sun,
+:root[data-brightness="darker"] .sc-sun { fill: #f3f0e2; }
+:root[data-brightness="slightly-dark"] .sun-0,
+:root[data-brightness="dark"] .sun-0,
+:root[data-brightness="darker"] .sun-0 { stop-opacity: 0.32; }
+
+@keyframes cloudDrift { from { transform: translateX(-34px); } to { transform: translateX(46px); } }
+
+.nsky-0 { stop-color: color-mix(in oklab, var(--deep) 46%, #070b1c); }
+.nsky-1 { stop-color: color-mix(in oklab, var(--deep) 76%, #101a3a); }
+.nsky-2 { stop-color: color-mix(in oklab, var(--bright) 56%, var(--deep)); }
+.n-far { fill: color-mix(in oklab, var(--bright) 34%, var(--deep)); }
+.scene-night .sc-snow { fill: color-mix(in oklab, var(--bright) 30%, #e9f2ff); opacity: 0.85; }
+.n-mid { fill: color-mix(in oklab, var(--accent-2) 26%, color-mix(in oklab, var(--deep) 78%, #14503f)); }
+.n-near { fill: color-mix(in oklab, var(--accent-2) 14%, color-mix(in oklab, var(--deep) 64%, #0f4a38)); }
+.n-front { fill: color-mix(in oklab, var(--deep) 56%, #07261f); }
+.scene-night .sc-pine-b > path:first-of-type { fill: color-mix(in oklab, var(--deep) 60%, #0b3a2c); stroke: color-mix(in oklab, var(--deep) 60%, #0b3a2c); }
+.sc-constellation { fill: none; stroke: #fff; stroke-width: 1.500; opacity: 0.45; stroke-dasharray: 2 6; stroke-linecap: round; }
+.sc-twinkle { animation: twinkle 3.6s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: 0.15; } }

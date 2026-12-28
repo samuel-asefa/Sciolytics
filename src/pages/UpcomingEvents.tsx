@@ -1,25 +1,26 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Home, Calendar, Settings, ChevronRight, ChevronLeft, Plus, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CalendarDays, ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
+import { PageHead } from '../components/PageHead';
+import { useToast } from '../components/Toast';
+import Bunsen from '../components/Bunsen';
+import './UpcomingEvents.css';
 import { useAuth } from '../contexts/AuthContext';
 import { firestoreService, type TeamEvent, type Team } from '../services/firestoreService';
 
 const EVENT_COLORS = [
-  { label: 'Blue',   value: '#2563eb' },
-  { label: 'Green',  value: '#16a34a' },
-  { label: 'Red',    value: '#dc2626' },
-  { label: 'Purple', value: '#9333ea' },
-  { label: 'Orange', value: '#ea580c' },
-  { label: 'Pink',   value: '#db2777' },
+  { label: 'Blue', value: '#1f78c8' },
+  { label: 'Green', value: '#1e8a4c' },
+  { label: 'Red', value: '#cf3535' },
+  { label: 'Purple', value: '#7a4fe0' },
+  { label: 'Orange', value: '#c7560b' },
+  { label: 'Pink', value: '#c92f7c' },
 ];
 
-function formatTimestamp(ts: string | null | undefined): string {
-  if (!ts) return '';
-  return new Date(ts).toLocaleString('default', { month: 'short', day: 'numeric', year: 'numeric' });
-}
+const longDate = (d: string) => new Date(`${d}T12:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
 export default function UpcomingEvents() {
-  const location = useLocation();
+  const toast = useToast();
   const { currentUser } = useAuth();
   const uid = currentUser?.uid ?? '';
 
@@ -35,7 +36,7 @@ export default function UpcomingEvents() {
   const [addDate, setAddDate] = useState('');
   const [addTitle, setAddTitle] = useState('');
   const [addDesc, setAddDesc] = useState('');
-  const [addColor, setAddColor] = useState('#2563eb');
+  const [addColor, setAddColor] = useState(EVENT_COLORS[0].value);
 
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
@@ -79,37 +80,38 @@ export default function UpcomingEvents() {
     days.push({ day: i, dateStr: `${y}-${String(m).padStart(2, '0')}-${String(i).padStart(2, '0')}`, isCurrentMonth: false, isToday: false });
   }
 
-  // figure out which row contains today (for week highlight)
-  const todayRowIndex = (() => {
-    const idx = days.findIndex(d => d.isToday);
-    if (idx === -1) return -1;
-    return Math.floor(idx / 7);
-  })();
-
   const eventsOnDate = (dateStr: string) => events.filter(e => e.date === dateStr);
 
   const navigateMonth = (dir: 'prev' | 'next') => {
     setCurrentDate(new Date(year, monthIdx + (dir === 'next' ? 1 : -1), 1));
   };
 
-  const handleAddEvent = async () => {
-    if (!activeTeam || !addTitle || !addDate) return;
-    const newEvent = await firestoreService.addTeamEvent(activeTeam.id, {
-      title: addTitle,
-      date: addDate,
-      description: addDesc,
-      color: addColor,
-      createdBy: uid,
-    });
-    setEvents(prev => [...prev, newEvent]);
-    setShowAddModal(false);
-    setAddTitle(''); setAddDesc(''); setAddDate(''); setAddColor('#2563eb');
+  const openAdd = (date: string) => { setAddDate(date); setShowAddModal(true); };
+
+  const handleAddEvent = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeTeam || !addTitle.trim() || !addDate) return;
+    try {
+      const created = await firestoreService.addTeamEvent(activeTeam.id, { title: addTitle.trim(), date: addDate, description: addDesc, color: addColor, createdBy: uid });
+      setEvents(prev => [...prev, created]);
+      setShowAddModal(false);
+      setAddTitle(''); setAddDesc('');
+      toast('Added to the team calendar');
+    } catch (err) {
+      console.error(err);
+      toast('Could not add that. You may not have permission on this team.', 'error');
+    }
   };
 
   const handleDeleteEvent = async (ev: TeamEvent) => {
     if (!activeTeam || !ev.id) return;
-    await firestoreService.deleteTeamEvent(activeTeam.id, ev.id);
-    setEvents(prev => prev.filter(e => e.id !== ev.id));
+    try {
+      await firestoreService.deleteTeamEvent(activeTeam.id, ev.id);
+      setEvents(prev => prev.filter(x => x.id !== ev.id));
+    } catch (err) {
+      console.error(err);
+      toast('Could not remove that. You may not have permission on this team.', 'error');
+    }
   };
 
   const upcomingEvents = [...events]
@@ -118,226 +120,81 @@ export default function UpcomingEvents() {
 
   const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+  const rows = selectedDay ? eventsOnDate(selectedDay) : upcomingEvents;
+  const list = (
+    <div className="cal-list">
+      {rows.map(ev => (
+        <article key={ev.id} className="cal-row" style={{ ['--ev' as string]: ev.color || 'var(--primary-color)' }}>
+          <span className="cal-date"><b className="ui-tnum">{Number(ev.date.slice(8))}</b>{new Date(`${ev.date}T12:00`).toLocaleDateString(undefined, { month: 'short' })}</span>
+          <span className="cal-row-main"><b>{ev.title}</b><span>{ev.description || longDate(ev.date)}</span></span>
+          <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => handleDeleteEvent(ev)} aria-label={`Remove ${ev.title}`}><Trash2 size={16} /></button>
+        </article>
+      ))}
+    </div>
+  );
+
   return (
-    <div className="teams-page">
-      {/* Sidebar */}
-      <div className="teams-sidebar">
-        <div className="sidebar-header">
-          <div className="logo-container">
-            <div className="logo-icon"></div>
-            <span className="logo-text">Sciolytics</span>
-          </div>
+    <div className="ui-page">
+      <PageHead
+        icon={CalendarDays}
+        title="Upcoming events"
+        actions={activeTeam && <button className="ui-btn ui-btn-ink" onClick={() => openAdd(selectedDay ?? todayStr)}><Plus size={16} /> Add event</button>}
+      >
+        {activeTeam ? `The shared calendar for ${activeTeam.name}.` : 'A calendar your whole team shares.'}
+      </PageHead>
+
+      {!activeTeam ? (
+        <div className="ui-empty cal-empty">
+          <Bunsen size={120} mood="think" />
+          <h3>You’re not on a team yet</h3>
+          <p>Join one with your captain’s code, or start your own. Tournaments and practices you add show up here for everyone.</p>
+          <Link to="/teams" className="ui-btn ui-btn-ink ui-btn-lg">Go to teams</Link>
         </div>
-
-        <nav className="sidebar-nav">
-          <Link to="/teams" className={location.pathname === '/teams' ? 'nav-item active' : 'nav-item'}>
-            <Home size={18} /> All Teams
-          </Link>
-          <Link to="/upcoming" className={location.pathname === '/upcoming' ? 'nav-item active' : 'nav-item'}>
-            <Calendar size={18} /> Upcoming <ChevronRight size={16} />
-          </Link>
-          <Link to="/teams" className="nav-item" onClick={() => {}}>
-            <Settings size={18} /> Settings
-          </Link>
-        </nav>
-
-        {teams.length > 0 && (
-          <div className="your-teams">
-            <h4>YOUR TEAMS</h4>
-            {teams.map(t => (
-              <div
-                key={t.id}
-                className={`team-card ${activeTeam?.id === t.id ? 'active' : ''}`}
-                onClick={() => setActiveTeam(t)}
-                style={{ cursor: 'pointer' }}
-              >
-                <Calendar size={18} />
-                <div>
-                  <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '140px' }}>{t.name}</div>
-                  <div className="team-division">Division {t.division}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Main */}
-      <div className="events-main">
-        <div className="events-header">
-          <h1>Upcoming Events</h1>
-
-          <div className="events-controls">
-            <div className="month-navigation">
-              <button onClick={() => navigateMonth('prev')} className="nav-arrow"><ChevronLeft size={20} /></button>
-              <span className="month-display">{month}</span>
-              <button onClick={() => navigateMonth('next')} className="nav-arrow"><ChevronRight size={20} /></button>
+      ) : (
+        <>
+          <div className="cal-bar">
+            <div className="cal-month">
+              <button className="ui-btn ui-btn-outline ui-btn-sm ui-btn-icon" onClick={() => navigateMonth('prev')} aria-label="Previous month"><ChevronLeft size={17} /></button>
+              <button className="ui-btn ui-btn-outline ui-btn-sm ui-btn-icon" onClick={() => navigateMonth('next')} aria-label="Next month"><ChevronRight size={17} /></button>
+              <h2>{month}</h2>
             </div>
+            {teams.length > 1 && <select className="ui-input cal-team" value={activeTeam.id} onChange={e => { setActiveTeam(teams.find(t => t.id === e.target.value) ?? null); setSelectedDay(null); }} aria-label="Team">{teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>}
+            <div className="ui-segment"><button className={viewMode === 'calendar' ? 'is-active' : ''} onClick={() => setViewMode('calendar')}>Month</button><button className={viewMode === 'list' ? 'is-active' : ''} onClick={() => { setViewMode('list'); setSelectedDay(null); }}>List</button></div>
+          </div>
 
-            <div className="view-toggle">
-              <button className={viewMode === 'calendar' ? 'view-btn active' : 'view-btn'} onClick={() => setViewMode('calendar')}>Calendar</button>
-              <button className={viewMode === 'list' ? 'view-btn active' : 'view-btn'} onClick={() => setViewMode('list')}>List</button>
+          {viewMode === 'calendar' && (
+            <div className="cal">
+              {weekDays.map(d => <span key={d} className="cal-dow">{d}</span>)}
+              {days.map((d, i) => {
+                const evs = eventsOnDate(d.dateStr);
+                return (
+                  <button key={i} className={`cal-day${d.isCurrentMonth ? '' : ' is-out'}${d.isToday ? ' is-today' : ''}${selectedDay === d.dateStr ? ' is-on' : ''}`} onClick={() => (evs.length ? setSelectedDay(selectedDay === d.dateStr ? null : d.dateStr) : openAdd(d.dateStr))} aria-label={`${longDate(d.dateStr)}, ${evs.length ? `${evs.length} event${evs.length === 1 ? '' : 's'}` : 'add an event'}`}>
+                    <b className="ui-tnum">{d.day}</b>
+                    {evs.slice(0, 2).map(ev => <span key={ev.id} style={{ background: ev.color || 'var(--primary-color)' }}>{ev.title}</span>)}
+                    {evs.length > 2 && <em>{evs.length - 2} more</em>}
+                  </button>
+                );
+              })}
             </div>
+          )}
 
-            <button className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-              onClick={() => { setShowAddModal(true); setAddDate(todayStr); }}>
-              <Plus size={18} /> Add Event
-            </button>
-          </div>
-        </div>
-
-        {!activeTeam && (
-          <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-            <p>Join or create a team to manage events.</p>
-            <Link to="/teams" className="btn-primary" style={{ display: 'inline-flex', marginTop: '12px' }}>Go to Teams</Link>
-          </div>
-        )}
-
-        {activeTeam && viewMode === 'calendar' && (
-          <div className="calendar-container">
-            <div className="calendar-grid">
-              <div className="calendar-header">
-                {weekDays.map(d => <div key={d} className="calendar-day-header">{d}</div>)}
-              </div>
-              <div className="calendar-days">
-                {days.map((date, idx) => {
-                  const rowIdx = Math.floor(idx / 7);
-                  const isCurrentWeekRow = rowIdx === todayRowIndex;
-                  const dayEvents = eventsOnDate(date.dateStr);
-                  return (
-                    <div
-                      key={idx}
-                      className={`calendar-day ${!date.isCurrentMonth ? 'other-month' : ''} ${date.isToday ? 'today' : ''}`}
-                      style={isCurrentWeekRow && !date.isToday ? { background: 'color-mix(in srgb, var(--primary-color) 4%, var(--bg-white))' } : undefined}
-                      onClick={() => { if (date.isCurrentMonth) { setSelectedDay(selectedDay === date.dateStr ? null : date.dateStr); } }}
-                    >
-                      <span className={`day-number ${date.isToday ? 'today-number' : ''}`}>{date.day}</span>
-                      {date.isCurrentMonth && (
-                        <button
-                          className="add-event-btn"
-                          onClick={e => { e.stopPropagation(); setShowAddModal(true); setAddDate(date.dateStr); }}
-                        >+</button>
-                      )}
-                      <div className="day-events">
-                        {dayEvents.slice(0, 3).map(ev => (
-                          <div key={ev.id} className="cal-event-pill" style={{ background: ev.color || 'var(--primary-color)' }}>
-                            <span>{ev.title}</span>
-                          </div>
-                        ))}
-                        {dayEvents.length > 3 && <div className="cal-event-more">+{dayEvents.length - 3} more</div>}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {activeTeam && viewMode === 'list' && (
-          <div style={{ padding: '24px' }}>
-            {upcomingEvents.length === 0 ? (
-              <p style={{ color: 'var(--text-secondary)', textAlign: 'center', padding: '3rem' }}>No upcoming events. Add one above!</p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {upcomingEvents.map(ev => (
-                  <div key={ev.id} style={{ background: 'var(--bg-white)', padding: '16px 20px', borderRadius: '12px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: ev.color || 'var(--primary-color)', flexShrink: 0 }} />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 600 }}>{ev.title}</div>
-                      {ev.description && <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{ev.description}</div>}
-                    </div>
-                    <div style={{ fontSize: '13px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{formatTimestamp(ev.date)}</div>
-                    <button onClick={() => handleDeleteEvent(ev)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)', padding: '4px' }}>
-                      <X size={16} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Popup for selected day events */}
-        {selectedDay && eventsOnDate(selectedDay).length > 0 && (
-          <div style={{ position: 'fixed', bottom: '24px', right: '24px', background: 'var(--bg-white)', border: '1px solid var(--border-color)', borderRadius: '16px', padding: '20px', width: '280px', boxShadow: '0 8px 32px rgba(0,0,0,0.12)', zIndex: 100 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <strong>{formatTimestamp(selectedDay)}</strong>
-              <button onClick={() => setSelectedDay(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={16} /></button>
-            </div>
-            {eventsOnDate(selectedDay).map(ev => (
-              <div key={ev.id} style={{ padding: '10px', borderRadius: '8px', borderLeft: `4px solid ${ev.color || 'var(--primary-color)'}`, background: 'var(--bg-gray)', marginBottom: '8px' }}>
-                <div style={{ fontWeight: 600 }}>{ev.title}</div>
-                {ev.description && <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{ev.description}</div>}
-                <button onClick={() => handleDeleteEvent(ev)} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: '11px', color: '#ef4444', marginTop: '4px' }}>Remove</button>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Add Event Modal */}
-      {showAddModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200 }}>
-          <div style={{ background: 'var(--bg-white)', borderRadius: '20px', padding: '32px', width: '420px', boxShadow: '0 20px 60px rgba(0,0,0,0.2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <h2 style={{ margin: 0 }}>New Event</h2>
-              <button onClick={() => setShowAddModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={22} /></button>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <input type="text" placeholder="Event title" value={addTitle} onChange={e => setAddTitle(e.target.value)}
-                style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)', fontSize: '15px' }} />
-              <input type="date" value={addDate} onChange={e => setAddDate(e.target.value)}
-                style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }} />
-              <textarea placeholder="Description (optional)" value={addDesc} onChange={e => setAddDesc(e.target.value)}
-                style={{ padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)', minHeight: '80px', fontFamily: 'inherit', resize: 'vertical' }} />
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: 600, marginBottom: '8px', color: 'var(--text-secondary)' }}>COLOR</div>
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                  {EVENT_COLORS.map(c => (
-                    <button key={c.value} onClick={() => setAddColor(c.value)}
-                      style={{ width: '32px', height: '32px', borderRadius: '50%', background: c.value, border: addColor === c.value ? '3px solid var(--text-primary)' : '3px solid transparent', cursor: 'pointer' }}
-                      title={c.label} />
-                  ))}
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-                <button className="btn-primary" onClick={handleAddEvent} style={{ flex: 1 }}>Save Event</button>
-                <button className="btn-secondary" onClick={() => setShowAddModal(false)}>Cancel</button>
-              </div>
-            </div>
-          </div>
-        </div>
+          <div className="section-head cal-head"><h2>{selectedDay ? longDate(selectedDay) : 'Coming up'}</h2>{selectedDay && <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => setSelectedDay(null)}>Show all</button>}</div>
+          {rows.length ? list : <p className="ui-muted">Nothing scheduled. Pick a day to add the first event.</p>}
+        </>
       )}
 
-      <style>{`
-        .today { background: color-mix(in srgb, var(--primary-color) 8%, var(--bg-white)) !important; }
-        .today-number {
-          background: var(--primary-color);
-          color: white;
-          border-radius: 50%;
-          width: 26px;
-          height: 26px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: 700;
-        }
-        .day-events { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
-        .cal-event-pill {
-          font-size: 10px;
-          color: white;
-          padding: 2px 6px;
-          border-radius: 4px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-          cursor: pointer;
-        }
-        .cal-event-more { font-size: 10px; color: var(--text-secondary); padding: 2px 4px; }
-        .calendar-day { cursor: pointer; }
-        .calendar-day:hover { background: var(--bg-gray) !important; }
-      `}</style>
+      {showAddModal && (
+        <div className="ui-modal-backdrop" onMouseDown={() => setShowAddModal(false)}>
+          <form className="ui-modal cal-modal" onMouseDown={e => e.stopPropagation()} onSubmit={handleAddEvent} role="dialog" aria-label="Add event">
+            <div className="cal-modal-head"><h3>Add event</h3><button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => setShowAddModal(false)} aria-label="Close"><X size={17} /></button></div>
+            <label><span className="ui-label">Name</span><input className="ui-input" autoFocus required value={addTitle} onChange={e => setAddTitle(e.target.value)} placeholder="Regionals, build night, practice test" /></label>
+            <label><span className="ui-label">Date</span><input className="ui-input" type="date" required value={addDate} onChange={e => setAddDate(e.target.value)} /></label>
+            <label><span className="ui-label">Details <span className="ui-muted">(optional)</span></span><textarea className="ui-input" rows={3} value={addDesc} onChange={e => setAddDesc(e.target.value)} /></label>
+            <div className="cal-colors" role="radiogroup" aria-label="Color">{EVENT_COLORS.map(c => <button type="button" key={c.value} role="radio" aria-checked={addColor === c.value} aria-label={c.label} className={addColor === c.value ? 'is-on' : ''} style={{ background: c.value }} onClick={() => setAddColor(c.value)} />)}</div>
+            <button className="ui-btn ui-btn-ink ui-btn-lg">Add event</button>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

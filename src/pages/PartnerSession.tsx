@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
-  Copy, Check, Users, Play, Flag, Clock, ArrowLeft, ArrowRight, Loader2, LogOut, Crown, Send, AlertTriangle,
+  Copy, Check, Play, Flag, Clock, ArrowLeft, ArrowRight, Loader2, LogOut, Crown, Send,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
@@ -16,6 +16,7 @@ import type { Question } from '../data/questionBank';
 import { eventMeta } from '../lib/events';
 import '../styles/test-runner.css';
 import './Partner.css';
+import Bunsen from '../components/Bunsen';
 
 const PALETTE = ['#1f6feb', '#ec4899', '#10b981'];
 
@@ -138,7 +139,7 @@ export default function PartnerSession() {
     return (
       <div className="ui-page">
         <div className="ui-card ui-empty">
-          <div className="ui-empty-icon"><AlertTriangle size={22} /></div>
+          <Bunsen size={84} mood="think" />
           <h3>{error}</h3>
           <Link to="/partner" className="ui-btn ui-btn-outline">Back to Partner Mode</Link>
         </div>
@@ -152,7 +153,7 @@ export default function PartnerSession() {
     return (
       <div className="ui-page">
         <div className="ui-card ui-empty">
-          <div className="ui-empty-icon"><Users size={22} /></div>
+          <Bunsen size={84} mood="think" />
           <h3>No session with code {code}</h3>
           <p>Double-check the code with your partner.</p>
           <Link to="/partner" className="ui-btn ui-btn-outline">Back</Link>
@@ -183,31 +184,31 @@ export default function PartnerSession() {
     return (
       <div className="ui-page partner-lobby" style={{ ['--ev' as string]: meta.color }}>
         <div className="ui-card lobby-card">
-          <span className="ui-eyebrow"><meta.icon size={13} /> {session.title}</span>
+          <span className="ui-eyebrow"><meta.icon size={16} /> {session.title}</span>
           <h1>Waiting room</h1>
           <p className="ui-muted">Share this code or link with your partner. {questions.length} questions{session.timeLimitSec ? ` · ${Math.round(session.timeLimitSec / 60)} min` : ' · untimed'}.</p>
           <div className="lobby-code" aria-label={`Session code ${code}`}>
             {code.split('').map((c, i) => <span key={i}>{c}</span>)}
           </div>
-          <button className="ui-btn ui-btn-outline" onClick={copy}>{copied ? <><Check size={15} /> Copied</> : <><Copy size={15} /> Copy invite link</>}</button>
+          <button className="ui-btn ui-btn-outline" onClick={copy}>{copied ? <><Check size={16} /> Copied</> : <><Copy size={16} /> Copy invite link</>}</button>
 
           <div className="lobby-people">
             {participants.map(p => (
               <div key={p.id} className="lobby-person">
                 <span className="lobby-avatar" style={{ background: p.color }}>{p.photo ? <img src={p.photo} alt="" referrerPolicy="no-referrer" /> : p.name.slice(0, 1).toUpperCase()}</span>
                 <span>{p.id === uid ? `${p.name} (you)` : p.name}</span>
-                {p.id === session.hostId && <Crown size={13} className="lobby-crown" />}
+                {p.id === session.hostId && <Crown size={16} className="lobby-crown" />}
               </div>
             ))}
             {participants.length < 2 && (
-              <div className="lobby-person is-waiting"><span className="lobby-avatar"><Loader2 size={14} className="spin" /></span><span>Waiting for partner…</span></div>
+              <div className="lobby-person is-waiting"><span className="lobby-avatar"><Loader2 size={16} className="spin" /></span><span>Waiting for your partner</span></div>
             )}
           </div>
 
           <div className="lobby-actions">
-            <button className="ui-btn ui-btn-ghost" onClick={leave}><LogOut size={15} /> Leave</button>
+            <button className="ui-btn ui-btn-ghost" onClick={leave}><LogOut size={16} /> Leave</button>
             {isHost ? (
-              <button className="ui-btn ui-btn-primary ui-btn-lg" onClick={() => partnerService.start(code)}>
+              <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={() => partnerService.start(code)}>
                 <Play size={16} /> {participants.length < 2 ? 'Start solo' : 'Start test'}
               </button>
             ) : (
@@ -227,7 +228,7 @@ export default function PartnerSession() {
     return (
       <div className="ui-page partner-lobby" style={{ ['--ev' as string]: meta.color }}>
         <div className="ui-card lobby-card">
-          <span className="ui-eyebrow"><meta.icon size={13} /> {session.title}</span>
+          <span className="ui-eyebrow"><meta.icon size={16} /> {session.title}</span>
           <h1>{correct} / {questions.length}</h1>
           <p className="ui-muted">Team score{answered < questions.length ? ` · ${questions.length - answered} left blank` : ''}. Submitted by {nameOf(session.finishedBy)}.</p>
           <div className="lobby-split">
@@ -244,8 +245,8 @@ export default function PartnerSession() {
           </div>
           <div className="lobby-actions">
             <Link to="/partner" className="ui-btn ui-btn-ghost">New session</Link>
-            <button className="ui-btn ui-btn-primary" onClick={() => navigate('/practice/results', { state: { review, title: `Partner · ${session.title}`, source: 'partner' } })}>
-              Review answers <ArrowRight size={15} />
+            <button className="ui-btn ui-btn-ink" onClick={() => navigate('/practice/results', { state: { review, title: `Partner · ${session.title}`, source: 'partner' } })}>
+              Review answers <ArrowRight size={16} />
             </button>
           </div>
         </div>
@@ -276,7 +277,7 @@ export default function PartnerSession() {
     <div className="ui-page partner-live" style={{ ['--ev' as string]: meta.color }}>
       <div className="live-bar">
         <div className="live-bar-left">
-          <span className="runner-event-icon"><meta.icon size={17} /></span>
+          <span className="ev-glyph"><meta.icon size={19} /></span>
           <div>
             <span className="live-title">{session.title}</span>
             <span className="live-sub"><span className="live-dot" /> Live · {code} · {answeredCount}/{questions.length} answered</span>
@@ -291,14 +292,14 @@ export default function PartnerSession() {
           ))}
         </div>
         <div className="live-bar-right">
-          {remaining !== null && <span className={`runner-timer ui-tnum${remaining <= 60 ? ' is-low' : ''}`}><Clock size={15} /> {fmt(remaining)}</span>}
+          {remaining !== null && <span className={`live-timer ui-tnum${remaining <= 60 ? ' is-low' : ''}`}><Clock size={16} /> {fmt(remaining)}</span>}
           <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={() => setConfirmSubmit(true)} disabled={grading}>
-            {grading ? <><Loader2 size={14} className="spin" /> Grading…</> : <><Send size={14} /> Submit</>}
+            {grading ? <><Loader2 size={16} className="spin" /> Grading…</> : <><Send size={16} /> Submit</>}
           </button>
         </div>
       </div>
 
-      <div className="runner-nav live-nav">
+      <div className="live-nav">
         {questions.map((_, i) => {
           const a = session.answers?.[i];
           const here = participants.filter(p => p.current === i && p.id !== uid);
@@ -316,19 +317,18 @@ export default function PartnerSession() {
         })}
       </div>
 
-      <article className="ui-card runner-card" key={index}>
-        <div className="runner-q-head">
+      <article className="runner-sheet" key={index}>
+        <div className="live-q-head">
           <div className="runner-tags">
-            <span className="ui-chip ui-chip-primary">{q.type === 'MCQ' ? 'Multiple choice' : 'Free response'}</span>
-            <span className="ui-chip">{q.difficulty}</span>
-            {q.subtopic && <span className="ui-chip">{q.subtopic}</span>}
+            <span className={`ui-chip ${q.difficulty === 'Hard' ? 'ui-chip-danger' : q.difficulty === 'Easy' ? 'ui-chip-success' : 'ui-chip-warning'}`}>{q.difficulty}</span>
+            {q.subtopic && <span className="ui-chip ui-chip-event">{q.subtopic}</span>}
           </div>
           <button
             className={`live-flag${flaggedBy ? ' is-on' : ''}`}
             onClick={() => partnerService.flag(code, uid, index, !flaggedBy)}
             title={flaggedBy ? `Flagged by ${nameOf(flaggedBy)}` : 'Flag for your partner'}
           >
-            <Flag size={15} fill={flaggedBy ? 'currentColor' : 'none'} /> {flaggedBy ? `Flagged by ${nameOf(flaggedBy)}` : 'Flag'}
+            <Flag size={16} fill={flaggedBy ? 'currentColor' : 'none'} /> {flaggedBy ? `Flagged by ${nameOf(flaggedBy)}` : 'Flag'}
           </button>
         </div>
 
@@ -362,10 +362,10 @@ export default function PartnerSession() {
           />
         )}
 
-        <div className="runner-actions">
+        <div className="live-actions">
           <button className="ui-btn ui-btn-ghost" onClick={() => go(index - 1)} disabled={index === 0}><ArrowLeft size={16} /> Previous</button>
           <button className="ui-btn ui-btn-primary" onClick={() => (index < questions.length - 1 ? go(index + 1) : setConfirmSubmit(true))}>
-            {index < questions.length - 1 ? <>Next <ArrowRight size={16} /></> : <>Submit <Send size={15} /></>}
+            {index < questions.length - 1 ? <>Next <ArrowRight size={16} /></> : <>Submit <Send size={16} /></>}
           </button>
         </div>
       </article>
@@ -377,7 +377,7 @@ export default function PartnerSession() {
             <p>{answeredCount} of {questions.length} answered. This ends the test for everyone in the session.</p>
             <div className="runner-confirm-actions">
               <button className="ui-btn ui-btn-ghost" onClick={() => setConfirmSubmit(false)}>Keep working</button>
-              <button className="ui-btn ui-btn-primary" onClick={submit}><Send size={15} /> Submit &amp; grade</button>
+              <button className="ui-btn ui-btn-ink" onClick={submit}><Send size={16} /> Submit &amp; grade</button>
             </div>
           </div>
         </div>
@@ -410,7 +410,7 @@ function FrqBox({ value, by, color, onSave }: { value: string; by: string | null
         onFocus={() => setFocused(true)}
         onBlur={() => { setFocused(false); onSave(draft.trim()).catch(() => {}); }}
         onChange={e => change(e.target.value)}
-        placeholder="Write your team’s answer… (syncs automatically)"
+        placeholder="Write your team’s answer. It saves as you type"
       />
       {by && <span className="live-by" style={{ color, marginTop: 6, display: 'inline-block' }}>Last edited by {by}</span>}
     </div>

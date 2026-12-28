@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { FileQuestion } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
 import { firestoreService, type CustomTest } from '../services/firestoreService';
 import { useToast } from '../components/Toast';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import TestRunner, { type ReviewItem } from '../components/TestRunner';
+import Bunsen from '../components/Bunsen';
 
 export default function TakeTest() {
   const { testId } = useParams();
@@ -43,7 +43,7 @@ export default function TakeTest() {
     return (
       <div className="ui-page">
         <div className="ui-empty">
-          <div className="ui-empty-icon"><FileQuestion size={24} /></div>
+          <Bunsen size={84} mood="think" />
           <h3>This test has no questions yet</h3>
           <button className="ui-btn ui-btn-outline" onClick={() => navigate(-1)}>Go back</button>
         </div>
@@ -57,7 +57,7 @@ export default function TakeTest() {
     return (
       <div className="ui-page" style={{ maxWidth: 640 }}>
         <div className="ui-card ui-card-pad take-intro">
-          <span className="ui-eyebrow">Custom test</span>
+          <Bunsen size={88} />
           <h1 style={{ fontSize: 28, margin: '10px 0 8px' }}>{test.title || 'Untitled test'}</h1>
           {test.description && <p className="ui-muted" style={{ whiteSpace: 'pre-wrap' }}>{test.description}</p>}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '18px 0 22px' }}>
@@ -67,7 +67,7 @@ export default function TakeTest() {
             {events.slice(0, 3).map(e => <span key={e} className="ui-chip">{e}</span>)}
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button className="ui-btn ui-btn-primary ui-btn-lg" onClick={() => setStarted(true)}>Start test</button>
+            <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={() => setStarted(true)}>Start test</button>
             <button className="ui-btn ui-btn-ghost ui-btn-lg" onClick={() => navigate(-1)}>Back</button>
           </div>
         </div>

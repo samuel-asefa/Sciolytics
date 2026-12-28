@@ -6,12 +6,15 @@ import ProtectedRoute from './components/ProtectedRoute';
 import PageLoadingScreen from './components/PageLoadingScreen';
 import { ToastProvider } from './components/Toast';
 import { useAuth } from './contexts/AuthContext';
-import './App.css';
-import './styles/polish.css';
+import './styles/personality.css';
+import './styles/kit.css';
 
 // Route-level code splitting keeps the landing page light — the 700 KB
 // question bank only loads once someone actually practices.
 const Landing = lazy(() => import('./pages/Landing'));
+const Login = lazy(() => import('./pages/Login'));
+const Planner = lazy(() => import('./pages/Planner'));
+const Rush = lazy(() => import('./pages/Rush'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Practice = lazy(() => import('./pages/Practice'));
 const PracticeTest = lazy(() => import('./pages/PracticeTest'));
@@ -42,8 +45,10 @@ const PartnerSession = lazy(() => import('./pages/PartnerSession'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 const PAGE_TITLES: Record<string, string> = {
-  '/dashboard': 'Dashboard',
-  '/practice': 'Practice',
+  '/dashboard': 'Home',
+  '/practice': 'Question bank',
+  '/rush': 'Question Rush',
+  '/planner': 'Study planner',
   '/practice/test': 'Practice test',
   '/practice/results': 'Results',
   '/analytics': 'Analytics',
@@ -51,14 +56,15 @@ const PAGE_TITLES: Record<string, string> = {
   '/create': 'Create',
   '/community': 'Community tests',
   '/upcoming': 'Upcoming events',
+  '/load-test': 'Open a shared test',
   '/profile': 'Profile',
   '/settings': 'Settings',
   '/bookmarks': 'Bookmarks',
-  '/wiki': 'Event Wiki',
+  '/wiki': 'Event wiki',
   '/flashcards': 'Flashcards',
   '/cheatsheets': 'Cheat sheets',
   '/partner': 'Partner mode',
-  '/help': 'Help & FAQ',
+  '/help': 'Help and FAQ',
   '/about': 'About',
   '/contact': 'Contact',
   '/join': 'Join us',
@@ -86,15 +92,15 @@ function RouteEffects() {
   return null;
 }
 
-/** Landing for visitors; signed-in users go straight to their dashboard. */
-function Home() {
+/** Landing or sign-in for visitors; signed-in users go straight to their dashboard. */
+function Home({ login = false }: { login?: boolean }) {
   const { currentUser } = useAuth();
   const location = useLocation();
   if (currentUser) {
     const from = (location.state as { from?: string } | null)?.from;
     return <Navigate to={from && from !== '/login' ? from : '/dashboard'} replace />;
   }
-  return <Landing />;
+  return login ? <Login /> : <Landing />;
 }
 
 const P = ({ children }: { children: ReactNode }) => <ProtectedRoute>{children}</ProtectedRoute>;
@@ -107,7 +113,7 @@ function App() {
         <Suspense fallback={<PageLoadingScreen loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/login" element={<Home />} />
+            <Route path="/login" element={<Home login />} />
             <Route
               path="/*"
               element={
@@ -127,6 +133,8 @@ function App() {
                       <Route path="/practice" element={<P><Practice /></P>} />
                       <Route path="/practice/test" element={<P><PracticeTest /></P>} />
                       <Route path="/practice/results" element={<P><PracticeResults /></P>} />
+                      <Route path="/rush" element={<P><Rush /></P>} />
+                      <Route path="/planner" element={<P><Planner /></P>} />
                       <Route path="/analytics" element={<P><Analytics /></P>} />
                       <Route path="/teams" element={<P><Teams /></P>} />
                       <Route path="/create" element={<P><CreateDashboard /></P>} />

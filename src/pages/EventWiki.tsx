@@ -306,7 +306,7 @@ export default function EventWiki() {
     }}>
       {/* Hero */}
       <header className="wiki-hero">
-        <Link to="/wiki" className="wiki-breadcrumb-link"><ChevronLeft size={15} /> Event Wiki</Link>
+        <Link to="/wiki" className="wiki-breadcrumb-link"><ChevronLeft size={16} /> Event Wiki</Link>
         <div className="wiki-hero-row">
           {Icon && <span className="wiki-hero-icon"><Icon size={26} /></span>}
           <div className="wiki-hero-text">
@@ -323,12 +323,12 @@ export default function EventWiki() {
         <div className="wiki-hero-actions">
           {currentUser ? (
             <>
-              <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={() => navigate('/practice', { state: { selectedEvent: data.name } })}><PenTool size={14} /> Practice</button>
-              {meta && meta.kind !== 'Build' && <Link to={`/flashcards/${meta.slug}`} className="ui-btn ui-btn-outline ui-btn-sm"><Layers size={14} /> Flashcards</Link>}
-              <span className="wiki-hint"><Highlighter size={13} /> Select any text to highlight or annotate</span>
+              <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={() => navigate('/practice', { state: { selectedEvent: data.name } })}><PenTool size={16} /> Practice</button>
+              {meta && meta.kind !== 'Build' && <Link to={`/flashcards/${meta.slug}`} className="ui-btn ui-btn-outline ui-btn-sm"><Layers size={16} /> Flashcards</Link>}
+              <span className="wiki-hint"><Highlighter size={16} /> Select any text to highlight or annotate</span>
             </>
           ) : (
-            <Link to="/login" state={{ from: `/wiki/${eventId}` }} className="ui-btn ui-btn-ink ui-btn-sm"><LogIn size={14} /> Sign in to practice &amp; take notes</Link>
+            <Link to="/login" state={{ from: `/wiki/${eventId}` }} className="ui-btn ui-btn-ink ui-btn-sm"><LogIn size={16} /> Sign in to practice &amp; take notes</Link>
           )}
         </div>
       </header>
@@ -397,7 +397,7 @@ export default function EventWiki() {
           {currentUser && (
             <div className="wiki-notes">
               <div className="wiki-notes-head">
-                <span><Highlighter size={14} /> My notes</span>
+                <span><Highlighter size={16} /> My notes</span>
                 <b className="ui-tnum">{highlights.length}</b>
               </div>
               {highlights.length === 0 ? (
@@ -420,7 +420,7 @@ export default function EventWiki() {
                       </li>
                     ))}
                   </ul>
-                  <button className="ui-btn ui-btn-soft ui-btn-sm" style={{ width: '100%' }} onClick={exportToSheet}><FileText size={14} /> Turn into cheat sheet</button>
+                  <button className="ui-btn ui-btn-soft ui-btn-sm" style={{ width: '100%' }} onClick={exportToSheet}><FileText size={16} /> Turn into cheat sheet</button>
                 </>
               )}
             </div>
@@ -434,14 +434,14 @@ export default function EventWiki() {
           {!selection.text ? (
             <span className="wiki-sel-msg">Select within one paragraph to highlight</span>
           ) : !currentUser ? (
-            <Link to="/login" state={{ from: `/wiki/${eventId}` }} className="wiki-sel-msg"><LogIn size={13} /> Sign in to highlight</Link>
+            <Link to="/login" state={{ from: `/wiki/${eventId}` }} className="wiki-sel-msg"><LogIn size={16} /> Sign in to highlight</Link>
           ) : (
             <>
               {COLORS.map(c => (
                 <button key={c} className={`wiki-swatch sw-${c}`} aria-label={`Highlight ${c}`} onClick={() => addHighlight(c)} />
               ))}
               <span className="wiki-sel-sep" />
-              <button className="wiki-sel-note" onClick={() => addHighlight('yellow', true)}><StickyNote size={14} /> Note</button>
+              <button className="wiki-sel-note" onClick={() => addHighlight('yellow', true)}><StickyNote size={16} /> Note</button>
             </>
           )}
         </div>
@@ -456,21 +456,21 @@ export default function EventWiki() {
                 <button key={c} className={`wiki-swatch sw-${c}${editing.h.color === c ? ' is-on' : ''}`} aria-label={`Color ${c}`} onClick={() => recolor(c)} />
               ))}
             </div>
-            <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => removeHighlight(editing.h.id)} title="Delete highlight"><Trash2 size={14} /></button>
-            <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => setEditing(null)} aria-label="Close"><X size={14} /></button>
+            <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => removeHighlight(editing.h.id)} title="Delete highlight"><Trash2 size={16} /></button>
+            <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => setEditing(null)} aria-label="Close"><X size={16} /></button>
           </div>
           <textarea
             className="ui-input"
             rows={3}
             autoFocus
-            placeholder="Add a note: a mnemonic, a source, a question…"
+            placeholder="Note"
             value={noteDraft}
             onChange={e => setNoteDraft(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) saveNote(); }}
           />
           <div className="wiki-note-pop-foot">
             <span>⌘↵ to save</span>
-            <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={saveNote}>Save note</button>
+            <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={saveNote}>Save note</button>
           </div>
         </div>
       )}

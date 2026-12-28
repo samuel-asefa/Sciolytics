@@ -1,347 +1,218 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  PenTool, Flame, Target, TrendingUp, CheckCircle2, Layers, FileText, Handshake, Lock, Bookmark,
-  BarChart3, ArrowRight, Heart, BookOpen, Zap, Pencil, Sparkles,
-} from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { ArrowRight, BookOpen, CalendarCheck, Check, ChevronRight, CircleCheck, Flame, Layers, Pencil, Target, TrendingUp } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
 import PageLoadingScreen from '../components/PageLoadingScreen';
+import Bunsen from '../components/Bunsen';
+import EventCard from '../components/EventCard';
+import Sticker, { type StickerName } from '../components/Sticker';
+import { SkillList, TrendBars } from '../components/StudyBits';
 import { eventMeta } from '../lib/events';
+import { TASK_LABEL, taskLink, toKey, toggleTask, usePlanner } from '../lib/planner';
+import { estimateScore, rankSkills, readGoal, streakOf, useAnswers, writeGoal } from '../lib/stats';
 import './Dashboard.css';
 
 type ChartRange = 7 | 30 | 90;
-const GOAL_KEY = 'sciolytics:dailyGoal';
 
-function readGoal() {
-  try { return Math.max(5, parseInt(localStorage.getItem(GOAL_KEY) || '20', 10) || 20); } catch { return 20; }
-}
+const TOOLS: { to: string; sticker: StickerName; title: string; desc: string }[] = [
+  { to: '/rush', sticker: 'rush', title: 'Question Rush', desc: 'Race the clock for stars' },
+  { to: '/flashcards', sticker: 'cards', title: 'Flashcards', desc: 'Review what’s due' },
+  { to: '/partner', sticker: 'partner', title: 'Partner mode', desc: 'One answer sheet, two people' },
+  { to: '/cheatsheets', sticker: 'notes', title: 'Cheat sheets', desc: 'Fill one page, both sides' },
+  { to: '/wiki', sticker: 'wiki', title: 'Event wiki', desc: 'Read and annotate' },
+  { to: '/create', sticker: 'builder', title: 'Test builder', desc: 'Make a test from your notes' },
+];
 
-function greeting() {
+const hello = () => {
   const h = new Date().getHours();
-  if (h < 5) return 'Burning the midnight oil';
-  if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
-}
-
-function Ring({ value, size = 76, stroke = 8, color = 'var(--primary-color)', children }: { value: number; size?: number; stroke?: number; color?: string; children?: React.ReactNode }) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(1, value));
-  return (
-    <div className="ring" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--bg-gray)" strokeWidth={stroke} />
-        <circle
-          cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke}
-          strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`} style={{ transition: 'stroke-dashoffset 0.8s var(--ease-out)' }}
-        />
-      </svg>
-      <div className="ring-center">{children}</div>
-    </div>
-  );
-}
+  return h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+};
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { summary, dailyStats, heatmapData, chartData7, chartData30, chartData90, loaded } = useUserData();
-
-  const [chartType, setChartType] = useState<'line' | 'heatmap'>('line');
-  const [chartRange, setChartRange] = useState<ChartRange>(30);
+  const { answers, ready } = useAnswers();
+  const { plan, daysLeft } = usePlanner();
+  const [view, setView] = useState<'bars' | 'heatmap'>('bars');
+  const [range, setRange] = useState<ChartRange>(30);
   const [goal, setGoal] = useState(readGoal);
   const [editingGoal, setEditingGoal] = useState(false);
 
-  const firstName = (currentUser?.displayName || currentUser?.email?.split('@')[0] || 'there').split(' ')[0];
   const favorites = summary?.favorites ?? [];
-
-  const streak = useMemo(() => {
-    if (!heatmapData.length) return 0;
-    let s = 0;
-    let i = heatmapData.length - 1;
-    // Today not done yet doesn't break the streak
-    if (heatmapData[i].count === 0) i--;
-    for (; i >= 0 && heatmapData[i].count > 0; i--) s++;
-    return s;
-  }, [heatmapData]);
-
+  const streak = useMemo(() => streakOf(heatmapData), [heatmapData]);
   const activeDays = heatmapData.filter(d => d.count > 0).length;
   const maxCount = Math.max(1, ...heatmapData.map(d => d.count));
+  const skills = useMemo(() => rankSkills(answers).slice(0, 5), [answers]);
+  const est = useMemo(() => estimateScore(answers), [answers]);
 
-  const focusAreas = useMemo(() => {
-    const byEvent = summary?.byEvent ?? {};
-    return Object.entries(byEvent)
-      .filter(([, s]) => s.answered >= 3)
-      .map(([event, s]) => ({ event, answered: s.answered, accuracy: Math.round((s.correct / s.answered) * 100) }))
-      .sort((a, b) => a.accuracy - b.accuracy)
-      .slice(0, 4);
-  }, [summary]);
+  if (!loaded) return <PageLoadingScreen loading label="Loading your home page" />;
 
-  const chartData = chartRange === 7 ? chartData7 : chartRange === 30 ? chartData30 : chartData90;
-  const rangeTotal = chartData.reduce((a, d) => a + d.questions, 0);
-  const hasActivity = chartData.some(d => d.questions > 0);
+  const chart = range === 7 ? chartData7 : range === 30 ? chartData30 : chartData90;
+  const hasActivity = chart.some(d => d.questions > 0);
+  const total = summary?.questionsAnswered ?? 0;
+  const first = currentUser?.displayName?.split(' ')[0];
+  const goalPct = Math.min(100, (dailyStats.answered / goal) * 100);
+  const saveGoal = (g: number) => { setGoal(writeGoal(g)); setEditingGoal(false); };
 
-  if (!loaded) return <PageLoadingScreen loading label="Loading your dashboard" />;
-
-  const goalPct = dailyStats.answered / goal;
-
-  const saveGoal = (g: number) => {
-    const v = Math.max(5, Math.min(500, g || 20));
-    setGoal(v);
-    try { localStorage.setItem(GOAL_KEY, String(v)); } catch { /* ignore */ }
-    setEditingGoal(false);
-  };
+  const today = toKey(new Date());
+  const todays = plan.tasks.filter(t => t.date === today);
+  const doneToday = todays.filter(t => t.done).length;
 
   const weeks: { date: string; count: number }[][] = [];
-  heatmapData.forEach((d, i) => {
-    const w = Math.floor(i / 7);
-    (weeks[w] ??= []).push(d);
-  });
-
+  heatmapData.forEach((d, i) => { (weeks[Math.floor(i / 7)] ??= []).push(d); });
   const level = (c: number) => (c === 0 ? 0 : Math.min(4, Math.ceil((c / maxCount) * 4)));
 
   return (
     <div className="dash ui-page">
-      {/* Header */}
-      <header className="dash-head">
+      <header className="dash-hello">
+        <Bunsen size={84} mood={goalPct >= 100 ? 'cheer' : 'happy'} />
         <div>
-          <span className="ui-eyebrow">{new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</span>
-          <h1>{greeting()}, {firstName}.</h1>
+          <h1>{hello()}{first ? `, ${first}` : ''}</h1>
           <p>
-            {dailyStats.answered === 0
-              ? 'A few questions today keeps your streak alive.'
-              : goalPct >= 1
-                ? 'Daily goal crushed. Anything extra is bonus reps.'
-                : `${goal - dailyStats.answered} more question${goal - dailyStats.answered === 1 ? '' : 's'} to hit today’s goal.`}
+            {goalPct >= 100 ? `You’ve hit today’s goal of ${goal} questions.`
+              : dailyStats.answered === 0 ? `Today’s goal is ${goal} questions.`
+                : `${goal - dailyStats.answered} more question${goal - dailyStats.answered === 1 ? '' : 's'} to reach today’s goal.`}
+            {daysLeft !== null && daysLeft >= 0 && ` ${daysLeft === 0 ? 'It’s tournament day. Good luck!' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} until ${plan.testName || 'your tournament'}.`}`}
           </p>
         </div>
-        <div className="dash-head-actions">
-          <Link to="/flashcards" className="ui-btn ui-btn-outline"><Layers size={16} /> Review cards</Link>
-          <Link to="/practice" className="ui-btn ui-btn-primary"><PenTool size={16} /> Start practice</Link>
-        </div>
+        <Link to="/practice" className="ui-btn ui-btn-ink ui-btn-lg">Start practicing</Link>
       </header>
 
-      {/* KPI row */}
-      <section className="dash-kpis">
-        <div className="ui-card kpi kpi-goal">
-          <Ring value={goalPct} color={goalPct >= 1 ? 'var(--success)' : 'var(--primary-color)'}>
-            {goalPct >= 1 ? <CheckCircle2 size={22} color="var(--success)" /> : <b className="ui-tnum">{Math.round(goalPct * 100)}%</b>}
-          </Ring>
-          <div className="kpi-body">
-            <span className="kpi-label">Daily goal</span>
-            <span className="kpi-value ui-tnum">{dailyStats.answered}<small>/{goal}</small></span>
-            {editingGoal ? (
-              <form className="goal-form" onSubmit={e => { e.preventDefault(); saveGoal(parseInt((e.currentTarget.elements.namedItem('g') as HTMLInputElement).value, 10)); }}>
-                <input name="g" type="number" min={5} max={500} defaultValue={goal} autoFocus aria-label="Daily goal" onBlur={e => saveGoal(parseInt(e.target.value, 10))} />
-              </form>
-            ) : (
-              <button className="kpi-link" onClick={() => setEditingGoal(true)}><Pencil size={11} /> Edit goal</button>
-            )}
-          </div>
+      <section className="ui-stats" aria-label="Your numbers">
+        <div className="ui-stat">
+          <span className="ui-stat-label">Today</span>
+          <span className="ui-stat-value">{dailyStats.answered}<small> of {goal}</small></span>
+          {editingGoal ? (
+            <form className="dash-goal" onSubmit={e => { e.preventDefault(); saveGoal(parseInt((e.currentTarget.elements.namedItem('g') as HTMLInputElement).value, 10)); }}>
+              <input name="g" type="number" min={5} max={500} defaultValue={goal} autoFocus aria-label="Daily goal" onBlur={e => saveGoal(parseInt(e.target.value, 10))} />
+            </form>
+          ) : <button className="ui-stat-sub dash-goal-edit" onClick={() => setEditingGoal(true)}><Pencil size={12} /> Change goal</button>}
+          <Target className="ui-stat-ghost" strokeWidth={1.75} />
         </div>
-
-        <div className="ui-card kpi">
-          <span className={`kpi-icon${streak > 0 ? ' is-hot' : ''}`}><Flame size={20} /></span>
-          <div className="kpi-body">
-            <span className="kpi-label">Streak</span>
-            <span className="kpi-value ui-tnum">{streak}<small> day{streak === 1 ? '' : 's'}</small></span>
-            <span className="kpi-sub">{activeDays} active days in 13 weeks</span>
-          </div>
+        <div className="ui-stat">
+          <span className="ui-stat-label">Streak</span>
+          <span className="ui-stat-value">{streak}<small> day{streak === 1 ? '' : 's'}</small></span>
+          <span className="ui-stat-sub">{activeDays} active in 13 weeks</span>
+          <Flame className="ui-stat-ghost" strokeWidth={1.75} />
         </div>
-
-        <div className="ui-card kpi">
-          <span className="kpi-icon"><Target size={20} /></span>
-          <div className="kpi-body">
-            <span className="kpi-label">Accuracy today</span>
-            <span className="kpi-value ui-tnum">{dailyStats.answered ? `${dailyStats.accuracy}%` : '–'}</span>
-            <span className="kpi-sub">{dailyStats.correct} correct of {dailyStats.answered}</span>
-          </div>
-        </div>
-
-        <div className="ui-card kpi">
-          <span className="kpi-icon"><TrendingUp size={20} /></span>
-          <div className="kpi-body">
-            <span className="kpi-label">All time</span>
-            <span className="kpi-value ui-tnum">{(summary?.questionsAnswered ?? 0).toLocaleString()}<small> Qs</small></span>
-            <span className="kpi-sub">{summary?.accuracy ?? 0}% overall accuracy</span>
-          </div>
-        </div>
+        <Link to="/analytics" className="ui-stat">
+          <span className="ui-stat-label">Accuracy</span>
+          <span className="ui-stat-value">{total ? `${summary?.accuracy ?? 0}%` : '–'}</span>
+          <span className="ui-stat-sub">{total.toLocaleString()} answered in total</span>
+          <CircleCheck className="ui-stat-ghost" strokeWidth={1.75} />
+        </Link>
+        <Link to="/analytics" className="ui-stat">
+          <span className="ui-stat-label">Likely score today</span>
+          <span className="ui-stat-value">{est ? <>{est.low}–{est.high}<small> of 50</small></> : '–'}</span>
+          <span className="ui-stat-sub">{est ? `From your last ${est.sample} answers` : `${Math.max(0, 20 - total)} more answers to unlock`}</span>
+          <TrendingUp className="ui-stat-ghost" strokeWidth={1.75} />
+        </Link>
       </section>
 
-      {/* Activity + focus */}
-      <section className="dash-row">
-        <div className="ui-card ui-card-pad dash-activity">
-          <div className="card-head">
-            <div>
-              <h2>Activity</h2>
-              <p className="ui-muted">{chartType === 'line' ? `${rangeTotal} questions in the last ${chartRange} days` : `${activeDays} active days · last 13 weeks`}</p>
-            </div>
-            <div className="card-head-controls">
-              {chartType === 'line' && (
-                <div className="ui-segment">
-                  {([7, 30, 90] as ChartRange[]).map(r => (
-                    <button key={r} className={chartRange === r ? 'is-active' : ''} onClick={() => setChartRange(r)}>{r}d</button>
-                  ))}
-                </div>
-              )}
-              <div className="ui-segment">
-                <button className={chartType === 'line' ? 'is-active' : ''} onClick={() => setChartType('line')}>Trend</button>
-                <button className={chartType === 'heatmap' ? 'is-active' : ''} onClick={() => setChartType('heatmap')}>Heatmap</button>
-              </div>
-            </div>
+      <div className="dash-row">
+        <section className="panel">
+          <div className="panel-head">
+            <div><h2>Today’s plan</h2><p>{todays.length ? `${doneToday} of ${todays.length} done` : plan.tasks.length ? 'Nothing scheduled today' : 'You don’t have a plan yet'}</p></div>
+            <Link to="/planner" className="ui-btn ui-btn-outline ui-btn-sm">{plan.tasks.length ? 'Open planner' : 'Set up'}</Link>
           </div>
-
-          {chartType === 'line' ? (
-            hasActivity ? (
-              <div className="dash-chart">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 8, right: 4, left: -24, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="dashArea" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="var(--primary-color)" stopOpacity={0.3} />
-                        <stop offset="100%" stopColor="var(--primary-color)" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="name" fontSize={11} stroke="var(--text-tertiary)" tickLine={false} axisLine={false} interval={chartRange === 90 ? 14 : chartRange === 30 ? 5 : 0} />
-                    <YAxis fontSize={11} stroke="var(--text-tertiary)" tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip
-                      cursor={{ stroke: 'var(--border-strong)' }}
-                      contentStyle={{ background: 'var(--surface-solid)', border: '1px solid var(--border-color)', borderRadius: 12, fontSize: 12, boxShadow: 'var(--shadow-lg)' }}
-                      labelStyle={{ color: 'var(--text-primary)', fontWeight: 600 }}
-                      formatter={(value, name) => [value as number, name === 'questions' ? 'Answered' : 'Correct']}
-                    />
-                    <Area type="monotone" dataKey="questions" stroke="var(--primary-color)" strokeWidth={2.5} fill="url(#dashArea)" name="questions" />
-                    <Area type="monotone" dataKey="correct" stroke="var(--success)" strokeWidth={2} fill="transparent" strokeDasharray="4 3" name="correct" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="ui-empty dash-empty">
-                <div className="ui-empty-icon"><BarChart3 size={24} /></div>
-                <h3>No activity in this window</h3>
-                <p>Answer a few questions and your trend line will start drawing itself.</p>
-                <Link to="/practice" className="ui-btn ui-btn-soft ui-btn-sm">Practice now <ArrowRight size={14} /></Link>
-              </div>
-            )
-          ) : (
-            <div className="heat-wrap">
-              <div className="heat">
-                {weeks.map((w, wi) => (
-                  <div key={wi} className="heat-col">
-                    {w.map(d => (
-                      <span key={d.date} className="heat-cell" data-l={level(d.count)} title={`${new Date(d.date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}: ${d.count} question${d.count === 1 ? '' : 's'}`} />
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <div className="heat-legend">
-                <span>Less</span>
-                {[0, 1, 2, 3, 4].map(l => <span key={l} className="heat-cell" data-l={l} />)}
-                <span>More</span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="ui-card ui-card-pad dash-focus">
-          <div className="card-head">
-            <div>
-              <h2>Focus areas</h2>
-              <p className="ui-muted">Your lowest-accuracy events</p>
-            </div>
-            <Link to="/analytics" className="ui-btn ui-btn-ghost ui-btn-sm">Analytics <ArrowRight size={14} /></Link>
-          </div>
-          {focusAreas.length > 0 ? (
-            <ul className="focus-list">
-              {focusAreas.map(f => {
-                const m = eventMeta(f.event);
+          {todays.length ? (
+            <div className="dash-tasks">
+              {todays.map(t => {
+                const link = taskLink(t);
+                const color = t.event ? eventMeta(t.event).color : undefined;
                 return (
-                  <li key={f.event}>
-                    <span className="focus-icon" style={{ color: m.color, background: `color-mix(in srgb, ${m.color} 12%, transparent)` }}><m.icon size={16} /></span>
-                    <div className="focus-body">
-                      <div className="focus-top">
-                        <span className="focus-name">{f.event}</span>
-                        <span className={`focus-acc ui-tnum ${f.accuracy >= 70 ? 'good' : f.accuracy >= 50 ? 'ok' : 'bad'}`}>{f.accuracy}%</span>
-                      </div>
-                      <div className="ui-progress"><span style={{ width: `${f.accuracy}%`, background: f.accuracy >= 70 ? 'var(--success)' : f.accuracy >= 50 ? 'var(--warning)' : 'var(--danger)' }} /></div>
-                    </div>
-                    <button className="ui-btn ui-btn-soft ui-btn-sm ui-btn-icon" title={`Practice ${f.event}`} onClick={() => navigate('/practice', { state: { selectedEvent: f.event } })}>
-                      <Zap size={14} />
-                    </button>
-                  </li>
+                  <div key={t.id} className={`task${t.done ? ' is-done' : ''}`} style={color ? { ['--ev' as string]: color } : undefined}>
+                    <button className="task-check" onClick={() => toggleTask(t.id)} aria-label={t.done ? `Mark “${t.title}” not done` : `Mark “${t.title}” done`} aria-pressed={t.done}><Check size={15} strokeWidth={3.2} /></button>
+                    <span className="task-body"><b>{t.title}</b><span>{TASK_LABEL[t.kind]} · {t.minutes} min</span></span>
+                    {!t.done && <button className="ui-btn ui-btn-ghost ui-btn-sm dash-go" onClick={() => navigate(link.to, { state: link.state })}>Start <ChevronRight size={15} /></button>}
+                  </div>
                 );
               })}
-            </ul>
+            </div>
           ) : (
-            <div className="ui-empty dash-empty">
-              <div className="ui-empty-icon"><Sparkles size={22} /></div>
-              <h3>Not enough data yet</h3>
-              <p>After a few questions per event, we’ll point out exactly where you’re losing points.</p>
+            <div className="dash-plan-empty">
+              <CalendarCheck size={26} />
+              <p>{plan.tasks.length ? 'Take the day off, or pull something forward from the planner.' : 'Give the planner your tournament date and events. It fills in the evenings and leans toward your weaker events.'}</p>
             </div>
           )}
+        </section>
+
+        <section className="panel">
+          <div className="panel-head">
+            <div><h2>Skills to practice</h2><p>Your lowest accuracy by subtopic</p></div>
+            {skills.length > 0 && <Link to="/analytics" className="ui-btn ui-btn-outline ui-btn-sm">See all</Link>}
+          </div>
+          {!ready ? <div className="ui-skeleton" style={{ height: 200 }} /> : skills.length ? <SkillList skills={skills} /> : (
+            <div className="dash-plan-empty"><Target size={26} /><p>Answer three questions in a subtopic and it gets ranked here, weakest first.</p></div>
+          )}
+        </section>
+      </div>
+
+      <section className="panel">
+        <div className="panel-head">
+          <div><h2>Activity trend</h2></div>
+          <div className="dash-controls">
+            {view === 'bars' && <div className="ui-segment">{([7, 30, 90] as ChartRange[]).map(r => <button key={r} className={range === r ? 'is-active' : ''} onClick={() => setRange(r)}>{r} days</button>)}</div>}
+            <div className="ui-segment">
+              <button className={view === 'bars' ? 'is-active' : ''} onClick={() => setView('bars')}>Bars</button>
+              <button className={view === 'heatmap' ? 'is-active' : ''} onClick={() => setView('heatmap')}>Heatmap</button>
+            </div>
+          </div>
         </div>
+        {view === 'heatmap' ? (
+          <div className="heat-wrap">
+            <div className="heat">
+              {weeks.map((w, wi) => (
+                <div key={wi} className="heat-col">
+                  {w.map(d => <span key={d.date} className="heat-cell" data-l={level(d.count)} title={`${new Date(d.date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}: ${d.count} question${d.count === 1 ? '' : 's'}`} />)}
+                </div>
+              ))}
+            </div>
+            <div className="heat-legend"><span>Less</span>{[0, 1, 2, 3, 4].map(l => <span key={l} className="heat-cell" data-l={l} />)}<span>More</span></div>
+          </div>
+        ) : hasActivity ? <TrendBars data={chart} /> : (
+          <div className="ui-empty"><Bunsen size={72} mood="sleep" /><h3>Quiet in here</h3><p>Answer a few questions and your right and wrong answers will stack up by day.</p><Link to="/practice" className="ui-btn ui-btn-outline">Open the question bank</Link></div>
+        )}
       </section>
 
-      {/* Favorites */}
-      <section className="dash-section">
-        <div className="section-head">
-          <h2>Your events</h2>
-          <Link to="/practice" className="ui-btn ui-btn-ghost ui-btn-sm">{favorites.length ? 'Manage' : 'Pick events'} <ArrowRight size={14} /></Link>
-        </div>
-        {favorites.length > 0 ? (
-          <div className="fav-grid">
+      <section>
+        <div className="section-head"><h2>Your events</h2><Link to="/practice" className="ui-btn ui-btn-outline ui-btn-sm">{favorites.length ? 'Manage' : 'Pick events'}</Link></div>
+        {favorites.length ? (
+          <div className="ev-grid">
             {favorites.map(ev => {
               const m = eventMeta(ev);
               const s = summary?.byEvent?.[ev];
-              const acc = s && s.answered ? Math.round((s.correct / s.answered) * 100) : null;
               return (
-                <div key={ev} className="ui-card fav-card" style={{ ['--ev' as string]: m.color }}>
-                  <div className="fav-top">
-                    <span className="fav-icon"><m.icon size={18} /></span>
-                    <Heart size={14} className="fav-heart" fill="currentColor" />
-                  </div>
-                  <h3>{ev}</h3>
-                  <p className="ui-muted">{s ? `${s.answered} answered · ${acc}% accuracy` : 'Not started yet'}</p>
-                  <div className="fav-actions">
-                    <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={() => navigate('/practice', { state: { selectedEvent: ev } })}>Practice</button>
-                    {m.kind !== 'Build' && <Link to={`/flashcards/${m.slug}`} className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" title="Flashcards"><Layers size={15} /></Link>}
-                    {m.wikiId && <Link to={`/wiki/${m.wikiId}`} className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" title="Wiki"><BookOpen size={15} /></Link>}
-                  </div>
-                </div>
+                <EventCard
+                  key={ev}
+                  event={m}
+                  meta={s?.answered ? `${s.answered} answered · ${Math.round((s.correct / s.answered) * 100)}%` : 'Not started yet'}
+                  action={m.kind === 'Build' ? 'Open' : 'Practice'}
+                  onClick={() => navigate('/practice', { state: { selectedEvent: ev } })}
+                  extra={<>
+                    {m.kind !== 'Build' && <Link to={`/flashcards/${m.slug}`} className="ev-round" title="Flashcards" aria-label={`${ev} flashcards`} onClick={e => e.stopPropagation()}><Layers size={15} /></Link>}
+                    {m.wikiId && <Link to={`/wiki/${m.wikiId}`} className="ev-round" title="Wiki" aria-label={`${ev} wiki`} onClick={e => e.stopPropagation()}><BookOpen size={15} /></Link>}
+                  </>}
+                />
               );
             })}
           </div>
         ) : (
-          <div className="ui-card fav-empty">
-            <Heart size={18} />
-            <span>Heart the events you compete in on the Practice page and they’ll live here with one-click practice, flashcards and wiki links.</span>
-            <Link to="/practice" className="ui-btn ui-btn-soft ui-btn-sm">Choose events</Link>
-          </div>
+          <Link to="/practice" className="dash-pick">
+            <span>Heart the events you compete in and they’ll show up here, one click from practice, flashcards and the wiki.</span><ArrowRight size={18} />
+          </Link>
         )}
       </section>
 
-      {/* Tools */}
-      <section className="dash-section">
+      <section>
         <div className="section-head"><h2>Study tools</h2></div>
-        <div className="tool-grid">
-          {[
-            { to: '/flashcards', icon: Layers, title: 'Flashcards', desc: 'Spaced repetition from the bank', color: '#6366f1' },
-            { to: '/cheatsheets', icon: FileText, title: 'Cheat sheets', desc: 'Print-ready note sheets', color: '#f59e0b' },
-            { to: '/partner', icon: Handshake, title: 'Partner mode', desc: 'Live tests with a partner', color: '#ec4899' },
-            { to: '/bookmarks', icon: Bookmark, title: 'Bookmarks', desc: 'Questions you saved', color: '#10b981' },
-            { to: '/load-test', icon: Lock, title: 'Load a test', desc: 'Enter a share code', color: '#0ea5e9' },
-            { to: '/analytics', icon: BarChart3, title: 'Analytics', desc: 'Deep performance stats', color: '#ef4444' },
-          ].map(t => (
-            <Link key={t.to} to={t.to} className="ui-card ui-card-interactive tool" style={{ ['--ev' as string]: t.color }}>
-              <span className="tool-icon"><t.icon size={18} /></span>
-              <span className="tool-body">
-                <span className="tool-title">{t.title}</span>
-                <span className="tool-desc">{t.desc}</span>
-              </span>
-              <ArrowRight size={15} className="tool-arrow" />
+        <div className="dash-tools">
+          {TOOLS.map(t => (
+            <Link key={t.to} to={t.to} className="dash-tool">
+              <Sticker name={t.sticker} size={62} />
+              <span><b>{t.title}</b><span>{t.desc}</span></span>
             </Link>
           ))}
         </div>

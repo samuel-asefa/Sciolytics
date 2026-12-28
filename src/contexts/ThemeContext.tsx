@@ -2,12 +2,12 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 
 export type ColorTheme = 'blue' | 'green' | 'orange' | 'purple' | 'red' | 'teal' | 'pink' | 'yellow' | 'indigo';
-export type BrightnessMode = 'light' | 'default' | 'slightly-dark' | 'dark' | 'darker';
-export type BackgroundStyle = 'dynamic-gradient' | 'static-gradient' | 'stars' | 'particles' | 'wind' | 'circuits' | 'city';
+export type BrightnessMode = 'light' | 'default' | 'paper' | 'slightly-dark' | 'dark' | 'darker';
+export type BackgroundStyle = 'dynamic-gradient' | 'static-gradient' | 'stars' | 'particles' | 'wind' | 'circuits' | 'city' | 'contours' | 'valley';
 
 const THEMES: ColorTheme[] = ['blue', 'green', 'orange', 'purple', 'red', 'teal', 'pink', 'yellow', 'indigo'];
-const BRIGHTNESS: BrightnessMode[] = ['light', 'default', 'slightly-dark', 'dark', 'darker'];
-const BG_STYLES: BackgroundStyle[] = ['dynamic-gradient', 'static-gradient', 'stars', 'particles', 'wind', 'circuits', 'city'];
+const BRIGHTNESS: BrightnessMode[] = ['light', 'default', 'paper', 'slightly-dark', 'dark', 'darker'];
+const BG_STYLES: BackgroundStyle[] = ['dynamic-gradient', 'static-gradient', 'stars', 'particles', 'wind', 'circuits', 'city', 'contours', 'valley'];
 
 interface ThemeContextType {
   theme: ColorTheme;

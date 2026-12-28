@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Layers, Flame, Brain, Sparkles, ArrowRight, AlertTriangle, Search, Heart } from 'lucide-react';
+import { Heart, Layers, Search } from 'lucide-react';
+import Bunsen from '../components/Bunsen';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
 import { questionService } from '../services/questionService';
 import { studyService, type CardState } from '../services/studyService';
 import PageLoadingScreen from '../components/PageLoadingScreen';
-import { STUDY_EVENTS, CATEGORY_SHORT } from '../lib/events';
+import { PageHead } from '../components/PageHead';
+import EventCard from '../components/EventCard';
+import Sticker from '../components/Sticker';
+import { STUDY_EVENTS } from '../lib/events';
 import './Flashcards.css';
 
 interface DeckStats { total: number; fresh: number; due: number; mastered: number; seen: number }
@@ -63,80 +67,53 @@ export default function Flashcards() {
 
   return (
     <div className="ui-page flash-home">
-      <header className="ui-page-head">
-        <div>
-          <span className="ui-eyebrow"><Layers size={13} /> Spaced repetition</span>
-          <h1>Flashcards</h1>
-          <p>Every question in the bank becomes a card. Rate how well you knew it, and cards you struggle with come back sooner.</p>
-        </div>
-      </header>
+      <PageHead icon={Layers} title="Flashcards">Rate how well you knew each card. The ones you miss come back sooner.</PageHead>
 
       <section className="flash-hero">
-        <Link to="/flashcards/due" className={`ui-card flash-hero-main${totals.due === 0 ? ' is-clear' : ''}`}>
-          <div>
-            <span className="flash-hero-label">Due for review</span>
-            <span className="flash-hero-num ui-tnum">{totals.due}</span>
-            <span className="flash-hero-sub">{totals.due ? 'Clear your queue to keep memories fresh.' : 'All caught up. Start a new deck below.'}</span>
-          </div>
-          {totals.due > 0 && <span className="ui-btn ui-btn-primary">Review now <ArrowRight size={15} /></span>}
+        <Link to="/flashcards/due" className="flash-hero-main">
+          <span className="flash-hero-text">
+            <b className="ui-tnum">{totals.due}</b>
+            <span>{totals.due ? `card${totals.due === 1 ? '' : 's'} due for review` : 'cards due. You’re all caught up'}</span>
+          </span>
+          {totals.due > 0 && <span className="ui-btn ui-btn-white ui-btn-lg">Review now</span>}
+          <span className="flash-fan" aria-hidden="true"><i /><i /><i><Bunsen size={74} shadow={false} mood={totals.due ? 'happy' : 'sleep'} /></i></span>
         </Link>
-        <div className="ui-card flash-stat">
-          <Brain size={18} />
-          <span className="ui-tnum">{totals.mastered}</span>
-          <small>cards mastered</small>
-        </div>
-        <div className="ui-card flash-stat">
-          <Flame size={18} />
-          <span className="ui-tnum">{totals.seen}</span>
-          <small>cards studied</small>
-        </div>
-        <Link to="/flashcards/mistakes" className={`ui-card flash-stat flash-stat-link${mistakes === 0 ? ' is-muted' : ''}`}>
-          <AlertTriangle size={18} />
-          <span className="ui-tnum">{mistakes}</span>
-          <small>in Mistakes deck</small>
+        <Link to="/flashcards/mistakes" className="flash-mistakes">
+          <Sticker name="notes" size={58} />
+          <span><b className="ui-tnum">{mistakes}</b><span>in your mistakes deck</span></span>
         </Link>
+        <div className="flash-count"><span><b className="ui-tnum">{totals.mastered}</b>mastered</span><span><b className="ui-tnum">{totals.seen}</b>studied</span></div>
       </section>
 
       <div className="flash-toolbar">
         <label className="ui-search" style={{ flex: 1, maxWidth: 340 }}>
           <Search size={16} />
-          <input className="ui-input" placeholder="Search decks…" value={query} onChange={e => setQuery(e.target.value)} />
+          <input className="ui-input" placeholder="Search decks" value={query} onChange={e => setQuery(e.target.value)} />
         </label>
         <button className={`ui-chip${mineOnly ? ' is-active' : ''}`} onClick={() => setMineOnly(m => !m)}>
           <Heart size={12} /> My events
         </button>
       </div>
 
-      <div className="deck-grid">
+      <div className="ev-grid">
         {visible.map(e => {
           const d = decks[e.name];
-          const masteredPct = Math.round((d.mastered / d.total) * 100);
-          const seenPct = Math.round((d.seen / d.total) * 100);
           return (
-            <Link key={e.name} to={`/flashcards/${e.slug}`} className="ui-card ui-card-interactive deck" style={{ ['--ev' as string]: e.color }}>
-              <div className="deck-stack" aria-hidden="true"><span /><span /></div>
-              <div className="deck-top">
-                <span className="deck-icon"><e.icon size={18} /></span>
-                {d.due > 0 && <span className="deck-due ui-tnum">{d.due} due</span>}
-              </div>
-              <h3>{e.name}</h3>
-              <p className="deck-meta">{CATEGORY_SHORT[e.category]} · <span className="ui-tnum">{d.total}</span> cards</p>
-              <div className="deck-bar" title={`${d.mastered} mastered · ${d.seen} studied`}>
-                <span className="deck-bar-seen" style={{ width: `${seenPct}%` }} />
-                <span className="deck-bar-mastered" style={{ width: `${masteredPct}%` }} />
-              </div>
-              <div className="deck-foot">
-                <span><b className="ui-tnum">{d.fresh}</b> new</span>
-                <span><b className="ui-tnum">{masteredPct}%</b> mastered</span>
-              </div>
-            </Link>
+            <EventCard
+              key={e.name}
+              event={e}
+              to={`/flashcards/${e.slug}`}
+              meta={`${d.total} cards · ${d.fresh} new`}
+              action={d.due > 0 ? `${d.due} due` : d.seen ? 'Study' : 'Start'}
+              progress={d.seen ? Math.round((d.mastered / d.total) * 100) : undefined}
+            />
           );
         })}
       </div>
 
       {visible.length === 0 && (
         <div className="ui-empty">
-          <div className="ui-empty-icon"><Sparkles size={22} /></div>
+          <Bunsen size={64} mood="think" />
           <p>{mineOnly ? 'None of your favorite events have a deck yet.' : 'No decks match that search.'}</p>
         </div>
       )}

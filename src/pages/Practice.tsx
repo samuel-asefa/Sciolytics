@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from 'react';
-import { Search, Heart, Play, Infinity as InfinityIcon, Handshake, BookOpen, Layers, Minus, Plus, Check, MousePointerClick } from 'lucide-react';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { Search, Heart, Infinity as InfinityIcon, Handshake, BookOpen, Layers, Minus, Plus, CircleHelp, Zap, Mountain } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { questionService } from '../services/questionService';
 import { firestoreService } from '../services/firestoreService';
@@ -7,6 +7,10 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../components/Toast';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import { EVENTS, CATEGORY_SHORT, eventMeta, type EventCategory } from '../lib/events';
+import EventCard from '../components/EventCard';
+import EventArt from '../components/EventArt';
+import Bunsen from '../components/Bunsen';
+import { PageHead } from '../components/PageHead';
 import type { Question } from '../data/questionBank';
 import { readSavedDivision, resolveDivision, saveDivision, type DivisionSource } from '../lib/division';
 import './Practice.css';
@@ -38,7 +42,8 @@ export default function Practice() {
   const [divisionSource, setDivisionSource] = useState<DivisionSource | null>(() => (uid && readSavedDivision(uid) ? 'saved' : null));
   const [divisionTouched, setDivisionTouched] = useState(false);
   const [difficulty, setDifficulty] = useState<Diff>('All');
-  const [selectedSubtopic, setSelectedSubtopic] = useState<string>('All Subtopics');
+  const [selectedSubtopic, setSelectedSubtopic] = useState<string>(location.state?.selectedSubtopic || 'All Subtopics');
+  const configRef = useRef<HTMLElement>(null);
   const [unansweredOnly, setUnansweredOnly] = useState(false);
   const [category, setCategory] = useState<EventCategory | 'All' | 'Favorites'>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,7 +63,9 @@ export default function Practice() {
   }, [uid]);
 
   useEffect(() => {
-    if (location.state?.selectedEvent) setSelectedEvent(location.state.selectedEvent);
+    if (!location.state?.selectedEvent) return;
+    setSelectedEvent(location.state.selectedEvent);
+    setSelectedSubtopic(location.state.selectedSubtopic || 'All Subtopics');
   }, [location.state]);
 
   useEffect(() => {
@@ -124,6 +131,12 @@ export default function Practice() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedEvent, selectedSubtopic, division, difficulty, questionType, unansweredOnly, answeredIds, allQuestions]);
 
+  const hardCount = !selectedEvent ? 0 : allQuestions.filter(q => q.event === selectedEvent && q.difficulty === 'Hard'
+    && (selectedSubtopic === 'All Subtopics' || q.subtopic === selectedSubtopic)
+    && (division === 'both' || q.division === division.toUpperCase() || q.division === 'Both')
+    && (questionType === 'mcq-frq' || q.type === (questionType === 'mcq' ? 'MCQ' : 'FRQ'))
+    && !(unansweredOnly && answeredIds.has(q.id))).length;
+
   const effectiveCount = Math.max(1, Math.min(numQuestions, availableCount || numQuestions));
 
   if (loadingQuestions) return <PageLoadingScreen loading label="Loading question bank" />;
@@ -154,12 +167,12 @@ export default function Practice() {
       return 0;
     });
 
-  const buildFilter = (unlimited = false) => ({
+  const buildFilter = (unlimited = false, hardOnly = false) => ({
     event: selectedEvent!,
     subtopic: selectedSubtopic !== 'All Subtopics' ? selectedSubtopic : undefined,
     division: division === 'both' ? 'Both' : (division.toUpperCase() as 'B' | 'C'),
     type: questionType === 'mcq' ? 'MCQ' as const : questionType === 'frq' ? 'FRQ' as const : 'All' as const,
-    difficulty: difficulty !== 'All' ? difficulty : undefined,
+    difficulty: hardOnly ? 'Hard' as const : difficulty !== 'All' ? difficulty : undefined,
     ...(unlimited ? {} : { limit: effectiveCount }),
   });
 
@@ -169,8 +182,8 @@ export default function Practice() {
     return true;
   };
 
-  const persistFilters = (unlimited: boolean) => {
-    sessionStorage.setItem('testConfig', JSON.stringify(buildFilter(unlimited)));
+  const persistFilters = (unlimited: boolean, hardOnly = false) => {
+    sessionStorage.setItem('testConfig', JSON.stringify(buildFilter(unlimited, hardOnly)));
     sessionStorage.setItem('unansweredOnly', String(unansweredOnly));
     if (unansweredOnly) sessionStorage.setItem('answeredIds', JSON.stringify([...answeredIds]));
     else sessionStorage.removeItem('answeredIds');
@@ -191,6 +204,22 @@ export default function Practice() {
     navigate('/practice/test');
   };
 
+  // Hard questions only, no clock
+  const handleChallenge = () => {
+    if (!selectedEvent) { toast('Pick an event first', 'info'); return; }
+    if (hardCount === 0) { toast('No hard questions match these filters', 'info'); return; }
+    persistFilters(true, true);
+    sessionStorage.setItem('unlimitedMode', 'true');
+    navigate('/practice/test');
+  };
+
+  const pickEvent = (name: string) => {
+    setSelectedEvent(name);
+    setSelectedSubtopic('All Subtopics');
+    // on one-column layouts the options sit below 24 cards, so bring them up
+    if (window.matchMedia('(max-width: 1180px)').matches) setTimeout(() => configRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  };
+
   const handlePartner = () => {
     if (!ensureReady()) return;
     navigate('/partner', { state: { filter: buildFilter(false), timeLimit } });
@@ -201,30 +230,28 @@ export default function Practice() {
 
   return (
     <div className="practice ui-page">
-      <header className="ui-page-head">
-        <div>
-          <span className="ui-eyebrow">2026 events</span>
-          <h1>Practice</h1>
-          <p>Pick an event, tune the filters and start a timed test or an endless drill.</p>
-        </div>
-        <div className="practice-div">
-          <div className="practice-div-row">
-            <span className="ui-label" style={{ margin: 0 }}>Division</span>
-            <div className="ui-segment">
-              <button className={division === 'b' ? 'is-active' : ''} onClick={() => chooseDivision('b')} title="Division B (middle school)">B</button>
-              <button className={division === 'c' ? 'is-active' : ''} onClick={() => chooseDivision('c')} title="Division C (high school)">C</button>
-              <button className={division === 'both' ? 'is-active' : ''} onClick={() => chooseDivision('both')} title="Show questions from both divisions">Both</button>
+      <PageHead
+        icon={CircleHelp}
+        title="Question bank"
+        actions={
+          <div className="practice-div">
+            <div className="ui-segment" role="group" aria-label="Division">
+              <button className={division === 'b' ? 'is-active' : ''} onClick={() => chooseDivision('b')} title="Middle school">Division B</button>
+              <button className={division === 'c' ? 'is-active' : ''} onClick={() => chooseDivision('c')} title="High school">Division C</button>
+              <button className={division === 'both' ? 'is-active' : ''} onClick={() => chooseDivision('both')}>Both</button>
             </div>
+            <span className="practice-div-hint">
+              {division === 'both'
+                ? (divisionSource ? 'Showing both divisions for now' : 'Pick yours and we’ll remember it')
+                : divisionSource === 'team' ? 'Set from your team'
+                : divisionSource === 'gradYear' ? 'Set from your graduation year'
+                : 'Your division, change it anytime'}
+            </span>
           </div>
-          <span className="practice-div-hint">
-            {division === 'both'
-              ? (divisionSource ? 'Showing both divisions for now' : 'Pick B or C and we’ll remember it')
-              : divisionSource === 'team' ? 'Set from your team'
-              : divisionSource === 'gradYear' ? 'Set from your graduation year'
-              : 'Your division · change anytime'}
-          </span>
-        </div>
-      </header>
+        }
+      >
+        {allQuestions.length.toLocaleString()} questions for the 2026 events. Pick one, set the filters and start.
+      </PageHead>
 
       <div className="practice-grid">
         {/* Events */}
@@ -232,7 +259,7 @@ export default function Practice() {
           <div className="practice-toolbar">
             <label className="ui-search practice-search">
               <Search size={16} />
-              <input className="ui-input" placeholder="Search events…" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} aria-label="Search events" />
+              <input className="ui-input" placeholder="Search events" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} aria-label="Search events" />
             </label>
             <div className="practice-cats">
               <button className={`ui-chip${category === 'All' ? ' is-active' : ''}`} onClick={() => setCategory('All')}>All</button>
@@ -245,64 +272,56 @@ export default function Practice() {
             </div>
           </div>
 
-          <div className="event-tiles">
+          <div className="ev-grid practice-cards">
             {filteredEvents.map(e => {
               const isFav = favorites.includes(e.name);
               const count = eventCounts[e.name] ?? 0;
-              const selected = selectedEvent === e.name;
               return (
-                <div
+                <EventCard
                   key={e.name}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={selected}
-                  className={`event-tile${selected ? ' is-selected' : ''}${count === 0 ? ' is-empty' : ''}`}
-                  style={{ ['--ev' as string]: e.color }}
-                  onClick={() => { setSelectedEvent(e.name); setSelectedSubtopic('All Subtopics'); }}
-                  onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setSelectedEvent(e.name); setSelectedSubtopic('All Subtopics'); } }}
-                >
-                  <span className="event-tile-icon"><e.icon size={18} /></span>
-                  <span className="event-tile-body">
-                    <span className="event-tile-name">{e.name}</span>
-                    <span className="event-tile-meta">{CATEGORY_SHORT[e.category]} · <b className="ui-tnum">{count}</b> Q</span>
-                  </span>
-                  <button
-                    className={`event-tile-fav${isFav ? ' is-on' : ''}`}
-                    aria-label={isFav ? `Unfavorite ${e.name}` : `Favorite ${e.name}`}
-                    onClick={ev => { ev.stopPropagation(); toggleFavorite(e.name); }}
-                  >
-                    <Heart size={15} fill={isFav ? 'currentColor' : 'none'} />
-                  </button>
-                  {selected && <span className="event-tile-check"><Check size={12} /></span>}
-                </div>
+                  event={e}
+                  selected={selectedEvent === e.name}
+                  dimmed={count === 0}
+                  meta={count ? `${count} question${count === 1 ? '' : 's'}` : e.kind === 'Build' ? 'Build event' : 'None match your filters'}
+                  onClick={() => pickEvent(e.name)}
+                  corner={
+                    <button
+                      className={`ev-round${isFav ? ' is-on' : ''}`}
+                      aria-label={isFav ? `Remove ${e.name} from my events` : `Add ${e.name} to my events`}
+                      aria-pressed={isFav}
+                      onClick={ev => { ev.stopPropagation(); toggleFavorite(e.name); }}
+                    >
+                      <Heart size={15} fill={isFav ? 'currentColor' : 'none'} />
+                    </button>
+                  }
+                />
               );
             })}
             {filteredEvents.length === 0 && (
               <div className="ui-empty" style={{ gridColumn: '1 / -1' }}>
-                <p>{category === 'Favorites' ? 'No favorite events yet. Tap the heart on any event.' : 'No events match your search.'}</p>
+                <Bunsen size={72} mood="think" />
+                <p>{category === 'Favorites' ? 'No events of your own yet. Tap the heart on any card.' : 'No events match your search.'}</p>
               </div>
             )}
           </div>
         </section>
 
         {/* Config */}
-        <aside className="practice-config ui-card">
+        <aside className="practice-config" ref={configRef}>
           {meta ? (
             <div className="config-event" style={{ ['--ev' as string]: meta.color }}>
-              <span className="config-event-icon"><meta.icon size={20} /></span>
-              <div className="config-event-body">
-                <span className="config-event-name">{meta.name}</span>
-                <span className="config-event-meta">{CATEGORY_SHORT[meta.category]} · {meta.kind}</span>
-              </div>
+              <EventArt slug={meta.slug} />
+              <span className="config-event-name">{meta.name}</span>
+              <span className="config-event-meta">{CATEGORY_SHORT[meta.category]}</span>
               <div className="config-event-links">
-                {meta.wikiId && <Link to={`/wiki/${meta.wikiId}`} className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" title="Open wiki"><BookOpen size={15} /></Link>}
-                {meta.kind !== 'Build' && <Link to={`/flashcards/${meta.slug}`} className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" title="Flashcards"><Layers size={15} /></Link>}
+                {meta.wikiId && <Link to={`/wiki/${meta.wikiId}`}><BookOpen size={14} /> Wiki</Link>}
+                {meta.kind !== 'Build' && <Link to={`/flashcards/${meta.slug}`}><Layers size={14} /> Flashcards</Link>}
               </div>
             </div>
           ) : (
             <div className="config-placeholder">
-              <MousePointerClick size={20} />
-              <span>Select an event to configure your session</span>
+              <Bunsen size={56} mood="wow" />
+              <span><b>Pick an event</b>Then choose how you want to practice it.</span>
             </div>
           )}
 
@@ -314,7 +333,7 @@ export default function Practice() {
               </div>
               <div className="config-stepper-row">
                 <div className="stepper">
-                  <button aria-label="Fewer" onClick={() => setNumQuestions(n => Math.max(1, n - 1))}><Minus size={14} /></button>
+                  <button aria-label="Fewer" onClick={() => setNumQuestions(n => Math.max(1, n - 1))}><Minus size={16} /></button>
                   <input
                     type="number"
                     min={1}
@@ -322,7 +341,7 @@ export default function Practice() {
                     onChange={e => setNumQuestions(Math.max(1, parseInt(e.target.value, 10) || 1))}
                     aria-label="Number of questions"
                   />
-                  <button aria-label="More" onClick={() => setNumQuestions(n => n + 1)}><Plus size={14} /></button>
+                  <button aria-label="More" onClick={() => setNumQuestions(n => n + 1)}><Plus size={16} /></button>
                 </div>
                 <div className="preset-row">
                   {COUNT_PRESETS.map(p => (
@@ -336,12 +355,12 @@ export default function Practice() {
             </div>
 
             <div className="config-field">
-              <span className="ui-label">Time limit (minutes)</span>
+              <span className="ui-label">Minutes</span>
               <div className="config-stepper-row">
                 <div className="stepper">
-                  <button aria-label="Less time" onClick={() => setTimeLimit(t => Math.max(1, t - 1))}><Minus size={14} /></button>
+                  <button aria-label="Less time" onClick={() => setTimeLimit(t => Math.max(1, t - 1))}><Minus size={16} /></button>
                   <input type="number" min={1} value={timeLimit} onChange={e => setTimeLimit(Math.max(1, parseInt(e.target.value, 10) || 1))} aria-label="Time limit in minutes" />
-                  <button aria-label="More time" onClick={() => setTimeLimit(t => t + 1)}><Plus size={14} /></button>
+                  <button aria-label="More time" onClick={() => setTimeLimit(t => t + 1)}><Plus size={16} /></button>
                 </div>
                 <div className="preset-row">
                   {TIME_PRESETS.map(p => (
@@ -389,16 +408,14 @@ export default function Practice() {
           </div>
 
           <div className="config-actions-v2">
-            <button className="ui-btn ui-btn-primary ui-btn-lg" onClick={handleGenerateTest} disabled={!selectedEvent}>
-              <Play size={16} /> Start {selectedEvent ? `${effectiveCount}-question test` : 'test'}
+            <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={handleGenerateTest} disabled={!selectedEvent}>
+              {selectedEvent ? `Start ${effectiveCount} question${effectiveCount === 1 ? '' : 's'}` : 'Start'}
             </button>
-            <div className="config-actions-row">
-              <button className="ui-btn ui-btn-outline" onClick={handleUnlimited} disabled={!selectedEvent}>
-                <InfinityIcon size={16} /> Endless drill
-              </button>
-              <button className="ui-btn ui-btn-outline" onClick={handlePartner} disabled={!selectedEvent}>
-                <Handshake size={16} /> With partner
-              </button>
+            <div className="config-modes">
+              <button onClick={handleUnlimited} disabled={!selectedEvent}><InfinityIcon size={18} /><b>Endless</b><span>No clock</span></button>
+              <button onClick={handleChallenge} disabled={!selectedEvent}><Mountain size={18} /><b>Challenge</b><span>{selectedEvent ? `${hardCount} hard` : 'Hard only'}</span></button>
+              <button onClick={() => navigate('/rush', { state: { event: selectedEvent } })} disabled={!selectedEvent}><Zap size={18} /><b>Rush</b><span>90 seconds</span></button>
+              <button onClick={handlePartner} disabled={!selectedEvent}><Handshake size={18} /><b>Partner</b><span>Share a sheet</span></button>
             </div>
           </div>
         </aside>

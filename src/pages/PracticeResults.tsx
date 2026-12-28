@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useLocation, Navigate, Link } from 'react-router-dom';
-import { RotateCcw, Layers, LayoutDashboard, CheckCircle2, XCircle, MinusCircle, Clock, ChevronDown, PenTool, Trophy } from 'lucide-react';
+import { Check, ChevronDown, Flag, Layers, Minus, RotateCcw, X } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { studyService } from '../services/studyService';
 import { useToast } from '../components/Toast';
 import type { ReviewItem } from '../components/TestRunner';
+import Bunsen from '../components/Bunsen';
+import { AccuracyBar } from '../components/StudyBits';
 import './PracticeResults.css';
 
 interface ResultsState {
@@ -14,24 +16,6 @@ interface ResultsState {
   source?: 'practice' | 'custom' | 'partner';
 }
 
-function Confetti() {
-  const pieces = useMemo(() => Array.from({ length: 70 }, (_, i) => ({
-    left: Math.random() * 100,
-    delay: Math.random() * 0.6,
-    dur: 2.2 + Math.random() * 1.6,
-    rot: Math.random() * 360,
-    color: ['#1f6feb', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#ffd166'][i % 6],
-    w: 6 + Math.random() * 6,
-  })), []);
-  return (
-    <div className="confetti" aria-hidden="true">
-      {pieces.map((p, i) => (
-        <span key={i} style={{ left: `${p.left}%`, animationDelay: `${p.delay}s`, animationDuration: `${p.dur}s`, background: p.color, width: p.w, height: p.w * 0.45, transform: `rotate(${p.rot}deg)` }} />
-      ))}
-    </div>
-  );
-}
-
 export default function PracticeResults() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,7 +23,7 @@ export default function PracticeResults() {
   const { currentUser } = useAuth();
   const state = (location.state || {}) as ResultsState;
   const review = state.review;
-  const [filter, setFilter] = useState<'all' | 'wrong' | 'skipped'>('all');
+  const [filter, setFilter] = useState<'all' | 'wrong' | 'skipped' | 'flagged'>('all');
   const [open, setOpen] = useState<number | null>(null);
 
   const stats = useMemo(() => {
@@ -60,17 +44,21 @@ export default function PracticeResults() {
     const subtopics = Object.entries(bySub)
       .map(([name, s]) => ({ name, ...s, pct: Math.round((s.c / s.t) * 100) }))
       .sort((a, b) => a.pct - b.pct);
-    return { correct, wrong, skipped, attempted, accuracy, subtopics };
+    const flagged = review.filter(r => r.flagged).length;
+    const timed = review.filter(r => (r.seconds ?? 0) > 0);
+    const seconds = timed.map(r => r.seconds ?? 0).sort((a, b) => a - b);
+    const median = seconds.length ? seconds[Math.floor(seconds.length / 2)] : 0;
+    return { correct, wrong, skipped, attempted, accuracy, subtopics, flagged, median, hasPace: timed.length > 1 };
   }, [review]);
 
   if (!review || !stats) return <Navigate to="/practice" replace />;
 
   const missed = review.filter(r => r.isCorrect !== true).map(r => r.question);
   const headline =
-    stats.attempted === 0 ? 'No answers recorded' :
-    stats.accuracy >= 90 ? 'Outstanding.' :
-    stats.accuracy >= 75 ? 'Strong work.' :
-    stats.accuracy >= 50 ? 'Getting there.' : 'Good reps. Now review.';
+    stats.attempted === 0 ? 'Nothing answered yet' :
+    stats.accuracy >= 90 ? 'Medal form' :
+    stats.accuracy >= 75 ? 'Strong run' :
+    stats.accuracy >= 50 ? 'Halfway there' : 'Now you know what to study';
 
   const fmt = (s = 0) => (s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`);
 
@@ -93,60 +81,61 @@ export default function PracticeResults() {
     }
   };
 
-  const r = 64;
-  const c = 2 * Math.PI * r;
   const visible = review
     .map((item, i) => ({ item, i }))
-    .filter(({ item }) => filter === 'all' || (filter === 'wrong' ? item.isCorrect === false : item.isCorrect === null));
+    .filter(({ item }) => filter === 'all' || (filter === 'wrong' ? item.isCorrect === false : filter === 'skipped' ? item.isCorrect === null : !!item.flagged));
 
   return (
     <div className="results ui-page">
-      {stats.accuracy >= 80 && stats.attempted >= 3 && <Confetti />}
 
-      <section className="ui-card results-hero">
-        <div className="results-ring">
-          <svg width="160" height="160" viewBox="0 0 160 160">
-            <circle cx="80" cy="80" r={r} fill="none" stroke="var(--bg-gray)" strokeWidth="12" />
-            <circle
-              cx="80" cy="80" r={r} fill="none" strokeWidth="12" strokeLinecap="round"
-              stroke={stats.accuracy >= 75 ? 'var(--success)' : stats.accuracy >= 50 ? 'var(--warning)' : 'var(--danger)'}
-              strokeDasharray={c} strokeDashoffset={c * (1 - stats.accuracy / 100)}
-              transform="rotate(-90 80 80)" className="results-ring-arc"
-            />
-          </svg>
-          <div className="results-ring-center">
-            <b className="ui-tnum">{stats.accuracy}%</b>
-            <span>accuracy</span>
-          </div>
-        </div>
+      <section className={`results-hero ${stats.accuracy >= 75 ? 'is-great' : stats.accuracy >= 50 ? 'is-ok' : 'is-low'}`}>
+        <Bunsen size={128} mood={stats.accuracy >= 75 ? 'cheer' : stats.accuracy >= 50 ? 'happy' : 'think'} />
         <div className="results-summary">
-          <span className="ui-eyebrow"><Trophy size={13} /> {state.title ?? 'Practice test'}</span>
+          <span className="results-title">{state.title ?? 'Practice test'}</span>
           <h1>{headline}</h1>
-          <p className="ui-muted">You got {stats.correct} of {review.length} questions right{stats.skipped ? `, with ${stats.skipped} skipped` : ''}.</p>
-          <div className="results-chips">
-            <span className="ui-chip ui-chip-success"><CheckCircle2 size={13} /> {stats.correct} correct</span>
-            <span className="ui-chip ui-chip-danger"><XCircle size={13} /> {stats.wrong} incorrect</span>
-            {stats.skipped > 0 && <span className="ui-chip"><MinusCircle size={13} /> {stats.skipped} skipped</span>}
-            {state.elapsedSec ? <span className="ui-chip"><Clock size={13} /> {fmt(state.elapsedSec)}</span> : null}
-          </div>
           <div className="results-actions">
-            {missed.length > 0 && <button className="ui-btn ui-btn-primary" onClick={retryMissed}><RotateCcw size={15} /> Retry {missed.length} missed</button>}
-            {missed.length > 0 && <button className="ui-btn ui-btn-outline" onClick={toFlashcards}><Layers size={15} /> Make flashcards</button>}
-            <Link to="/practice" className="ui-btn ui-btn-ghost"><PenTool size={15} /> New test</Link>
-            <Link to="/dashboard" className="ui-btn ui-btn-ghost"><LayoutDashboard size={15} /> Dashboard</Link>
+            {missed.length > 0 && <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={retryMissed}><RotateCcw size={17} /> Retry {missed.length} missed</button>}
+            {missed.length > 0 && <button className="ui-btn ui-btn-white ui-btn-lg" onClick={toFlashcards}><Layers size={17} /> Make flashcards</button>}
+            <Link to="/practice" className={`ui-btn ui-btn-lg ${missed.length ? 'ui-btn-ghost' : 'ui-btn-ink'}`}>New test</Link>
           </div>
         </div>
+        <div className="results-score"><b className="ui-tnum">{stats.correct}</b><span>of {review.length}</span></div>
       </section>
 
+      <section className="ui-stats results-stats" aria-label="Summary">
+        <div className="ui-stat"><span className="ui-stat-label">Accuracy</span><span className="ui-stat-value">{stats.accuracy}%</span></div>
+        <div className="ui-stat"><span className="ui-stat-label">Incorrect</span><span className="ui-stat-value">{stats.wrong}</span></div>
+        <div className="ui-stat"><span className="ui-stat-label">Skipped</span><span className="ui-stat-value">{stats.skipped}</span></div>
+        <div className="ui-stat"><span className="ui-stat-label">{state.elapsedSec ? 'Time' : 'Marked for review'}</span><span className="ui-stat-value">{state.elapsedSec ? fmt(state.elapsedSec) : stats.flagged}</span></div>
+      </section>
+
+      {stats.hasPace && (() => {
+        const top = Math.max(...review.map(r => r.seconds ?? 0), 1);
+        return (
+          <section className="panel">
+            <div className="panel-head"><div><h2>Pace</h2><p>Seconds on each question. Half of them took you under {fmt(stats.median)}.</p></div></div>
+            <div className="pace" role="list">
+              {review.map((r, i) => (
+                <button key={i} role="listitem" className={r.isCorrect === true ? 'is-right' : r.isCorrect === false ? 'is-wrong' : ''} onClick={() => { setFilter('all'); setOpen(i); setTimeout(() => document.getElementById(`review-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 40); }} title={`Question ${i + 1}: ${fmt(r.seconds ?? 0)}`} aria-label={`Question ${i + 1}, ${fmt(r.seconds ?? 0)}, ${r.isCorrect === true ? 'correct' : r.isCorrect === false ? 'incorrect' : 'skipped'}`}>
+                  <i style={{ height: `${Math.max(3, ((r.seconds ?? 0) / top) * 100)}%` }} />
+                  {review.length <= 30 && <span className="ui-tnum">{i + 1}</span>}
+                </button>
+              ))}
+              <span className="pace-mid" style={{ bottom: `calc(${review.length <= 30 ? 24 : 0}px + (100% - ${review.length <= 30 ? 24 : 0}px) * ${stats.median / top})` }}><em>{fmt(stats.median)}</em></span>
+            </div>
+          </section>
+        );
+      })()}
+
       {stats.subtopics.length > 1 && (
-        <section className="ui-card ui-card-pad">
-          <h2 className="results-h2">By subtopic</h2>
+        <section className="panel">
+          <div className="panel-head"><h2>By subtopic</h2></div>
           <div className="results-subs">
             {stats.subtopics.map(s => (
               <div key={s.name} className="results-sub">
                 <span className="results-sub-name">{s.name}</span>
-                <div className="ui-progress"><span style={{ width: `${s.pct}%`, background: s.pct >= 75 ? 'var(--success)' : s.pct >= 50 ? 'var(--warning)' : 'var(--danger)' }} /></div>
-                <span className="results-sub-pct ui-tnum">{s.c}/{s.t}</span>
+                <AccuracyBar value={s.pct} />
+                <span className="results-sub-pct ui-tnum">{s.c} of {s.t}</span>
               </div>
             ))}
           </div>
@@ -155,11 +144,12 @@ export default function PracticeResults() {
 
       <section>
         <div className="results-review-head">
-          <h2 className="results-h2">Review</h2>
+          <h2>Review</h2>
           <div className="ui-segment">
             <button className={filter === 'all' ? 'is-active' : ''} onClick={() => setFilter('all')}>All {review.length}</button>
             <button className={filter === 'wrong' ? 'is-active' : ''} onClick={() => setFilter('wrong')}>Incorrect {stats.wrong}</button>
             <button className={filter === 'skipped' ? 'is-active' : ''} onClick={() => setFilter('skipped')}>Skipped {stats.skipped}</button>
+            {stats.flagged > 0 && <button className={filter === 'flagged' ? 'is-active' : ''} onClick={() => setFilter('flagged')}>Marked {stats.flagged}</button>}
           </div>
         </div>
         <div className="review-list">
@@ -167,13 +157,15 @@ export default function PracticeResults() {
             const q = item.question;
             const isOpen = open === i;
             return (
-              <div key={i} className={`ui-card review-item${isOpen ? ' is-open' : ''}`}>
+              <div key={i} id={`review-${i}`} className={`review-item${isOpen ? ' is-open' : ''}`}>
                 <button className="review-row" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}>
                   <span className={`review-status ${item.isCorrect === true ? 'ok' : item.isCorrect === false ? 'bad' : 'skip'}`}>
-                    {item.isCorrect === true ? <CheckCircle2 size={16} /> : item.isCorrect === false ? <XCircle size={16} /> : <MinusCircle size={16} />}
+                    {item.isCorrect === true ? <Check size={15} strokeWidth={3} /> : item.isCorrect === false ? <X size={15} strokeWidth={3} /> : <Minus size={15} strokeWidth={3} />}
                   </span>
                   <span className="review-num ui-tnum">{i + 1}</span>
                   <span className="review-q">{q.question}</span>
+                  {item.flagged && <Flag size={14} fill="currentColor" className="review-flag" aria-label="Marked for review" />}
+                  {!!item.seconds && <span className="review-time ui-tnum">{fmt(item.seconds)}</span>}
                   <ChevronDown size={16} className="review-chev" />
                 </button>
                 {isOpen && (
@@ -194,14 +186,14 @@ export default function PracticeResults() {
                         <div className="review-block"><h4>Answer key</h4><p>{q.correctAnswer}</p></div>
                       </>
                     )}
-                    {item.feedback && <div className="review-block is-ai"><h4>AI feedback</h4><p>{item.feedback}</p></div>}
+                    {item.feedback && <div className="review-block is-ai"><h4>Bunsen’s feedback</h4><p>{item.feedback}</p></div>}
                     {q.explanation && <div className="review-block"><h4>Explanation</h4><p>{q.explanation}</p></div>}
                   </div>
                 )}
               </div>
             );
           })}
-          {visible.length === 0 && <div className="ui-empty"><p>Nothing here. Nice.</p></div>}
+          {visible.length === 0 && <div className="ui-empty"><p>No questions in this list.</p></div>}
         </div>
       </section>
     </div>

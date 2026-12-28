@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FileText, Plus, Trash2, BookOpen, X, Printer, Columns3 } from 'lucide-react';
+import { Plus, Trash2, BookOpen, X, Printer, Columns3, NotebookPen } from 'lucide-react';
+import { PageHead } from '../components/PageHead';
 import { useAuth } from '../contexts/AuthContext';
 import { cheatsheetService, type Cheatsheet } from '../services/studyService';
 import { useToast } from '../components/Toast';
@@ -90,14 +91,9 @@ export default function Cheatsheets() {
 
   return (
     <div className="ui-page">
-      <header className="ui-page-head">
-        <div>
-          <span className="ui-eyebrow"><FileText size={13} /> Note sheets &amp; binders</span>
-          <h1>Cheat sheets</h1>
-          <p>Build dense, print-perfect note sheets. A live fit meter tells you whether it fits on one 8.5×11 sheet, front and back.</p>
-        </div>
-        <button className="ui-btn ui-btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> New sheet</button>
-      </header>
+      <PageHead icon={NotebookPen} title="Cheat sheets" actions={<button className="ui-btn ui-btn-ink" onClick={() => setCreating(true)}><Plus size={16} /> New sheet</button>}>
+        The fit meter tells you whether your notes fit on one 8.5×11 page, front and back.
+      </PageHead>
 
       {sheets.length === 0 ? (
         <div className="ui-card sheets-empty">
@@ -109,11 +105,11 @@ export default function Cheatsheets() {
             <h3>Your first note sheet is one click away</h3>
             <p className="ui-muted">Start from the event wiki or a blank template, then trim it down to what you’ll actually need at the tournament.</p>
             <ul className="sheets-perks">
-              <li><Columns3 size={15} /> 1–4 columns, 6–14pt type</li>
-              <li><BookOpen size={15} /> Import straight from the wiki</li>
-              <li><Printer size={15} /> Print or save as PDF</li>
+              <li><Columns3 size={16} /> 1–4 columns, 6–14pt type</li>
+              <li><BookOpen size={16} /> Import straight from the wiki</li>
+              <li><Printer size={16} /> Print or save as PDF</li>
             </ul>
-            <button className="ui-btn ui-btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> Create a sheet</button>
+            <button className="ui-btn ui-btn-ink" onClick={() => setCreating(true)}><Plus size={16} /> Create a sheet</button>
           </div>
         </div>
       ) : (
@@ -133,12 +129,12 @@ export default function Cheatsheets() {
                   ))}
                 </div>
                 <div className="sheet-info">
-                  <span className="sheet-event"><m.icon size={13} /> {s.event}</span>
+                  <span className="sheet-event"><m.icon size={16} /> {s.event}</span>
                   <h3>{s.title}</h3>
                   <span className="sheet-meta">{s.format === 'sheet' ? 'Note sheet' : 'Binder'} · {s.columns} col · {s.fontSize}pt{updated ? ` · ${updated.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : ''}</span>
                 </div>
                 <button className="sheet-del" aria-label={`Delete ${s.title}`} onClick={e => { e.preventDefault(); e.stopPropagation(); remove(s); }}>
-                  <Trash2 size={15} />
+                  <Trash2 size={16} />
                 </button>
               </Link>
             );
@@ -184,7 +180,7 @@ export default function Cheatsheets() {
             </div>
             <div className="sheet-modal-foot">
               <button className="ui-btn ui-btn-ghost" onClick={() => setCreating(false)} disabled={busy}>Cancel</button>
-              <button className="ui-btn ui-btn-primary" onClick={create} disabled={busy}>{busy ? 'Creating…' : 'Create sheet'}</button>
+              <button className="ui-btn ui-btn-ink" onClick={create} disabled={busy}>{busy ? 'Creating…' : 'Create sheet'}</button>
             </div>
           </div>
         </div>

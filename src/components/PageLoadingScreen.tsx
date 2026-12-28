@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
-import { LogoMark } from './Logo';
+import Bunsen from './Bunsen';
+import '../styles/layout.css';
 
-interface PageLoadingScreenProps {
-  loading: boolean;
-  /** Short label under the spinner. */
-  label?: string;
+function Loader({ size, label }: { size: number; label?: string }) {
+  return (
+    <div className="loader">
+      <Bunsen size={size} />
+      <span className="loader-bar" />
+      {label && <span className="loader-label">{label}</span>}
+    </div>
+  );
 }
 
 /**
@@ -14,10 +19,7 @@ interface PageLoadingScreenProps {
 export function BootSplash() {
   return (
     <div className="boot-splash" role="status" aria-live="polite">
-      <div className="boot-splash-mark">
-        <span className="boot-splash-ring" />
-        <LogoMark size={44} />
-      </div>
+      <Loader size={92} />
       <span className="visually-hidden">Loading Sciolytics…</span>
     </div>
   );
@@ -25,9 +27,9 @@ export function BootSplash() {
 
 /**
  * In-page loader. Waits 180ms before showing so fast loads never flash,
- * and renders inside the page (no more full-screen takeover on every route).
+ * and renders inside the page (no full-screen takeover on every route).
  */
-export default function PageLoadingScreen({ loading, label }: PageLoadingScreenProps) {
+export default function PageLoadingScreen({ loading, label }: { loading: boolean; label?: string }) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -37,11 +39,5 @@ export default function PageLoadingScreen({ loading, label }: PageLoadingScreenP
   }, [loading]);
 
   if (!loading || !show) return null;
-
-  return (
-    <div className="page-loader" role="status" aria-live="polite">
-      <span className="page-loader-spinner" />
-      <span className="page-loader-label">{label ?? 'Loading'}</span>
-    </div>
-  );
+  return <div className="page-loader" role="status" aria-live="polite"><Loader size={72} label={label ?? 'Loading'} /></div>;
 }

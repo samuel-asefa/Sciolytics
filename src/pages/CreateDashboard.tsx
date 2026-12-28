@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Plus, FileText, Trash2, Share2, Globe, Lock, Folder, FolderPlus, Search, Wand2, MoreHorizontal, Inbox, Pencil, Check, X,
+  Plus, FileText, Trash2, Share2, Globe, Lock, Folder, FolderPlus, Search, ClipboardPaste, MoreHorizontal, Inbox, Pencil, Check, X, SquarePen
 } from 'lucide-react';
+import { PageHead } from '../components/PageHead';
 import { useAuth } from '../contexts/AuthContext';
 import { firestoreService, type CustomTest } from '../services/firestoreService';
 import { useToast } from '../components/Toast';
@@ -169,26 +170,25 @@ export default function CreateDashboard() {
   return (
     <>
       <div className="ui-page create">
-        <header className="ui-page-head">
-          <div>
-            <span className="ui-eyebrow"><Pencil size={13} /> Test builder</span>
-            <h1>Create</h1>
-            <p>Write tests by hand or import them with AI. Organize them in folders, share them with your team or publish to the community.</p>
-          </div>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button className="ui-btn ui-btn-outline" onClick={createNewTest}><Wand2 size={16} /> Import with AI</button>
-            <button className="ui-btn ui-btn-primary" onClick={createNewTest}><Plus size={16} /> New test</button>
-          </div>
-        </header>
+        <PageHead
+          icon={SquarePen}
+          title="Test builder"
+          actions={<>
+            <button className="ui-btn ui-btn-outline" onClick={createNewTest}><ClipboardPaste size={16} /> Import notes</button>
+            <button className="ui-btn ui-btn-ink" onClick={createNewTest}><Plus size={16} /> New test</button>
+          </>}
+        >
+          Write a test by hand or build one from your notes, then share it with your team or the community.
+        </PageHead>
 
         <div className="create-layout">
-          <aside className="create-folders ui-card">
+          <aside className="create-folders">
             <span className="create-folders-title">Library</span>
             <button className={`folder-item${folder === '__all' ? ' is-active' : ''}`} onClick={() => setFolder('__all')}>
-              <FileText size={15} /> All tests <span className="ui-tnum">{count('__all')}</span>
+              <FileText size={16} /> All tests <span className="ui-tnum">{count('__all')}</span>
             </button>
             <button className={`folder-item${folder === '__none' ? ' is-active' : ''}`} onClick={() => setFolder('__none')}>
-              <Inbox size={15} /> Unfiled <span className="ui-tnum">{count('__none')}</span>
+              <Inbox size={16} /> Unfiled <span className="ui-tnum">{count('__none')}</span>
             </button>
             <span className="create-folders-title">Folders</span>
             {folders.map(f => (
@@ -198,7 +198,7 @@ export default function CreateDashboard() {
                 </form>
               ) : (
                 <div key={f} className={`folder-item has-actions${folder === f ? ' is-active' : ''}`}>
-                  <button className="folder-main" onClick={() => setFolder(f)}><Folder size={15} /> <span className="folder-name">{f}</span> <span className="ui-tnum">{count(f)}</span></button>
+                  <button className="folder-main" onClick={() => setFolder(f)}><Folder size={16} /> <span className="folder-name">{f}</span> <span className="ui-tnum">{count(f)}</span></button>
                   <span className="folder-actions">
                     <button aria-label={`Rename ${f}`} onClick={() => setRenaming({ from: f, to: f })}><Pencil size={12} /></button>
                     <button aria-label={`Delete ${f}`} onClick={() => deleteFolder(f)}><X size={12} /></button>
@@ -209,10 +209,10 @@ export default function CreateDashboard() {
             {newFolder !== null ? (
               <form className="folder-edit" onSubmit={e => { e.preventDefault(); addFolder(newFolder); }}>
                 <input className="ui-input" autoFocus placeholder="Folder name" value={newFolder} onChange={e => setNewFolder(e.target.value)} onBlur={() => addFolder(newFolder)} />
-                <button type="submit" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label="Create folder"><Check size={14} /></button>
+                <button type="submit" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label="Create folder"><Check size={16} /></button>
               </form>
             ) : (
-              <button className="folder-item folder-add" onClick={() => setNewFolder('')}><FolderPlus size={15} /> New folder</button>
+              <button className="folder-item folder-add" onClick={() => setNewFolder('')}><FolderPlus size={16} /> New folder</button>
             )}
           </aside>
 
@@ -220,7 +220,7 @@ export default function CreateDashboard() {
             <div className="create-toolbar">
               <label className="ui-search create-search">
                 <Search size={16} />
-                <input className="ui-input" placeholder="Search your tests…" value={query} onChange={e => setQuery(e.target.value)} />
+                <input className="ui-input" placeholder="Search tests" value={query} onChange={e => setQuery(e.target.value)} />
               </label>
               <select className="ui-input create-select" value={eventFilter} onChange={e => setEventFilter(e.target.value)} aria-label="Filter by event">
                 <option value="All">All events</option>
@@ -260,24 +260,24 @@ export default function CreateDashboard() {
                     onKeyDown={e => { if (e.key === 'Enter') navigate(`/create/editor/${t.id}`); }}
                   >
                     <div className="ctile-top">
-                      <span className="ctile-event"><m.icon size={13} /> {ev}</span>
+                      <span className="ctile-event"><m.icon size={16} /> {ev}</span>
                       <div className="ctile-menu-wrap" onClick={e => e.stopPropagation()}>
                         <button className="ctile-menu-btn" aria-label="Test actions" onClick={e => { e.stopPropagation(); setMenuFor(menuFor === t.id ? null : t.id!); }}>
                           <MoreHorizontal size={16} />
                         </button>
                         {menuFor === t.id && (
                           <div className="ctile-menu" onClick={e => e.stopPropagation()}>
-                            <button onClick={() => { setMenuFor(null); setSharingTest(t); }}><Share2 size={14} /> Share</button>
+                            <button onClick={() => { setMenuFor(null); setSharingTest(t); }}><Share2 size={16} /> Share</button>
                             <button onClick={() => { setMenuFor(null); patch(t, { isPublic: !t.isPublic }, t.isPublic ? 'Test is now private' : 'Published to Community'); }}>
-                              {t.isPublic ? <><Lock size={14} /> Make private</> : <><Globe size={14} /> Publish to Community</>}
+                              {t.isPublic ? <><Lock size={16} /> Make private</> : <><Globe size={16} /> Publish to Community</>}
                             </button>
                             <div className="ctile-menu-label">Move to folder</div>
-                            <button onClick={() => { setMenuFor(null); patch(t, { folder: '' }, 'Moved to Unfiled'); }} className={!t.folder ? 'is-current' : ''}><Inbox size={14} /> Unfiled</button>
+                            <button onClick={() => { setMenuFor(null); patch(t, { folder: '' }, 'Moved to Unfiled'); }} className={!t.folder ? 'is-current' : ''}><Inbox size={16} /> Unfiled</button>
                             {folders.map(f => (
-                              <button key={f} onClick={() => { setMenuFor(null); patch(t, { folder: f }, `Moved to ${f}`); }} className={t.folder === f ? 'is-current' : ''}><Folder size={14} /> {f}</button>
+                              <button key={f} onClick={() => { setMenuFor(null); patch(t, { folder: f }, `Moved to ${f}`); }} className={t.folder === f ? 'is-current' : ''}><Folder size={16} /> {f}</button>
                             ))}
                             <div className="ctile-menu-sep" />
-                            <button className="danger" onClick={() => { setMenuFor(null); deleteTest(t); }}><Trash2 size={14} /> Delete</button>
+                            <button className="danger" onClick={() => { setMenuFor(null); deleteTest(t); }}><Trash2 size={16} /> Delete</button>
                           </div>
                         )}
                       </div>

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Search, CornerDownLeft, LayoutDashboard, PenTool, BarChart3, Users, Globe, PlusSquare, BookOpen,
   Layers, FileText, Bookmark, Handshake, User, Settings, HelpCircle, Info, Mail, HeartHandshake, Moon,
-  Sparkles,
+  FilePlus, CalendarCheck, Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -34,20 +34,22 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   const commands = useMemo<Command[]>(() => {
     const go = (to: string, state?: unknown) => () => navigate(to, state ? { state } : undefined);
     const pages: Command[] = [
-      { id: 'p-dash', label: 'Dashboard', group: 'Pages', icon: LayoutDashboard, run: go('/dashboard'), requiresAuth: true },
-      { id: 'p-practice', label: 'Practice', group: 'Pages', icon: PenTool, run: go('/practice'), requiresAuth: true, keywords: 'test quiz' },
+      { id: 'p-dash', label: 'Home', group: 'Pages', icon: LayoutDashboard, run: go('/dashboard'), requiresAuth: true },
+      { id: 'p-practice', label: 'Question bank', group: 'Pages', icon: PenTool, run: go('/practice'), requiresAuth: true, keywords: 'practice test quiz' },
+      { id: 'p-rush', label: 'Question Rush', group: 'Pages', icon: Zap, run: go('/rush'), requiresAuth: true, keywords: 'timed fast stars' },
+      { id: 'p-planner', label: 'Study planner', group: 'Pages', icon: CalendarCheck, run: go('/planner'), requiresAuth: true, keywords: 'calendar schedule countdown' },
       { id: 'p-analytics', label: 'Analytics', group: 'Pages', icon: BarChart3, run: go('/analytics'), requiresAuth: true, keywords: 'stats progress' },
       { id: 'p-teams', label: 'Teams', group: 'Pages', icon: Users, run: go('/teams'), requiresAuth: true, keywords: 'roster club' },
       { id: 'p-community', label: 'Community tests', group: 'Pages', icon: Globe, run: go('/community'), requiresAuth: true },
       { id: 'p-create', label: 'Create a test', group: 'Pages', icon: PlusSquare, run: go('/create'), requiresAuth: true, keywords: 'editor import ai' },
-      { id: 'p-wiki', label: 'Event Wiki', group: 'Pages', icon: BookOpen, run: go('/wiki'), keywords: 'rules notes' },
+      { id: 'p-wiki', label: 'Event wiki', group: 'Pages', icon: BookOpen, run: go('/wiki'), keywords: 'rules notes' },
       { id: 'p-flash', label: 'Flashcards', group: 'Pages', icon: Layers, run: go('/flashcards'), requiresAuth: true, keywords: 'review memorize' },
-      { id: 'p-cheat', label: 'Cheat Sheets', group: 'Pages', icon: FileText, run: go('/cheatsheets'), requiresAuth: true, keywords: 'notes binder print' },
+      { id: 'p-cheat', label: 'Cheat sheets', group: 'Pages', icon: FileText, run: go('/cheatsheets'), requiresAuth: true, keywords: 'notes binder print' },
       { id: 'p-bookmarks', label: 'Bookmarks', group: 'Pages', icon: Bookmark, run: go('/bookmarks'), requiresAuth: true, keywords: 'saved' },
-      { id: 'p-partner', label: 'Partner Mode', group: 'Pages', icon: Handshake, run: go('/partner'), requiresAuth: true, keywords: 'together live' },
+      { id: 'p-partner', label: 'Partner mode', group: 'Pages', icon: Handshake, run: go('/partner'), requiresAuth: true, keywords: 'together live' },
       { id: 'p-profile', label: 'Profile', group: 'Pages', icon: User, run: go('/profile'), requiresAuth: true },
       { id: 'p-settings', label: 'Settings', group: 'Pages', icon: Settings, run: go('/settings'), requiresAuth: true, keywords: 'theme color appearance' },
-      { id: 'p-help', label: 'Help & FAQ', group: 'Pages', icon: HelpCircle, run: go('/help') },
+      { id: 'p-help', label: 'Help and FAQ', group: 'Pages', icon: HelpCircle, run: go('/help') },
       { id: 'p-about', label: 'About Sciolytics', group: 'Pages', icon: Info, run: go('/about') },
       { id: 'p-contact', label: 'Contact', group: 'Pages', icon: Mail, run: go('/contact') },
       { id: 'p-join', label: 'Join the team', group: 'Pages', icon: HeartHandshake, run: go('/join') },
@@ -89,7 +91,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
 
     const actions: Command[] = [
       { id: 'a-dark', label: isDark ? 'Switch to light mode' : 'Switch to dark mode', group: 'Actions', icon: Moon, run: toggleDark, keywords: 'theme dark light' },
-      { id: 'a-new', label: 'New custom test', group: 'Actions', icon: Sparkles, run: go('/create', { createNew: true }), requiresAuth: true },
+      { id: 'a-new', label: 'New custom test', group: 'Actions', icon: FilePlus, run: go('/create', { createNew: true }), requiresAuth: true },
       { id: 'a-partner', label: 'Start a partner session', group: 'Actions', icon: Handshake, run: go('/partner'), requiresAuth: true },
     ];
 
@@ -162,7 +164,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Search events, pages and actions…"
+            placeholder="Search"
             aria-label="Search"
             aria-controls="cmdk-list"
             aria-activedescendant={results[active] ? `cmdk-${results[active].id}` : undefined}
@@ -186,12 +188,12 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
                   onMouseMove={() => setActive(i)}
                   onClick={() => run(c)}
                 >
-                  <span className="cmdk-icon" style={c.color ? { color: c.color, background: `color-mix(in srgb, ${c.color} 12%, transparent)` } : undefined}>
+                  <span className="cmdk-icon" style={c.color ? { color: '#fff', background: c.color } : undefined}>
                     <c.icon size={16} />
                   </span>
                   <span className="cmdk-label">{c.label}</span>
                   {c.hint && <span className="cmdk-hint">{c.hint}</span>}
-                  {i === active && <CornerDownLeft size={14} className="cmdk-enter" />}
+                  {i === active && <CornerDownLeft size={16} className="cmdk-enter" />}
                 </button>
               </div>
             );

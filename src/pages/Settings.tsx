@@ -1,131 +1,105 @@
-import { Palette, Sun, Wind } from 'lucide-react';
-import { useTheme, type BrightnessMode, type BackgroundStyle } from '../contexts/ThemeContext';
+import { Check, Settings as SettingsIcon } from 'lucide-react';
+import { useTheme, type BackgroundStyle, type BrightnessMode, type ColorTheme } from '../contexts/ThemeContext';
+import BackgroundRenderer, { BackgroundThumb } from '../components/BackgroundRenderer';
+import { PageHead } from '../components/PageHead';
+import Bunsen from '../components/Bunsen';
+import './Settings.css';
 
-const brightnessOptions: { value: BrightnessMode; label: string; desc: string }[] = [
-  { value: 'light', label: '☀️ Light', desc: 'High contrast light mode' },
-  { value: 'default', label: '🌤 Default', desc: 'The standard look' },
-  { value: 'slightly-dark', label: '🌙 Dim', desc: 'Slightly darkened tones' },
-  { value: 'dark', label: '🌑 Dark', desc: 'Dark mode with your color' },
-  { value: 'darker', label: '⬛ Darker', desc: 'Deep dark mode' },
+const THEMES: { id: ColorTheme; name: string; primary: string; bright: string; deep: string }[] = [
+  { id: 'blue', name: 'Sky', primary: '#1f78c8', bright: '#4facf3', deep: '#135073' },
+  { id: 'teal', name: 'Lagoon', primary: '#0d817a', bright: '#3dcabf', deep: '#0f4e4c' },
+  { id: 'green', name: 'Fern', primary: '#12855a', bright: '#41c98c', deep: '#12513b' },
+  { id: 'yellow', name: 'Honey', primary: '#966706', bright: '#f6c236', deep: '#594110' },
+  { id: 'orange', name: 'Ember', primary: '#c7560b', bright: '#ff9a4a', deep: '#6d3412' },
+  { id: 'red', name: 'Coral', primary: '#cf3535', bright: '#f77f7c', deep: '#6d2027' },
+  { id: 'pink', name: 'Peony', primary: '#c92f7c', bright: '#f583b6', deep: '#6b1f49' },
+  { id: 'purple', name: 'Iris', primary: '#8a3ad9', bright: '#b887f7', deep: '#45256e' },
+  { id: 'indigo', name: 'Dusk', primary: '#5054de', bright: '#8b91fb', deep: '#2b2f73' },
 ];
 
-const bgOptions: { value: BackgroundStyle; label: string; desc: string }[] = [
-  { value: 'dynamic-gradient', label: '✨ Dynamic Gradient', desc: 'Animated gradient that slowly shifts' },
-  { value: 'static-gradient',  label: '🪨 Static Gradient',  desc: 'Fixed gradient, no movement' },
-  { value: 'stars',            label: '🌌 Twinkling Stars', desc: 'A subtle animated starry night' },
-  { value: 'particles',        label: '🫧 Floating Particles', desc: 'Soft floating blurred orbs' },
-  { value: 'wind',             label: '💨 Wind Streams', desc: 'Horizontal glowing wind streams' },
-  { value: 'circuits',         label: '🔌 Pulsing Circuits', desc: 'Subtle high-tech circuit board' },
-  { value: 'city',             label: '🏙️ City Skyline', desc: 'A procedurally animated city skyline' },
+const MODES: { id: BrightnessMode; name: string; canvas: string; card: string; line: string; text: string }[] = [
+  { id: 'default', name: 'White', canvas: '#ffffff', card: '#f5f5f5', line: '#d4d4d4', text: '#171717' },
+  { id: 'light', name: 'High contrast', canvas: '#ffffff', card: '#f0f0f0', line: '#7a7a7a', text: '#000000' },
+  { id: 'paper', name: 'Paper', canvas: '#faf6ed', card: '#f1ebde', line: '#cdc1a8', text: '#241f17' },
+  { id: 'slightly-dark', name: 'Dim', canvas: '#1d1f22', card: '#2f3338', line: '#5a616a', text: '#f3f4f5' },
+  { id: 'dark', name: 'Dark', canvas: '#101113', card: '#212429', line: '#4a5059', text: '#f1f2f3' },
+  { id: 'darker', name: 'Black', canvas: '#000000', card: '#17191b', line: '#3c4046', text: '#ececed' },
+];
+
+const BACKGROUNDS: { id: BackgroundStyle; name: string; desc: string }[] = [
+  { id: 'dynamic-gradient', name: 'Open sky', desc: 'Drifting clouds and soft light' },
+  { id: 'valley', name: 'Valley', desc: 'Ridges fading into haze' },
+  { id: 'stars', name: 'Star atlas', desc: 'Real constellations' },
+  { id: 'particles', name: 'Molecules', desc: 'Ball-and-stick models, slowly turning' },
+  { id: 'wind', name: 'Wind map', desc: 'Streamlines following a flow field' },
+  { id: 'contours', name: 'Topographic', desc: 'Contour lines from generated terrain' },
+  { id: 'circuits', name: 'Circuit board', desc: 'Routed traces with live signals' },
+  { id: 'city', name: 'Skyline', desc: 'Buildings, windows and a passing sky' },
+  { id: 'static-gradient', name: 'None', desc: 'Just the page' },
 ];
 
 export default function Settings() {
   const { theme, brightness, bgStyle, setTheme, setBrightness, setBgStyle } = useTheme();
-  const themeColors = ['red', 'pink', 'orange', 'yellow', 'green', 'teal', 'blue', 'indigo', 'purple'] as const;
+  const t = THEMES.find(x => x.id === theme) ?? THEMES[0];
+  const Tick = () => <span className="set-tick"><Check size={14} strokeWidth={3.4} /></span>;
 
   return (
-    <div className="profile-page">
-      <div className="profile-header">
-        <div>
-          <h1>Settings</h1>
-          <p>Customize your Sciolytics experience</p>
-        </div>
-      </div>
+    <div className="ui-page set">
+      <PageHead icon={SettingsIcon} title="Appearance">Changes apply right away and stay on this device.</PageHead>
 
-      <div className="profile-content">
-        <div className="profile-card">
-          <div style={{ marginBottom: '28px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Palette size={24} color="var(--primary-color)" />
-            <h2 style={{ margin: 0 }}>Color Theme</h2>
-          </div>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>
-            Choose a color for the application. Applied immediately.
-          </p>
-          <div className="theme-selector" style={{ justifyContent: 'flex-start', flexWrap: 'wrap', gap: '15px' }}>
-            {themeColors.map(t => (
-              <button
-                key={t}
-                className={`theme-circle theme-${t} ${theme === t ? 'active' : ''}`}
-                onClick={() => setTheme(t)}
-                title={`Switch to ${t} theme`}
-                style={{ width: '40px', height: '40px', cursor: 'pointer' }}
-              />
-            ))}
+      <section className="set-stage" aria-label="Preview">
+        <BackgroundRenderer hero />
+        <div className="set-window">
+          <div className="set-window-side"><i /><i /><i /><i /></div>
+          <div className="set-window-main">
+            <b>{t.name} on {MODES.find(m => m.id === brightness)?.name.toLowerCase()}</b>
+            <p>Which bond holds the two strands of DNA together?</p>
+            <span className="is-on"><em>A</em>Hydrogen bonds</span>
+            <span><em>B</em>Ionic bonds</span>
           </div>
         </div>
+        <Bunsen size={112} mood="happy" className="set-bunsen" />
+      </section>
 
-        <div className="profile-card" style={{ marginTop: '20px' }}>
-          <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Sun size={24} color="var(--primary-color)" />
-            <h2 style={{ margin: 0 }}>Brightness</h2>
-          </div>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>
-            Adjust the brightness level while keeping your color theme.
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {brightnessOptions.map(opt => (
-              <button
-                key={opt.value}
-                onClick={() => setBrightness(opt.value)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '14px',
-                  padding: '14px 18px',
-                  borderRadius: '12px',
-                  border: brightness === opt.value ? '2px solid var(--primary-color)' : '2px solid var(--border-color)',
-                  background: brightness === opt.value ? 'color-mix(in srgb, var(--primary-color) 10%, transparent)' : 'var(--bg-white)',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <span style={{ fontSize: '22px' }}>{opt.label.split(' ')[0]}</span>
-                <div>
-                  <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{opt.label.split(' ').slice(1).join(' ')}</div>
-                  <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{opt.desc}</div>
-                </div>
-              </button>
-            ))}
-          </div>
+      <section>
+        <div className="section-head"><h2>Color</h2></div>
+        <div className="set-themes" role="radiogroup" aria-label="Color theme">
+          {THEMES.map(x => (
+            <button key={x.id} role="radio" aria-checked={theme === x.id} className={theme === x.id ? 'is-on' : ''} onClick={() => setTheme(x.id)}>
+              <span className="set-swatch" style={{ background: x.deep }}><i style={{ background: x.primary }} /><i style={{ background: x.bright }} />{theme === x.id && <Tick />}</span>
+              {x.name}
+            </button>
+          ))}
         </div>
+      </section>
 
-        <div className="profile-card" style={{ marginTop: '20px' }}>
-          <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Wind size={24} color="var(--primary-color)" />
-            <h2 style={{ margin: 0 }}>Background Style</h2>
-          </div>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '20px' }}>
-            Choose whether the background gradient animates or stays still.
-          </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '12px' }}>
-            {bgOptions.map(opt => (
-              <button
-                key={opt.value}
-                onClick={() => setBgStyle(opt.value)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '14px',
-                  padding: '14px 18px',
-                  borderRadius: '12px',
-                  border: bgStyle === opt.value ? '2px solid var(--primary-color)' : '2px solid var(--border-color)',
-                  background: bgStyle === opt.value ? 'color-mix(in srgb, var(--primary-color) 10%, transparent)' : 'var(--bg-white)',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <span style={{ fontSize: '22px' }}>{opt.label.split(' ')[0]}</span>
-                <div>
-                  <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{opt.label.split(' ').slice(1).join(' ')}</div>
-                  <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{opt.desc}</div>
-                </div>
-              </button>
-            ))}
-          </div>
+      <section>
+        <div className="section-head"><h2>Brightness</h2></div>
+        <div className="set-modes" role="radiogroup" aria-label="Brightness">
+          {MODES.map(m => (
+            <button key={m.id} role="radio" aria-checked={brightness === m.id} className={brightness === m.id ? 'is-on' : ''} onClick={() => setBrightness(m.id)}>
+              <span className="set-mode" style={{ background: m.canvas }}>
+                <i style={{ background: t.deep }} />
+                <span><i style={{ background: m.text, width: '52%' }} /><i style={{ background: m.line, width: '84%' }} /><i style={{ background: m.card, height: 16, width: '100%' }} /><i style={{ background: t.bright, width: '34%', height: 9 }} /></span>
+                {brightness === m.id && <Tick />}
+              </span>
+              {m.name}
+            </button>
+          ))}
         </div>
-      </div>
+      </section>
+
+      <section>
+        <div className="section-head"><h2>Background</h2></div>
+        <div className="set-bgs" role="radiogroup" aria-label="Background">
+          {BACKGROUNDS.map(b => (
+            <button key={b.id} role="radio" aria-checked={bgStyle === b.id} className={bgStyle === b.id ? 'is-on' : ''} onClick={() => setBgStyle(b.id)}>
+              <span className="set-bg"><BackgroundThumb name={b.id} />{bgStyle === b.id && <Tick />}</span>
+              <b>{b.name}</b><span>{b.desc}</span>
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

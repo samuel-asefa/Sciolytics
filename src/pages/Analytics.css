@@ -1,0 +1,27 @@
+.an { display: flex; flex-direction: column; gap: 20px; }
+.an .ui-page-head { margin-bottom: 8px; }
+.an-empty { padding: 72px 24px; border-radius: 24px; background: var(--bg-gray); }
+.an-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: start; }
+.an-col { display: grid; gap: 20px; }
+.an-bars { display: flex; flex-direction: column; gap: 20px; }
+.an-bars span:first-child { display: flex; align-items: baseline; gap: 8px; font-size: 15px; font-weight: 500; margin-bottom: 10px; }
+.an-bars b { margin-left: auto; font-weight: 500; color: var(--text-secondary); }
+.an-bars em { font-style: normal; font-weight: 400; font-size: 13px; color: var(--text-secondary); }
+.an-events { border: 2px solid var(--border-color); border-radius: 20px; background: var(--bg-white); padding: 4px 22px; }
+.an-event { display: grid; grid-template-columns: 36px minmax(0, 1.2fr) minmax(0, 1.4fr) 48px auto; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 2px solid var(--border-color); }
+.an-event:last-child { border-bottom: 0; }
+.an-event-name { display: flex; flex-direction: column; min-width: 0; }
+.an-event-name b { font-weight: 500; } .an-event-name span { font-size: 13px; color: var(--text-secondary); }
+.an-event-pct { font-weight: 500; text-align: right; }
+.an-event .ui-btn { padding-right: 8px; gap: 4px; }
+@media (max-width: 960px) { .an-row { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .an-tabs { overflow-x: auto; max-width: calc(100vw - 32px); }
+  .an-events { padding: 2px 14px; }
+  .an-event { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; }
+  .an-event .acc { grid-column: 1 / -1; order: 5; } .an-event .ui-btn { display: none; }
+}
+
+.recharts-cartesian-axis-tick text { fill: var(--text-tertiary); }
+.recharts-cartesian-grid line { stroke: var(--border-color); }
+.recharts-default-tooltip { background: var(--surface-solid) !important; border: 2px solid var(--border-color) !important; border-radius: 12px !important; box-shadow: var(--shadow-lg); }

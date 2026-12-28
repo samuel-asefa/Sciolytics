@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react';
-import { User, Mail, Calendar, MapPin, School, Save, Edit2, X, Trophy } from 'lucide-react';
+import { Bookmark, CircleCheck, CircleHelp, UserRound } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { PageHead } from '../components/PageHead';
+import { useToast } from '../components/Toast';
+import './Profile.css';
 import { divisionFromGradYear } from '../lib/division';
 import { useAuth } from '../contexts/AuthContext';
 import { updateProfile } from 'firebase/auth';
@@ -18,6 +22,7 @@ const defaultProfile: UserProfile = { fullName: '', location: '', school: '', gr
 
 export default function Profile() {
   const { currentUser } = useAuth();
+  const toast = useToast();
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState<UserProfile>(defaultProfile);
   const [formData, setFormData] = useState<UserProfile>(defaultProfile);
@@ -65,9 +70,10 @@ export default function Profile() {
       }
       setProfile(formData);
       setIsEditing(false);
+      toast('Profile saved');
     } catch (error) {
       console.error('Failed to update profile:', error);
-      alert('Failed to update profile. Please try again.');
+      toast('Could not save your profile. Try again.', 'error');
     } finally {
       setSaving(false);
     }
@@ -79,149 +85,66 @@ export default function Profile() {
   const email = currentUser?.email || '';
   const photoURL = currentUser?.photoURL || '';
 
+  const autoDivision = divisionFromGradYear(formData.graduationYear);
+  const field = (key: keyof UserProfile, label: string, placeholder: string, max = 80) => (
+    <label>
+      <span className="ui-label">{label}</span>
+      {isEditing
+        ? <input className="ui-input" value={formData[key]} onChange={e => handleChange(key, e.target.value)} placeholder={placeholder} maxLength={max} />
+        : <span className={`prof-value${profile[key] ? '' : ' is-empty'}`}>{profile[key] || 'Not set'}</span>}
+    </label>
+  );
+
   return (
-    <div className="profile-page">
-      <div className="profile-header">
-        <div>
-          <h1>Profile Settings</h1>
-          <p>Manage your account information and preferences</p>
+    <div className="ui-page prof">
+      <PageHead
+        icon={UserRound}
+        title="Profile"
+        actions={isEditing
+          ? <><button className="ui-btn ui-btn-ghost" onClick={handleCancel} disabled={saving}>Cancel</button><button className="ui-btn ui-btn-ink" onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Save'}</button></>
+          : <button className="ui-btn ui-btn-ink" onClick={() => setIsEditing(true)}>Edit profile</button>}
+      >
+        Your name and division are used on teams and to filter questions.
+      </PageHead>
+
+      <section className="prof-top">
+        {photoURL
+          ? <img src={photoURL} alt="" className="prof-photo" referrerPolicy="no-referrer" />
+          : <span className="prof-photo">{displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}</span>}
+        <div><h2>{profile.fullName || displayName}</h2><p>{email}</p></div>
+      </section>
+
+      <section className="ui-stats prof-stats">
+        <Link to="/analytics" className="ui-stat"><span className="ui-stat-label">Questions answered</span><span className="ui-stat-value">{firestoreStats.questionsAnswered.toLocaleString()}</span><CircleHelp className="ui-stat-ghost" strokeWidth={1.75} /></Link>
+        <Link to="/analytics" className="ui-stat"><span className="ui-stat-label">Accuracy</span><span className="ui-stat-value">{firestoreStats.accuracy}%</span><CircleCheck className="ui-stat-ghost" strokeWidth={1.75} /></Link>
+        <Link to="/bookmarks" className="ui-stat"><span className="ui-stat-label">Bookmarks</span><span className="ui-stat-value">{firestoreStats.bookmarks}</span><Bookmark className="ui-stat-ghost" strokeWidth={1.75} /></Link>
+      </section>
+
+      <section className="panel prof-form">
+        {field('fullName', 'Full name', displayName)}
+        {field('school', 'School', 'Your school')}
+        {field('location', 'Location', 'City, state')}
+        {field('graduationYear', 'Graduation year', '2028', 4)}
+        <div className="prof-wide">
+          <span className="ui-label">Division</span>
+          {isEditing ? (
+            <div className="ui-segment prof-div">
+              <button type="button" className={formData.division === 'B' ? 'is-active' : ''} onClick={() => handleChange('division', 'B')}>Division B</button>
+              <button type="button" className={formData.division === 'C' ? 'is-active' : ''} onClick={() => handleChange('division', 'C')}>Division C</button>
+              <button type="button" className={formData.division === '' ? 'is-active' : ''} onClick={() => handleChange('division', '')}>Automatic</button>
+            </div>
+          ) : (
+            <span className={`prof-value${profile.division || autoDivision ? '' : ' is-empty'}`}>{profile.division ? `Division ${profile.division}` : autoDivision ? `Division ${autoDivision}, from your graduation year` : 'Not set'}</span>
+          )}
+          <p className="prof-hint">The question bank opens on this division. Automatic uses your team, then your graduation year.</p>
         </div>
-      </div>
-
-      <div className="profile-content">
-        <div className="profile-card">
-          <div className="profile-avatar-section">
-            <div className="avatar-container">
-              {photoURL ? (
-                <img src={photoURL} alt="Profile" className="avatar-image" />
-              ) : (
-                <div className="avatar-placeholder">
-                  {displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
-                </div>
-              )}
-            </div>
-            {isEditing && (
-              <button className="avatar-upload-btn">
-                <Edit2 size={16} />
-                Change Photo
-              </button>
-            )}
-          </div>
-
-          <div className="profile-form">
-            <div className="form-section">
-              <label className="form-label"><User size={18} />Username</label>
-              <div className="form-display">{displayName}</div>
-            </div>
-
-            <div className="form-section">
-              <label className="form-label"><Mail size={18} />Email</label>
-              <div className="form-display">{email}</div>
-              <p className="form-hint">Email is managed by your authentication provider</p>
-            </div>
-
-            <div className="form-section">
-              <label className="form-label"><User size={18} />Full Name</label>
-              {isEditing ? (
-                <input type="text" value={formData.fullName} onChange={e => handleChange('fullName', e.target.value)} className="form-input" placeholder={displayName} />
-              ) : (
-                <div className="form-display">{profile.fullName || displayName}</div>
-              )}
-            </div>
-
-            <div className="form-section">
-              <label className="form-label"><MapPin size={18} />Location</label>
-              {isEditing ? (
-                <input type="text" value={formData.location} onChange={e => handleChange('location', e.target.value)} className="form-input" placeholder="City, State, Country" />
-              ) : (
-                <div className="form-display">{profile.location || 'Not set'}</div>
-              )}
-            </div>
-
-            <div className="form-section">
-              <label className="form-label"><School size={18} />School</label>
-              {isEditing ? (
-                <input type="text" value={formData.school} onChange={e => handleChange('school', e.target.value)} className="form-input" />
-              ) : (
-                <div className="form-display">{profile.school || 'Not set'}</div>
-              )}
-            </div>
-
-            <div className="form-section">
-              <label className="form-label"><Calendar size={18} />Graduation Year</label>
-              {isEditing ? (
-                <input type="text" value={formData.graduationYear} onChange={e => handleChange('graduationYear', e.target.value)} className="form-input" placeholder="2026" />
-              ) : (
-                <div className="form-display">{profile.graduationYear || 'Not set'}</div>
-              )}
-            </div>
-
-            <div className="form-section">
-              <label className="form-label"><Trophy size={18} />Division</label>
-              {isEditing ? (
-                <div className="ui-segment" style={{ alignSelf: 'flex-start' }}>
-                  <button type="button" className={formData.division === 'B' ? 'is-active' : ''} onClick={() => handleChange('division', 'B')}>Division B</button>
-                  <button type="button" className={formData.division === 'C' ? 'is-active' : ''} onClick={() => handleChange('division', 'C')}>Division C</button>
-                  <button type="button" className={formData.division === '' ? 'is-active' : ''} onClick={() => handleChange('division', '')}>Auto</button>
-                </div>
-              ) : (
-                <div className="form-display">
-                  {profile.division
-                    ? `Division ${profile.division}`
-                    : divisionFromGradYear(profile.graduationYear)
-                      ? `Division ${divisionFromGradYear(profile.graduationYear)} (from graduation year)`
-                      : 'Not set'}
-                </div>
-              )}
-              <p className="form-hint">Practice filters default to this. Auto uses your team or graduation year.</p>
-            </div>
-
-            <div className="form-section">
-              <label className="form-label">Bio</label>
-              {isEditing ? (
-                <textarea value={formData.bio} onChange={e => handleChange('bio', e.target.value)} className="form-textarea" rows={4} placeholder="Tell us about yourself..." />
-              ) : (
-                <div className="form-display">{profile.bio || 'No bio set'}</div>
-              )}
-            </div>
-
-            <div className="form-actions">
-              {isEditing ? (
-                <>
-                  <button className="btn-secondary" onClick={handleCancel} disabled={saving}>
-                    <X size={18} />Cancel
-                  </button>
-                  <button className="btn-primary" onClick={handleSave} disabled={saving}>
-                    <Save size={18} />{saving ? 'Saving…' : 'Save Changes'}
-                  </button>
-                </>
-              ) : (
-                <button className="btn-primary" onClick={() => setIsEditing(true)}>
-                  <Edit2 size={18} />Edit Profile
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="profile-stats">
-          <h2>Statistics</h2>
-          <div className="stats-grid">
-            <div className="stat-box">
-              <div className="stat-value">{firestoreStats.questionsAnswered}</div>
-              <div className="stat-label">Questions Answered</div>
-            </div>
-            <div className="stat-box">
-              <div className="stat-value">{firestoreStats.accuracy}%</div>
-              <div className="stat-label">Overall Accuracy</div>
-            </div>
-            <div className="stat-box">
-              <div className="stat-value">{firestoreStats.bookmarks}</div>
-              <div className="stat-label">Bookmarks</div>
-            </div>
-          </div>
-        </div>
-      </div>
+        <label className="prof-wide">
+          <span className="ui-label">Bio</span>
+          {isEditing
+            ? <textarea className="ui-input" rows={4} value={formData.bio} onChange={e => handleChange('bio', e.target.value)} placeholder="Events, partners, favorite tournament" maxLength={400} />
+            : <span className={`prof-value${profile.bio ? '' : ' is-empty'}`}>{profile.bio || 'Not set'}</span>}
+        </label>
+      </section>
     </div>
   );
 }

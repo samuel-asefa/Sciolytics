@@ -13,7 +13,7 @@ Real tournament questions · AI-graded free response · spaced-repetition flashc
 [![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%7C%20Firestore%20%7C%20AI%20Logic-ffca28?logo=firebase&logoColor=black)](https://firebase.google.com/)
 
-[**sciolytics.com**](https://sciolytics.com)
+[**sciolytics.vercel.app**](https://sciolytics.vercel.app)
 
 </div>
 
@@ -99,7 +99,7 @@ VITE_FIREBASE_APP_ID=...
 
 Then in the Firebase console:
 
-1. **Authentication** → enable the Google provider and add your domains (e.g. `localhost`, `sciolytics.com`) to authorized domains.
+1. **Authentication** → enable the Google provider and add your domains (e.g. `localhost`, `sciolytics.vercel.app`) to authorized domains.
 2. **Firestore** → create a database.
 3. **AI Logic** → enable the Gemini Developer API (used for FRQ grading, AI import, AI question editing and the tutor).
 4. **Deploy the security rules** (required for community ratings and partner mode):

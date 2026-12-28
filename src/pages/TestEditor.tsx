@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  Save, Plus, Trash2, Printer, Wand2, ArrowLeft, Loader2, Share2, Sparkles, ChevronUp, ChevronDown, Copy,
+  Save, Plus, Trash2, Printer, ClipboardPaste, ArrowLeft, Loader2, Share2, PenLine, ChevronUp, ChevronDown, Copy,
   Check, X, Globe, Lock, Play,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -14,6 +14,7 @@ import PageLoadingScreen from '../components/PageLoadingScreen';
 import ShareTestModal from '../components/ShareTestModal';
 import { EVENTS } from '../lib/events';
 import './TestEditor.css';
+import Bunsen from '../components/Bunsen';
 
 const AI_ACTIONS: { mode: QuestionModification; label: string }[] = [
   { mode: 'harder', label: 'Make harder' },
@@ -223,15 +224,15 @@ export default function TestEditor() {
     <div className="test-editor-page">
       <div className="te-bar no-print">
         <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => { if (!dirty || confirm('Leave without saving?')) navigate('/create'); }}>
-          <ArrowLeft size={15} /> Tests
+          <ArrowLeft size={16} /> Tests
         </button>
-        <span className={`te-status${dirty ? ' is-dirty' : ''}`}>{saving ? <><Loader2 size={13} className="spin" /> Saving</> : dirty ? 'Unsaved changes' : <><Check size={13} /> All changes saved</>}</span>
+        <span className={`te-status${dirty ? ' is-dirty' : ''}`}>{saving ? <><Loader2 size={16} className="spin" /> Saving</> : dirty ? 'Unsaved changes' : <><Check size={16} /> All changes saved</>}</span>
         <div className="te-bar-actions">
-          <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => window.print()}><Printer size={15} /> Print</button>
-          <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => setShowShareModal(true)}><Share2 size={15} /> Share</button>
-          <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={async () => { await handleSave(true); navigate(`/test/${testId}`); }} disabled={!test.questions.length}><Play size={14} /> Preview</button>
-          <button className="ui-btn ui-btn-primary ui-btn-sm" onClick={() => handleSave()} disabled={saving}>
-            {saving ? <Loader2 size={15} className="spin" /> : <Save size={15} />} Save <kbd className="te-kbd">⌘S</kbd>
+          <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => window.print()}><Printer size={16} /> Print</button>
+          <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => setShowShareModal(true)}><Share2 size={16} /> Share</button>
+          <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={async () => { await handleSave(true); navigate(`/test/${testId}`); }} disabled={!test.questions.length}><Play size={16} /> Preview</button>
+          <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={() => handleSave()} disabled={saving}>
+            {saving ? <Loader2 size={16} className="spin" /> : <Save size={16} />} Save <kbd className="te-kbd">⌘S</kbd>
           </button>
         </div>
       </div>
@@ -271,7 +272,7 @@ export default function TestEditor() {
                   <div className="q-controls">
                     <div className="te-ai-wrap" onClick={e => e.stopPropagation()}>
                       <button className="te-ai-btn" onClick={() => setAiMenuFor(aiMenuFor === q.id ? null : q.id)} disabled={aiBusy === q.id} title="AI tools">
-                        {aiBusy === q.id ? <Loader2 size={14} className="spin" /> : <Sparkles size={14} />} AI
+                        {aiBusy === q.id ? <Loader2 size={16} className="spin" /> : <PenLine size={16} />} Rewrite
                       </button>
                       {aiMenuFor === q.id && (
                         <div className="te-ai-menu">
@@ -279,16 +280,16 @@ export default function TestEditor() {
                             <button key={a.mode} onClick={() => runAi(q, a.mode)} disabled={!q.question.trim() && a.mode !== 'custom'}>{a.label}</button>
                           ))}
                           <form className="te-ai-custom" onSubmit={e => { e.preventDefault(); if (customPrompt.trim()) runAi(q, 'custom', customPrompt); }}>
-                            <input className="ui-input" placeholder="Custom: “add a calculation step”…" value={customPrompt} onChange={e => setCustomPrompt(e.target.value)} />
+                            <input className="ui-input" placeholder="Custom instruction" value={customPrompt} onChange={e => setCustomPrompt(e.target.value)} />
                           </form>
                           {!q.question.trim() && <p className="te-ai-hint">Write a draft question first, or use a custom instruction to generate one.</p>}
                         </div>
                       )}
                     </div>
-                    <button className="te-icon" onClick={() => moveQ(q.id, -1)} disabled={i === 0} aria-label="Move up"><ChevronUp size={15} /></button>
-                    <button className="te-icon" onClick={() => moveQ(q.id, 1)} disabled={i === test.questions.length - 1} aria-label="Move down"><ChevronDown size={15} /></button>
-                    <button className="te-icon" onClick={() => duplicateQ(q.id)} aria-label="Duplicate"><Copy size={14} /></button>
-                    <button className="te-icon danger" onClick={() => removeQ(q.id)} aria-label="Delete question"><Trash2 size={14} /></button>
+                    <button className="te-icon" onClick={() => moveQ(q.id, -1)} disabled={i === 0} aria-label="Move up"><ChevronUp size={16} /></button>
+                    <button className="te-icon" onClick={() => moveQ(q.id, 1)} disabled={i === test.questions.length - 1} aria-label="Move down"><ChevronDown size={16} /></button>
+                    <button className="te-icon" onClick={() => duplicateQ(q.id)} aria-label="Duplicate"><Copy size={16} /></button>
+                    <button className="te-icon danger" onClick={() => removeQ(q.id)} aria-label="Delete question"><Trash2 size={16} /></button>
                   </div>
                 </div>
 
@@ -298,7 +299,7 @@ export default function TestEditor() {
                   className="q-text-input"
                   value={q.question}
                   onChange={e => updateQ(q.id, { question: e.target.value })}
-                  placeholder="Write the question…"
+                  placeholder="Question"
                   rows={2}
                 />
 
@@ -314,17 +315,17 @@ export default function TestEditor() {
                             title={opt ? 'Mark as correct answer' : 'Type an option first'}
                             aria-label={`Mark option ${String.fromCharCode(65 + oIdx)} correct`}
                           >
-                            {correct ? <Check size={13} /> : String.fromCharCode(65 + oIdx)}
+                            {correct ? <Check size={16} /> : String.fromCharCode(65 + oIdx)}
                           </button>
                           <input type="text" value={opt} onChange={e => setOption(q, oIdx, e.target.value)} placeholder={`Option ${String.fromCharCode(65 + oIdx)}`} />
                           {(q.options?.length ?? 0) > 2 && (
-                            <button className="te-icon no-print" onClick={() => updateQ(q.id, { options: q.options!.filter((_, k) => k !== oIdx), ...(correct ? { correctAnswer: '' } : {}) })} aria-label="Remove option"><X size={13} /></button>
+                            <button className="te-icon no-print" onClick={() => updateQ(q.id, { options: q.options!.filter((_, k) => k !== oIdx), ...(correct ? { correctAnswer: '' } : {}) })} aria-label="Remove option"><X size={16} /></button>
                           )}
                         </div>
                       );
                     })}
                     {(q.options?.length ?? 0) < 6 && (
-                      <button className="te-add-opt no-print" onClick={() => updateQ(q.id, { options: [...(q.options ?? []), ''] })}><Plus size={13} /> Add option</button>
+                      <button className="te-add-opt no-print" onClick={() => updateQ(q.id, { options: [...(q.options ?? []), ''] })}><Plus size={16} /> Add option</button>
                     )}
                     {!q.correctAnswer && <span className="te-warn no-print">Click a letter to mark the correct answer</span>}
                   </div>
@@ -356,7 +357,7 @@ export default function TestEditor() {
 
             {test.questions.length === 0 && (
               <div className="ui-card ui-empty te-empty no-print">
-                <div className="ui-empty-icon"><Wand2 size={22} /></div>
+                <Bunsen size={84} mood="think" />
                 <h3>Add your first question</h3>
                 <p>Write questions by hand, or paste notes and let AI draft a full test you can edit.</p>
               </div>
@@ -366,7 +367,7 @@ export default function TestEditor() {
           <div className="editor-footer no-print">
             <button className="btn-add" onClick={() => addQuestion('MCQ')}><Plus size={16} /> Multiple choice</button>
             <button className="btn-add" onClick={() => addQuestion('FRQ')}><Plus size={16} /> Free response</button>
-            <button className="btn-ai" onClick={() => setShowAiModal(true)}><Wand2 size={16} /> Import with AI</button>
+            <button className="btn-ai" onClick={() => setShowAiModal(true)}><ClipboardPaste size={16} /> Draft from my notes</button>
           </div>
         </div>
 
@@ -395,7 +396,7 @@ export default function TestEditor() {
             </label>
             <label className="toggle-row">
               <span>
-                <span className="toggle-title">{test.isPublic ? <><Globe size={13} /> Public</> : <><Lock size={13} /> Private</>}</span>
+                <span className="toggle-title">{test.isPublic ? <><Globe size={16} /> Public</> : <><Lock size={16} /> Private</>}</span>
                 <span className="toggle-desc">{test.isPublic ? 'Listed in Community for anyone to take' : 'Only you and people you share with'}</span>
               </span>
               <input type="checkbox" className="ui-switch" checked={!!test.isPublic} onChange={e => mutate(t => ({ ...t, isPublic: e.target.checked }))} />
@@ -418,7 +419,7 @@ export default function TestEditor() {
         <div className="ui-modal-backdrop no-print" onMouseDown={() => !aiLoading && setShowAiModal(false)}>
           <div className="ui-modal te-modal" onMouseDown={e => e.stopPropagation()} role="dialog" aria-label="Import with AI">
             <div className="te-modal-head">
-              <span className="te-modal-icon"><Wand2 size={18} /></span>
+              <span className="te-modal-icon"><ClipboardPaste size={18} /></span>
               <div>
                 <h3>Import with AI</h3>
                 <p>Paste notes, a study guide or the text of an old test. AI drafts MCQ and FRQ questions you can edit.</p>
@@ -434,14 +435,14 @@ export default function TestEditor() {
               </label>
               <label>
                 <span className="ui-label">Source text</span>
-                <textarea className="ui-input" value={aiText} onChange={e => setAiText(e.target.value)} placeholder="Paste text here…" rows={10} />
+                <textarea className="ui-input" value={aiText} onChange={e => setAiText(e.target.value)} placeholder="Paste notes, a chapter summary or an old test" rows={10} />
               </label>
               <span className="te-modal-count ui-tnum">{aiText.length.toLocaleString()} characters</span>
             </div>
             <div className="te-modal-foot">
               <button className="ui-btn ui-btn-ghost" onClick={() => setShowAiModal(false)} disabled={aiLoading}>Cancel</button>
-              <button className="ui-btn ui-btn-primary" onClick={handleAiImport} disabled={aiLoading || !aiText.trim()}>
-                {aiLoading ? <><Loader2 size={15} className="spin" /> Generating…</> : <><Sparkles size={15} /> Generate questions</>}
+              <button className="ui-btn ui-btn-ink" onClick={handleAiImport} disabled={aiLoading || !aiText.trim()}>
+                {aiLoading ? <><Loader2 size={16} className="spin" /> Generating…</> : <><PenLine size={16} /> Generate questions</>}
               </button>
             </div>
           </div>
@@ -452,7 +453,7 @@ export default function TestEditor() {
         <div className="ui-modal-backdrop no-print" onMouseDown={() => setProposal(null)}>
           <div className="ui-modal te-diff-modal" onMouseDown={e => e.stopPropagation()} role="dialog" aria-label="Review AI changes">
             <div className="te-modal-head">
-              <span className="te-modal-icon"><Sparkles size={18} /></span>
+              <span className="te-modal-icon"><PenLine size={18} /></span>
               <div>
                 <h3>Review AI changes</h3>
                 <p>Nothing changes until you accept. AI can make mistakes, so double-check the answer key.</p>
@@ -473,7 +474,7 @@ export default function TestEditor() {
             </div>
             <div className="te-modal-foot">
               <button className="ui-btn ui-btn-ghost" onClick={() => setProposal(null)}>Discard</button>
-              <button className="ui-btn ui-btn-primary" onClick={acceptProposal}><Check size={15} /> Accept changes</button>
+              <button className="ui-btn ui-btn-ink" onClick={acceptProposal}><Check size={16} /> Accept changes</button>
             </div>
           </div>
         </div>

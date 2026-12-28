@@ -301,6 +301,17 @@ export const firestoreService = {
     return ids;
   },
 
+  /** All answers, newest first, trimmed to what the stats pages need. */
+  async getAnswers(uid: string): Promise<{ event: string; subtopic: string; difficulty: string; isCorrect: boolean; at: number }[]> {
+    const snap = await getDocs(answersCol(uid));
+    return snap.docs
+      .map(d => {
+        const a = d.data();
+        return { event: a.event ?? '', subtopic: a.subtopic ?? '', difficulty: a.difficulty ?? '', isCorrect: !!a.isCorrect, at: a.timestamp?.toMillis?.() ?? Date.now() };
+      })
+      .sort((a, b) => b.at - a.at);
+  },
+
   async getEventBreakdown(uid: string): Promise<{ event: string; answered: number; correct: number; accuracy: number }[]> {
     const summary = await this.getProgress(uid);
     return Object.entries(summary.byEvent)

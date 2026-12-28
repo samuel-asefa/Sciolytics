@@ -1,53 +1,35 @@
 import { useState } from 'react';
-import { Lock, Play } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { KeyRound } from 'lucide-react';
+import { PageHead } from '../components/PageHead';
+import Bunsen from '../components/Bunsen';
+import { useToast } from '../components/Toast';
+import './Info.css';
 
+/** Opens a shared test link or a partner session from whatever the user pastes. */
 export default function LoadTest() {
-  const [testCode, setTestCode] = useState('');
+  const [value, setValue] = useState('');
   const navigate = useNavigate();
+  const toast = useToast();
 
-  const handleLoadTest = (e: React.FormEvent) => {
+  const open = (e: React.FormEvent) => {
     e.preventDefault();
-    if (testCode.trim()) {
-      alert(`Loading test session with code: ${testCode}`);
-      navigate('/practice/test'); // Navigate to a practice session
-    }
+    const v = value.trim();
+    const link = v.match(/\/(test|partner)\/([A-Za-z0-9_-]+)/);
+    if (link) navigate(`/${link[1]}/${link[2]}`);
+    else if (/^[A-Za-z0-9]{6}$/.test(v)) navigate(`/partner/${v.toUpperCase()}`);
+    else if (/^[A-Za-z0-9_-]{12,}$/.test(v)) navigate(`/test/${v}`);
+    else toast('That doesn’t look like a test link or code', 'error');
   };
 
   return (
-    <div className="practice-page">
-      <div className="practice-header">
-        <h1>Load Test with Code</h1>
-        <p>Enter a test code provided by a friend or coach to take a specific test.</p>
-      </div>
-
-      <div className="events-panel" style={{ gridColumn: 'span 2', maxWidth: '600px', margin: '0 auto' }}>
-        <div className="events-header">
-          <h2>Enter Test Code</h2>
-          <Lock className="action-icon" />
-        </div>
-        
-        <form onSubmit={handleLoadTest} style={{ display: 'flex', flexDirection: 'column', gap: '20px', marginTop: '20px' }}>
-          <div className="form-group">
-            <label htmlFor="testCode">Test Code</label>
-            <input
-              type="text"
-              id="testCode"
-              className="form-input"
-              value={testCode}
-              onChange={(e) => setTestCode(e.target.value)}
-              placeholder="e.g. SCIO-2027-ABC"
-              required
-              style={{ fontSize: '18px', padding: '16px', letterSpacing: '2px', textAlign: 'center' }}
-            />
-          </div>
-          
-          <button type="submit" className="btn-primary" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', padding: '16px' }}>
-            <Play size={20} />
-            Start Test
-          </button>
-        </form>
-      </div>
+    <div className="ui-page info info-narrow">
+      <PageHead icon={KeyRound} title="Open a shared test">Paste the link or code someone sent you.</PageHead>
+      <form className="info-ask" onSubmit={open}>
+        <Bunsen size={92} shadow={false} mood="wow" />
+        <input className="ui-input info-code" value={value} onChange={e => setValue(e.target.value)} placeholder="Link or code" aria-label="Test link or code" required autoFocus />
+        <button className="ui-btn ui-btn-white ui-btn-lg">Open test</button>
+      </form>
     </div>
   );
 }

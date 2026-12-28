@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Handshake, Users, Radio, Flag, Timer, ArrowRight, Loader2, KeyRound } from 'lucide-react';
+import { Users, Flag, Timer, ArrowRight, Loader2, Handshake } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { questionService, type QuestionFilter } from '../services/questionService';
 import { partnerService, normalizeCode } from '../services/partnerService';
 import { useToast } from '../components/Toast';
 import { STUDY_EVENTS } from '../lib/events';
+import { PageHead } from '../components/PageHead';
+import Bunsen, { Buddy } from '../components/Bunsen';
 import './Partner.css';
 
 export default function Partner() {
@@ -60,16 +62,14 @@ export default function Partner() {
 
   return (
     <div className="ui-page partner">
-      <header className="partner-hero">
-        <span className="ui-eyebrow"><Handshake size={13} /> Partner mode</span>
-        <h1>Practice like it’s <span className="ui-serif" style={{ fontStyle: 'italic' }}>competition day</span>.</h1>
-        <p>Most Science Olympiad events are taken in pairs. Share a code, take one test on a shared answer sheet, and see each other’s work live.</p>
-      </header>
+      <PageHead icon={Handshake} title="Partner mode">
+        Most events are taken in pairs. Share a code, work one answer sheet together and see who answered what.
+      </PageHead>
 
       <div className="partner-grid">
         <section className="ui-card partner-card">
           <div className="partner-card-head">
-            <span className="partner-card-icon"><Radio size={18} /></span>
+            <span className="partner-card-art"><Bunsen size={58} shadow={false} mood="cheer" /></span>
             <div>
               <h2>Host a session</h2>
               <p className="ui-muted">Pick a test, then send your partner the code.</p>
@@ -100,15 +100,15 @@ export default function Partner() {
               </div>
             </div>
             {available !== null && <span className="partner-avail ui-tnum">{available} questions available{incoming?.filter?.subtopic ? ` in ${incoming.filter.subtopic}` : ''}</span>}
-            <button className="ui-btn ui-btn-primary ui-btn-lg" onClick={host} disabled={creating}>
-              {creating ? <Loader2 size={16} className="spin" /> : <Radio size={16} />} {creating ? 'Creating…' : 'Create session'}
+            <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={host} disabled={creating}>
+              {creating && <Loader2 size={16} className="spin" />} {creating ? 'Creating…' : 'Create session'}
             </button>
           </div>
         </section>
 
         <section className="ui-card partner-card">
           <div className="partner-card-head">
-            <span className="partner-card-icon is-alt"><KeyRound size={18} /></span>
+            <span className="partner-card-art is-alt"><Buddy kind="beaker" size={58} shadow={false} /></span>
             <div>
               <h2>Join a partner</h2>
               <p className="ui-muted">Enter the 6-character code they sent you.</p>
