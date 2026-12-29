@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, RotateCcw, Shuffle, Settings2, Keyboard } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -13,6 +13,9 @@ import { Credit, Inline } from '../components/guide/GuideBlocks';
 import { PICTURES } from '../data/guides/media';
 import Bunsen from '../components/Bunsen';
 import QuestionText from '../components/QuestionText';
+import SessionXp from '../components/level/SessionXp';
+import { useHold } from '../components/level/hold';
+import { recordCard, startTally } from '../lib/level/store';
 import './Flashcards.css';
 
 const NEW_PER_SESSION = 20;
@@ -110,16 +113,21 @@ export default function FlashcardSession() {
     setPos(0);
     setFlipped(false);
     setTally({ again: 0, hard: 0, good: 0, easy: 0 });
+    startTally();
     // cards intentionally excluded: rating shouldn't rebuild the queue mid-session
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, active, subtopic, cram, slug, seed]);
 
+  const counted = useRef(new Set<string>());
   const current = queue[pos];
   const done = ready && pos >= queue.length;
+  useHold(ready && !done);
 
   const rate = useCallback((r: Rating) => {
     if (!current || !flipped) return;
     const next = studyService.rate(uid, current.id, r);
+    // A card that comes back in the same session has already counted
+    if (!counted.current.has(current.id)) { counted.current.add(current.id); recordCard(); }
     setCards(c => ({ ...c, [current.id]: next }));
     setTally(t => ({ ...t, [r]: t[r] + 1 }));
     if (r === 'again') setQueue(q => [...q, current]); // see it again this session
@@ -196,6 +204,7 @@ export default function FlashcardSession() {
       )}
 
       {done ? (
+        <>
         <div className="ui-card flash-done">
           <Bunsen size={96} mood={total === 0 ? 'sleep' : 'cheer'} />
           <h2>{total === 0 ? (slug === 'mistakes' ? 'No mistakes to review' : 'Nothing due right now') : 'Session complete'}</h2>
@@ -219,6 +228,8 @@ export default function FlashcardSession() {
             <Link to="/flashcards" className="ui-btn ui-btn-ghost">All decks</Link>
           </div>
         </div>
+        {reviewed > 0 && <SessionXp />}
+        </>
       ) : current && (
         <>
           <div className="flash-stage">

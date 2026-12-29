@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Bunsen from './Bunsen';
 
 export type StickerName =
-  | 'questions' | 'rush' | 'notes' | 'cards' | 'chart' | 'partner' | 'planner' | 'wiki' | 'tutor' | 'team' | 'medal' | 'builder' | 'bookmark' | 'calendar' | 'key' | 'rules' | 'chat' | 'build';
+  | 'questions' | 'rush' | 'notes' | 'cards' | 'chart' | 'partner' | 'planner' | 'wiki' | 'tutor' | 'team' | 'medal' | 'builder' | 'bookmark' | 'calendar' | 'key' | 'rules' | 'chat' | 'build' | 'trophy' | 'atom' | 'duel';
 
 const SET: Record<StickerName, { bg: string; line: string; art: ReactNode }> = {
   questions: {
@@ -176,6 +176,35 @@ const SET: Record<StickerName, { bg: string; line: string; art: ReactNode }> = {
       <>
         <path d="M36 30L58 52V59H49V53H43V47H37L30 40Z" fill="#b99bf8" />
         <circle cx="24" cy="24" r="19" fill="#9a74ee" /><circle cx="24" cy="24" r="19" fill="#fff" opacity="0.14" /><circle cx="19" cy="19" r="6.500" fill="#f0ebff" />
+      </>
+    ),
+  },
+  trophy: {
+    bg: '#fff1cf', line: '#fbdf9c',
+    art: (
+      <>
+        <path d="M17 12H8C6 24 11 31 20 32M47 12H56C58 24 53 31 44 32" stroke="#f0a92b" strokeWidth="5" fill="none" strokeLinecap="round" />
+        <path d="M15 5H49V22C49 34 42 41 32 41C22 41 15 34 15 22Z" fill="#ffc53d" /><path d="M32 5H49V22C49 34 42 41 32 41Z" fill="#f5ae22" />
+        <path d="M28 40H36V50H28Z" fill="#e59a10" /><rect x="18" y="49" width="28" height="10" rx="3.500" fill="#6a4bbf" /><rect x="25" y="52" width="14" height="3.600" rx="1.800" fill="#c9b8f7" />
+        <path d="M32 12l2.700 5.500 6 .900-4.300 4.200 1 6L32 25.800l-5.400 2.800 1-6-4.300-4.200 6-.900z" fill="#fff" />
+      </>
+    ),
+  },
+  atom: {
+    bg: '#e3edff', line: '#c5d9fd',
+    art: (
+      <>
+        <ellipse cx="32" cy="32" rx="28" ry="11" fill="none" stroke="#6ea2f5" strokeWidth="4" /><ellipse cx="32" cy="32" rx="28" ry="11" fill="none" stroke="#4f7fe0" strokeWidth="4" transform="rotate(60 32 32)" /><ellipse cx="32" cy="32" rx="28" ry="11" fill="none" stroke="#8fb6f7" strokeWidth="4" transform="rotate(120 32 32)" />
+        <circle cx="32" cy="32" r="8" fill="#ff7d5c" /><circle cx="29.500" cy="29.500" r="2.600" fill="#ffd0c2" /><circle cx="59" cy="29" r="4.500" fill="#ffc53d" /><circle cx="20" cy="8.500" r="4.500" fill="#ffc53d" /><circle cx="19" cy="55" r="4.500" fill="#ffc53d" />
+      </>
+    ),
+  },
+  duel: {
+    bg: '#ffe7e4', line: '#fbccc5',
+    art: (
+      <>
+        <rect x="19" y="2" width="8" height="6" rx="2" fill="#a32d2b" /><circle cx="23" cy="27" r="19" fill="#ff7d6b" /><circle cx="23" cy="27" r="13" fill="#fff" /><path d="M23 27V18M23 27L29 30" stroke="#a32d2b" strokeWidth="3.400" strokeLinecap="round" />
+        <circle cx="42" cy="42" r="21" fill="#ffe7e4" /><rect x="38" y="18" width="8" height="6" rx="2" fill="#1f5f97" /><circle cx="42" cy="42" r="18" fill="#5fa8f5" /><circle cx="42" cy="42" r="12" fill="#fff" /><path d="M42 42V34M42 42L36 45" stroke="#1f5f97" strokeWidth="3.400" strokeLinecap="round" />
       </>
     ),
   },

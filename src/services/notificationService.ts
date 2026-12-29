@@ -16,6 +16,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { firestoreService } from './firestoreService';
+import { toKey, todayKey } from '../lib/days';
 
 export interface AppNotification {
   id: string;
@@ -148,10 +149,10 @@ export const notificationService = {
 
         // ── Upcoming events (next 30 days) ───────────────────────────────────
         try {
-          const today = new Date().toISOString().slice(0, 10);
+          const today = todayKey();
           const futureDate = new Date();
           futureDate.setDate(futureDate.getDate() + 30);
-          const futureDateStr = futureDate.toISOString().slice(0, 10);
+          const futureDateStr = toKey(futureDate);
 
           const eventsSnap = await getDocs(collection(db, 'teams', team.id, 'events'));
           const upcomingEvents = eventsSnap.docs

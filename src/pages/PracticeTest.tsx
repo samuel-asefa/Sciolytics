@@ -5,6 +5,7 @@ import { firestoreService } from '../services/firestoreService';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
 import { useToast } from '../components/Toast';
+import { recordAnswer, recordPerfect, startTally } from '../lib/level/store';
 import type { Question } from '../data/questionBank';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import TestRunner, { type ReviewItem } from '../components/TestRunner';
@@ -17,6 +18,7 @@ export default function PracticeTest() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [timeLimit, setTimeLimit] = useState<number | null>(null);
   const [title, setTitle] = useState('Practice test');
+  const [isRetry, setIsRetry] = useState(false);
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -38,7 +40,9 @@ export default function PracticeTest() {
       const unlimited = sessionStorage.getItem('unlimitedMode') === 'true';
       setTimeLimit(unlimited ? null : parseInt(sessionStorage.getItem('timeLimit') || '10', 10) * 60);
       setTitle(config.ids ? 'Retry missed questions' : `${config.event ?? 'Practice'}${config.subtopic ? ` · ${config.subtopic}` : ''}${unlimited ? ' · Endless' : ''}`);
+      setIsRetry(!!config.ids);
       setQuestions(loaded);
+      startTally();
     }).catch(() => {
       if (!alive) return;
       toast('Could not load the questions. Check your connection and try again.', 'error');
@@ -55,8 +59,8 @@ export default function PracticeTest() {
 
   if (questions.length === 0) return <PageLoadingScreen loading label="Building your test" />;
 
-  const handleAnswer = (q: Question, isCorrect: boolean) => {
-    if (currentUser?.uid) firestoreService.saveAnswer(currentUser.uid, q, isCorrect).catch(console.error);
+  const handleAnswer = (q: Question, isCorrect: boolean, seconds: number) => {
+    if (currentUser?.uid) recordAnswer(currentUser.uid, q, isCorrect, { seconds }).saved.catch(console.error);
   };
 
   const handleBookmark = async (q: Question) => {
@@ -72,7 +76,8 @@ export default function PracticeTest() {
   };
 
   const handleFinish = (review: ReviewItem[], meta: { elapsedSec: number }) => {
-    refresh();
+    if (!isRetry && review.length >= 10 && review.every(r => r.isCorrect)) recordPerfect();
+    void firestoreService.answersSaved().then(refresh);
     navigate('/practice/results', { state: { review, elapsedSec: meta.elapsedSec, title, source: 'practice' } });
   };
 

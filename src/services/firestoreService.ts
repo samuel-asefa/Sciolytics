@@ -23,6 +23,7 @@ import {
 import { auth, db } from '../config/firebase';
 import type { Question } from '../data/questionBank';
 import { chatService } from './chatService';
+import { toKey, todayKey } from '../lib/days';
 
 export const ADMIN_EMAIL = 'samuelasefa20@gmail.com';
 export function isAdmin(user: any): boolean {
@@ -181,9 +182,8 @@ export interface BookmarkedQuestion extends Question {
   bookmarkedAt: Timestamp | ReturnType<typeof serverTimestamp>;
 }
 
-function todayStr() {
-  return new Date().toISOString().slice(0, 10);
-}
+/** Answers save one at a time, because each one reads the running totals before writing them */
+let saving: Promise<unknown> = Promise.resolve();
 
 function summaryRef(uid: string) {
   return doc(db, 'users', uid, 'progress', 'summary');
@@ -221,13 +221,24 @@ export const firestoreService = {
   },
 
   async getDailyStats(uid: string, date?: string): Promise<DaySession> {
-    const d = date ?? todayStr();
+    const d = date ?? todayKey();
     const snap = await getDoc(sessionRef(uid, d));
     return snap.exists() ? (snap.data() as DaySession) : { date: d, answered: 0, correct: 0, accuracy: 0 };
   },
 
-  async saveAnswer(uid: string, question: Question, isCorrect: boolean): Promise<void> {
-    const date = todayStr();
+  saveAnswer(uid: string, question: Question, isCorrect: boolean): Promise<void> {
+    const mine = saving.then(() => this.writeAnswer(uid, question, isCorrect));
+    saving = mine.catch(() => {});
+    return mine;
+  },
+
+  /** Waits for answers that are still on their way */
+  async answersSaved(): Promise<void> {
+    await saving;
+  },
+
+  async writeAnswer(uid: string, question: Question, isCorrect: boolean): Promise<void> {
+    const date = todayKey();
 
     await addDoc(answersCol(uid), {
       questionId: question.id,
@@ -295,7 +306,7 @@ export const firestoreService = {
     return Array.from({ length: days }, (_, i) => {
       const d = new Date(today);
       d.setDate(today.getDate() - (days - 1 - i));
-      const dateStr = d.toISOString().slice(0, 10);
+      const dateStr = toKey(d);
       return { date: dateStr, count: sessMap[dateStr] ?? 0 };
     });
   },
@@ -313,7 +324,7 @@ export const firestoreService = {
     return Array.from({ length: days }, (_, i) => {
       const d = new Date(today);
       d.setDate(today.getDate() - (days - 1 - i));
-      const dateStr = d.toISOString().slice(0, 10);
+      const dateStr = toKey(d);
       const sess = sessMap[dateStr];
       let label: string;
       if (days === 7) {
@@ -338,12 +349,12 @@ export const firestoreService = {
   },
 
   /** All answers, newest first, trimmed to what the stats pages need. */
-  async getAnswers(uid: string): Promise<{ event: string; subtopic: string; difficulty: string; isCorrect: boolean; at: number }[]> {
+  async getAnswers(uid: string): Promise<{ id: string; event: string; subtopic: string; difficulty: string; isCorrect: boolean; at: number }[]> {
     const snap = await getDocs(answersCol(uid));
     return snap.docs
       .map(d => {
         const a = d.data();
-        return { event: a.event ?? '', subtopic: a.subtopic ?? '', difficulty: a.difficulty ?? '', isCorrect: !!a.isCorrect, at: a.timestamp?.toMillis?.() ?? Date.now() };
+        return { id: a.questionId ?? d.id, event: a.event ?? '', subtopic: a.subtopic ?? '', difficulty: a.difficulty ?? '', isCorrect: !!a.isCorrect, at: a.timestamp?.toMillis?.() ?? Date.now() };
       })
       .sort((a, b) => b.at - a.at);
   },
@@ -383,7 +394,7 @@ export const firestoreService = {
     for (let i = days - 1; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
-      const dateStr = d.toISOString().slice(0, 10);
+      const dateStr = toKey(d);
       const sess = sessMap[dateStr];
       if (sess && sess.answered > 0) result.push({ date: dateStr, accuracy: sess.accuracy, answered: sess.answered });
     }
@@ -529,7 +540,14 @@ export const firestoreService = {
     await updateDoc(doc(db, 'teams', teamId, 'subteams', subteamId), { name });
   },
 
+  /** Takes someone off a team's leaderboard, with the high fives and duels they were part of */
+  async clearBoard(teamId: string, uid: string): Promise<void> {
+    const found = await Promise.all(['cheers', 'duels'].flatMap(c => ['from', 'to'].map(side => getDocs(query(collection(db, 'teams', teamId, c), where(side, '==', uid))))));
+    await Promise.all([doc(db, 'teams', teamId, 'scores', uid), ...found.flatMap(f => f.docs.map(d => d.ref))].map(ref => deleteDoc(ref)));
+  },
+
   async leaveTeam(uid: string, teamId: string): Promise<void> {
+    await this.clearBoard(teamId, uid).catch(err => console.error('Could not clear the leaderboard entry:', err));
     const batch = writeBatch(db);
     batch.update(doc(db, 'teams', teamId), { members: arrayRemove(uid) });
     batch.delete(doc(db, 'teams', teamId, 'people', uid));
@@ -560,13 +578,14 @@ export const firestoreService = {
   async removeMember(team: Team, memberId: string): Promise<string> {
     const code = await this.changeJoinCode(team, { members: arrayRemove(memberId), [`memberRoles.${memberId}`]: deleteField() });
     await Promise.all(['people', 'typing'].map(c => deleteDoc(doc(db, 'teams', team.id, c, memberId)).catch(() => {})));
+    await this.clearBoard(team.id, memberId).catch(err => console.error('Could not clear the leaderboard entry:', err));
     return code;
   },
 
   async deleteTeam(teamId: string): Promise<void> {
     // Deleting a team doesn't delete what's stored under it, so clear that first
     await chatService.deleteAll(teamId);
-    for (const name of ['assignments', 'events', 'eventConfig', 'subteams', 'roles', 'people']) {
+    for (const name of ['assignments', 'events', 'eventConfig', 'subteams', 'roles', 'people', 'scores', 'cheers', 'duels']) {
       const { docs } = await getDocs(collection(db, 'teams', teamId, name));
       for (let i = 0; i < docs.length; i += 400) {
         const group = writeBatch(db);

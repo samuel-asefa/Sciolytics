@@ -40,6 +40,8 @@ const EXTRAS: { sticker: StickerName; title: string; text: string }[] = [
   { sticker: 'cards', title: 'Flashcards', text: 'Spaced repetition on the questions you miss' },
   { sticker: 'wiki', title: 'Event wiki', text: 'Notes you can highlight and annotate' },
   { sticker: 'rush', title: 'Question Rush', text: 'Ninety seconds, three stars, no mercy' },
+  { sticker: 'atom', title: 'Levels', text: 'Climb the periodic table, one element at a time' },
+  { sticker: 'trophy', title: 'Leaderboards', text: 'Race your team each week and send them duels' },
   { sticker: 'build', title: 'Build tools', text: 'Score a run and see where the points went' },
   { sticker: 'tutor', title: 'Ask Bunsen', text: 'A tutor that has read the question you’re on' },
   { sticker: 'notes', title: 'Cheat sheets', text: 'A live meter for one page, front and back' },

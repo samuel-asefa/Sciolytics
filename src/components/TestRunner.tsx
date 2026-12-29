@@ -26,7 +26,7 @@ interface TestRunnerProps {
   title: string;
   /** seconds; null/0 → untimed */
   timeLimitSec?: number | null;
-  onAnswer?: (q: Question, isCorrect: boolean) => void;
+  onAnswer?: (q: Question, isCorrect: boolean, seconds: number) => void;
   onFinish: (review: ReviewItem[], meta: { elapsedSec: number }) => void;
   onExit?: () => void;
   bookmarkedIds?: Set<string>;
@@ -128,7 +128,7 @@ export default function TestRunner({
       }
     }
     setAnswers(a => ({ ...a, [index]: { answer, isCorrect, feedback } }));
-    onAnswer?.(q, isCorrect);
+    onAnswer?.(q, isCorrect, seconds.current[index] ?? 0);
   }, [q, state, grading, paused, draft, index, onAnswer]);
 
   const go = useCallback((i: number) => {

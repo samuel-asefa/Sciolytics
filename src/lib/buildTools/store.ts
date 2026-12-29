@@ -6,6 +6,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { collection, deleteField, doc, FieldPath, getDocsFromServer, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../../config/firebase';
 import { useAuth } from '../../contexts/AuthContext';
+import { recordBuild } from '../level/store';
 import type { Run, Value } from './types';
 
 interface Log { runs: Record<string, Run>; goal: number | null }
@@ -164,7 +165,7 @@ export function useBuildLog(event: string) {
 
   return {
     runs, goal: log?.goal ?? null, ready, failed, waiting,
-    save: (run: Run) => change(event, l => ({ ...l, runs: { ...l.runs, [run.id]: run } }), [run.id]),
+    save: (run: Run) => { if (who && !log?.runs[run.id]) recordBuild(); change(event, l => ({ ...l, runs: { ...l.runs, [run.id]: run } }), [run.id]); },
     remove: (id: string) => change(event, l => ({ ...l, runs: Object.fromEntries(Object.entries(l.runs).filter(([k]) => k !== id)) }), [id]),
     setGoal: (goal: number | null) => change(event, l => ({ ...l, goal }), [GOAL]),
     /** Moves the runs saved before signing in into the account */

@@ -59,7 +59,9 @@ Highlight a passage, add a note, or turn a guide into a cheat sheet.
 - **Question bank** for all 33 events: 1,692 questions from past tournaments, marked with their source, and the rest written for Sciolytics. Filter by event, subtopic, difficulty, division, type, or *only unanswered*.
 - **Timed tests** with a question navigator, bookmarks, keyboard controls and a review before you finish.
 - **Graded free response** and an **Explain my mistake** tutor for missed multiple choice.
-- **Question Rush**: race the clock on one event and earn up to three stars.
+- **Question Rush**: race the clock on one event and earn up to three stars. Send a run to a teammate as a duel on the same questions.
+- **Levels and quests**: studying earns XP and moves you through the periodic table, one element per level. Three daily quests, a streak with freezes, and 62 badges.
+- **Leaderboards**: a weekly board for your team with a shared goal and high fives, and five public leagues where you play under a made-up name. Both are opt-in.
 - **Results** by subtopic, with **retry missed** and **send misses to flashcards**.
 
 ### Study

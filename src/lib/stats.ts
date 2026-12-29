@@ -3,12 +3,31 @@ import { firestoreService } from '../services/firestoreService';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserData } from '../contexts/UserDataContext';
 
-export interface AnswerLite { event: string; subtopic: string; difficulty: string; isCorrect: boolean; at: number }
+export interface AnswerLite { id: string; event: string; subtopic: string; difficulty: string; isCorrect: boolean; at: number }
 export interface Skill { event: string; subtopic: string; answered: number; correct: number; accuracy: number }
 
-let cache: { key: string; data: Promise<AnswerLite[]> } | null = null;
+/** One copy of the answer history for the whole site. New answers are added here, so it's read from the account once. */
+let log: { uid: string; asked: number; list: AnswerLite[]; ready: Promise<AnswerLite[]> } | null = null;
 
-/** Every answer the user has given, newest first. Re-read only after new answers. */
+/** Every answer, newest first. Reads the account again only if it has more than we know about, say from another device. */
+export function loadAnswers(uid: string, count = 0): Promise<AnswerLite[]> {
+  if (log?.uid === uid && count <= Math.max(log.asked, log.list.length)) return log.ready.then(() => log?.uid === uid ? log.list : []);
+  const mine: NonNullable<typeof log> = { uid, asked: count, list: [], ready: Promise.resolve([]) };
+  const since = Date.now();
+  mine.ready = firestoreService.getAnswers(uid).then(found => {
+    // Anything answered while this was loading is already in the list
+    const extra = mine.list.filter(a => a.at >= since);
+    mine.list = extra.length ? [...extra, ...found.filter(a => !extra.some(x => x.id === a.id && Math.abs(x.at - a.at) < 60000))] : found;
+    return mine.list;
+  }, err => { if (log === mine) log = null; throw err; });
+  log = mine;
+  return mine.ready;
+}
+export function noteAnswer(uid: string, a: AnswerLite) {
+  if (log?.uid === uid) log.list = [a, ...log.list];
+}
+
+/** Every answer the user has given, newest first. */
 export function useAnswers(): { answers: AnswerLite[]; ready: boolean } {
   const { currentUser } = useAuth();
   const { summary, loaded } = useUserData();
@@ -19,12 +38,10 @@ export function useAnswers(): { answers: AnswerLite[]; ready: boolean } {
   useEffect(() => {
     if (!uid || !loaded) return;
     if (!count) { setState({ answers: [], ready: true }); return; }
-    const key = `${uid}:${count}`;
-    if (cache?.key !== key) cache = { key, data: firestoreService.getAnswers(uid) };
     let cancelled = false;
-    cache.data
+    loadAnswers(uid, count)
       .then(answers => { if (!cancelled) setState({ answers, ready: true }); })
-      .catch(err => { console.error('Could not load answers:', err); cache = null; if (!cancelled) setState({ answers: [], ready: true }); });
+      .catch(err => { console.error('Could not load answers:', err); if (!cancelled) setState({ answers: [], ready: true }); });
     return () => { cancelled = true; };
   }, [uid, count, loaded]);
 
@@ -59,15 +76,6 @@ export function estimateScore(answers: AnswerLite[], n = 50): Estimate | null {
   const sd = Math.sqrt(Math.max(0.01, p * (1 - p)) * (n + (n * n) / recent.length));
   const clamp = (v: number) => Math.max(0, Math.min(n, Math.round(v)));
   return { low: clamp(p * n - 1.28 * sd), mid: clamp(p * n), high: clamp(p * n + 1.28 * sd), sample: recent.length };
-}
-
-/** Consecutive active days; an empty today doesn't break it. */
-export function streakOf(days: { count: number }[]): number {
-  let i = days.length - 1;
-  if (i >= 0 && days[i].count === 0) i--;
-  let s = 0;
-  for (; i >= 0 && days[i].count > 0; i--) s++;
-  return s;
 }
 
 const GOAL_KEY = 'sciolytics:dailyGoal';

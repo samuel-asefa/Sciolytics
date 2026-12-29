@@ -2,6 +2,26 @@
 
 All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [2.4.0] - 2026-12-29
+
+### Levels
+- Studying earns XP, and every level is the next element on the periodic table, from hydrogen to oganesson. Answers you’ve already given count, so nobody starts from zero
+- Three quests a day and one for the week, picked for you, with a bonus for finishing all three
+- 62 badges, a weekly chart, and a streak that a freeze can protect when you miss a day
+- XP rewards learning over grinding: new questions and old mistakes pay most, repeats and guesses pay little, and there’s a daily limit
+
+### Leaderboards and duels
+- A weekly board for your team, with a shared goal and high fives to send
+- Five public leagues, from Bronze to Diamond. You move up by reaching the week’s target and never drop
+- Rush duels: send a teammate the Question Rush you just played, with the same questions and one try
+- Every board is opt-in. Public leagues show a made-up name and a drawn face, never your own
+
+### Fixed
+- Streaks and daily counts follow your own time zone instead of switching days in the evening
+- Numbers in the Hovercraft simulator and in chat polls no longer sit under the edge of their bar
+- The geode in the footer stays dim until you dig it up, like the other fossils
+- A page that breaks shows a message and a refresh button instead of an empty screen
+
 ## [2.3.1] - 2026-12-29
 
 ### Improved
@@ -126,6 +146,7 @@ A full rebuild of Sciolytics, with a complete guide for every 2027 event.
 
 First release.
 
+[2.4.0]: https://github.com/sciolytics/Sciolytics/compare/v2.3.1...v2.4.0
 [2.3.1]: https://github.com/sciolytics/Sciolytics/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/sciolytics/Sciolytics/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/sciolytics/Sciolytics/compare/v2.1.0...v2.2.0

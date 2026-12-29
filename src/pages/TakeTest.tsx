@@ -6,6 +6,7 @@ import { firestoreService, type CustomTest } from '../services/firestoreService'
 import { useToast } from '../components/Toast';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import TestRunner, { type ReviewItem } from '../components/TestRunner';
+import { recordAnswer, startTally } from '../lib/level/store';
 import Bunsen from '../components/Bunsen';
 
 export default function TakeTest() {
@@ -67,7 +68,7 @@ export default function TakeTest() {
             {events.slice(0, 3).map(e => <span key={e} className="ui-chip">{e}</span>)}
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={() => setStarted(true)}>Start test</button>
+            <button className="ui-btn ui-btn-ink ui-btn-lg" onClick={() => { startTally(); setStarted(true); }}>Start test</button>
             <button className="ui-btn ui-btn-ghost ui-btn-lg" onClick={() => navigate(-1)}>Back</button>
           </div>
         </div>
@@ -76,7 +77,7 @@ export default function TakeTest() {
   }
 
   const handleFinish = (review: ReviewItem[], meta: { elapsedSec: number }) => {
-    refresh();
+    void firestoreService.answersSaved().then(refresh);
     navigate('/practice/results', { state: { review, elapsedSec: meta.elapsedSec, title: test.title, source: 'custom', testId } });
   };
 
@@ -84,7 +85,7 @@ export default function TakeTest() {
     <TestRunner
       questions={test.questions}
       title={test.title || 'Custom test'}
-      onAnswer={(q, ok) => { if (currentUser?.uid) firestoreService.saveAnswer(currentUser.uid, q, ok).catch(console.error); }}
+      onAnswer={(q, ok) => { if (currentUser?.uid) recordAnswer(currentUser.uid, q, ok, { own: true }).saved.catch(console.error); }}
       onFinish={handleFinish}
       onExit={() => navigate(-1)}
     />

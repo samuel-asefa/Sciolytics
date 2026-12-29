@@ -2,7 +2,9 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../config/firebase';
 import { useAuth } from '../contexts/AuthContext';
+import { addDays, fromKey, toKey } from './days';
 import { eventMeta, hasQuestions } from './events';
+import { recordTask } from './level/store';
 
 export type TaskKind = 'practice' | 'cards' | 'read' | 'notes' | 'test' | 'rush' | 'custom';
 
@@ -34,18 +36,7 @@ const EMPTY: StudyPlan = { testName: '', testDate: '', minutesPerDay: 45, weekda
 
 // ── Dates ────────────────────────────────────────────────────────────────────
 
-export function toKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-export function fromKey(k: string): Date {
-  const [y, m, d] = k.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-export function addDays(d: Date, n: number): Date {
-  const x = new Date(d);
-  x.setDate(x.getDate() + n);
-  return x;
-}
+export { addDays, fromKey, toKey };
 export function daysUntil(key: string): number | null {
   if (!key) return null;
   const today = fromKey(toKey(new Date()));
@@ -109,6 +100,8 @@ export function updatePlan(patch: Partial<StudyPlan>) {
 }
 
 export function toggleTask(id: string) {
+  const task = plan.tasks.find(t => t.id === id);
+  if (task && !task.done) recordTask();
   updatePlan({ tasks: plan.tasks.map(t => (t.id === id ? { ...t, done: !t.done } : t)) });
 }
 

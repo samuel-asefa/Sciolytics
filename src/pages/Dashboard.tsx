@@ -10,7 +10,13 @@ import Sticker, { type StickerName } from '../components/Sticker';
 import { SkillList, TrendBars } from '../components/StudyBits';
 import { eventMeta, hasQuestions } from '../lib/events';
 import { TASK_LABEL, taskLink, toKey, toggleTask, usePlanner } from '../lib/planner';
-import { estimateScore, rankSkills, streakOf, useAnswers, useGoal, writeGoal } from '../lib/stats';
+import { estimateScore, rankSkills, useAnswers, useGoal, writeGoal } from '../lib/stats';
+import { elementOf } from '../lib/level/elements';
+import { useWaitingDuels } from '../lib/level/social';
+import { useLevel } from '../lib/level/store';
+import { Atom, FAMILY_COLORS } from '../components/level/Atom';
+import LeagueBadge from '../components/level/LeagueBadge';
+import Quests from '../components/level/Quests';
 import './Dashboard.css';
 
 type ChartRange = 7 | 30 | 90;
@@ -35,13 +41,14 @@ export default function Dashboard() {
   const { summary, dailyStats, heatmapData, chartData7, chartData30, chartData90, loaded } = useUserData();
   const { answers, ready } = useAnswers();
   const { plan, daysLeft } = usePlanner();
+  const lv = useLevel();
+  const duels = useWaitingDuels();
   const [view, setView] = useState<'bars' | 'heatmap'>('bars');
   const [range, setRange] = useState<ChartRange>(30);
   const goal = useGoal();
   const [editingGoal, setEditingGoal] = useState(false);
 
   const favorites = summary?.favorites ?? [];
-  const streak = useMemo(() => streakOf(heatmapData), [heatmapData]);
   const activeDays = heatmapData.filter(d => d.count > 0).length;
   const maxCount = Math.max(1, ...heatmapData.map(d => d.count));
   const skills = useMemo(() => rankSkills(answers).slice(0, 5), [answers]);
@@ -56,6 +63,7 @@ export default function Dashboard() {
   const goalPct = Math.min(100, (dailyStats.answered / goal) * 100);
   const saveGoal = (g: number) => { writeGoal(g); setEditingGoal(false); };
 
+  const streak = lv.streak, el = elementOf(lv.level.level);
   const today = toKey(new Date());
   const todays = plan.tasks.filter(t => t.date === today);
   const doneToday = todays.filter(t => t.done).length;
@@ -93,8 +101,8 @@ export default function Dashboard() {
         </div>
         <div className="ui-stat">
           <span className="ui-stat-label">Streak</span>
-          <span className="ui-stat-value">{streak}<small> day{streak === 1 ? '' : 's'}</small></span>
-          <span className="ui-stat-sub">{activeDays} active in 13 weeks</span>
+          <span className="ui-stat-value">{streak.now}<small> day{streak.now === 1 ? '' : 's'}</small></span>
+          <span className="ui-stat-sub">{streak.now > 0 && !streak.today ? 'Study today to keep it' : `${activeDays} active in 13 weeks`}</span>
           <Flame className="ui-stat-ghost" strokeWidth={1.75} />
         </div>
         <Link to="/analytics" className="ui-stat">
@@ -110,6 +118,34 @@ export default function Dashboard() {
           <TrendingUp className="ui-stat-ghost" strokeWidth={1.75} />
         </Link>
       </section>
+
+      {duels.length > 0 && (
+        <Link to="/leaderboard?tab=duels" className="dash-duel">
+          <Sticker name="duel" size={58} />
+          <span><b>{duels[0].from} sent you a duel{duels.length > 1 ? `, and ${duels.length - 1} more ${duels.length === 2 ? 'is' : 'are'} waiting` : ''}</b><span>{duels[0].duel.scores[duels[0].duel.from]?.score.toLocaleString()} to beat in {duels[0].duel.event}. Same questions, one try.</span></span>
+          <ArrowRight size={20} />
+        </Link>
+      )}
+
+      <div className="dash-row is-level">
+        <section className="panel">
+          <div className="panel-head"><div><h2>Today’s quests</h2></div><Link to="/level" className="ui-btn ui-btn-outline ui-btn-sm">All quests</Link></div>
+          {lv.ready ? <Quests lv={lv} compact /> : <div className="ui-skeleton" style={{ height: 160 }} />}
+        </section>
+        {lv.ready ? (
+          <div className="dash-level">
+            <Link to="/level" className="dash-level-top" style={{ ['--el' as string]: FAMILY_COLORS[el.family] }}>
+              <Atom n={el.n} color="#fff" size={128} />
+              <span className="dash-level-text"><span>Level {lv.level.level}</span><b>{el.name}</b><span className="lv-tube"><i style={{ width: `${Math.max(3, lv.level.share * 100)}%` }} /></span><span className="ui-tnum">{lv.level.left ? `${lv.level.left.toLocaleString()} XP to ${elementOf(lv.level.level + 1).name}` : 'The whole table is yours'}</span></span>
+            </Link>
+            <Link to="/leaderboard" className="dash-level-league">
+              <LeagueBadge tier={lv.league.league.tier} size={42} />
+              <span><b>{lv.league.league.name} league</b><span className="ui-tnum">{lv.league.xp.toLocaleString()} XP this week</span></span>
+              <span className="ui-btn ui-btn-ghost ui-btn-sm">Leaderboard <ChevronRight size={15} /></span>
+            </Link>
+          </div>
+        ) : <div className="ui-skeleton" style={{ minHeight: 210, borderRadius: 20 }} />}
+      </div>
 
       <div className="dash-row">
         <section className="panel">

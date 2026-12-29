@@ -1,8 +1,13 @@
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Check, Settings as SettingsIcon } from 'lucide-react';
 import { useTheme, type BackgroundStyle, type BrightnessMode, type ColorTheme, type NavStyle } from '../contexts/ThemeContext';
 import BackgroundRenderer, { BackgroundThumb } from '../components/BackgroundRenderer';
 import { PageHead } from '../components/PageHead';
 import Bunsen from '../components/Bunsen';
+import { useToast } from '../components/Toast';
+import { joinLeague, leaveLeague, setQuiet, setTeamSharing, useLevel } from '../lib/level/store';
+import { aliasName } from '../lib/level/names';
 import './Settings.css';
 
 const THEMES: { id: ColorTheme; name: string; primary: string; bright: string; deep: string }[] = [
@@ -43,6 +48,38 @@ const MENUS: { id: NavStyle; name: string; desc: string }[] = [
   { id: 'side', name: 'Sidebar', desc: 'Every page listed down the left' },
 ];
 
+/** Pop-ups and who can see your XP. These follow the account, unlike the look of the site. */
+function LevelSettings() {
+  const { ready, me } = useLevel();
+  const { hash } = useLocation();
+  const toast = useToast();
+  const [busy, setBusy] = useState('');
+  useEffect(() => { if (ready && hash === '#levels') document.getElementById('levels')?.scrollIntoView({ block: 'start' }); }, [ready, hash]);
+  const change = async (id: string, act: () => Promise<void>, done: string) => {
+    setBusy(id);
+    try { await act(); toast(done); } catch { toast('Could not change that. Check your connection and try again.', 'error'); } finally { setBusy(''); }
+  };
+  const league = !!me.board?.on;
+  const rows = [
+    { id: 'pop', on: !me.quiet, name: 'Celebrations', desc: 'Pop-ups for XP, new levels, badges and high fives', set: async () => setQuiet(!me.quiet), done: me.quiet ? 'Celebrations are on' : 'Celebrations are off' },
+    { id: 'team', on: !!me.team, name: 'Team leaderboard', desc: 'Shows your name, weekly XP, level and streak to people on your teams', set: () => setTeamSharing(!me.team), done: me.team ? 'You’re off your team’s board' : 'You’re on your team’s board' },
+    { id: 'league', on: league, name: 'Public league', desc: league && me.board ? `You appear as ${aliasName(me.board)}. Nobody sees your real name.` : 'Puts you in a weekly league under a made-up name', set: league ? leaveLeague : joinLeague, done: league ? 'You left the public league' : 'You’re in the public league' },
+  ];
+  return (
+    <section id="levels" className="set-levels">
+      <div className="section-head"><h2>Levels and leaderboards</h2><p>These are saved to your account. See what’s shared in the <Link to="/privacy">privacy policy</Link>.</p></div>
+      <div className="set-rows">
+        {rows.map(r => (
+          <label key={r.id}>
+            <span><b>{r.name}</b><span>{r.desc}</span></span>
+            <input type="checkbox" role="switch" className="set-switch" checked={r.on} disabled={!ready || busy === r.id} onChange={() => void change(r.id, r.set, r.done)} />
+          </label>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /** The tube in miniature. */
 const MiniTube = () => <span className="set-tube"><i /><i /><i /><i /></span>;
 
@@ -53,7 +90,7 @@ export default function Settings() {
 
   return (
     <div className="ui-page set">
-      <PageHead icon={SettingsIcon} title="Appearance">Changes apply right away and stay on this device.</PageHead>
+      <PageHead icon={SettingsIcon} title="Settings">Colors, brightness, background and menu stay on this device.</PageHead>
 
       <section className="set-stage" aria-label="Preview">
         <BackgroundRenderer hero />
@@ -124,6 +161,8 @@ export default function Settings() {
           ))}
         </div>
       </section>
+
+      <LevelSettings />
     </div>
   );
 }

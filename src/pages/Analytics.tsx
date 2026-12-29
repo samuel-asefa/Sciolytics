@@ -8,7 +8,8 @@ import Bunsen from '../components/Bunsen';
 import { Callout, PageHead } from '../components/PageHead';
 import { AccuracyBar, SkillList, TrendBars } from '../components/StudyBits';
 import { CATEGORY_SHORT, eventMeta, type EventCategory } from '../lib/events';
-import { estimateScore, rankSkills, streakOf, useAnswers } from '../lib/stats';
+import { estimateScore, rankSkills, useAnswers } from '../lib/stats';
+import { useLevel } from '../lib/level/store';
 import './Analytics.css';
 
 type Tab = 'overview' | 'events' | 'skills' | 'history';
@@ -37,10 +38,11 @@ export default function Analytics() {
     return [...map.entries()].filter(([, s]) => s.a > 0).map(([k, s]) => ({ name: CATEGORY_SHORT[k], answered: s.a, accuracy: Math.round((s.c / s.a) * 100) })).sort((a, b) => a.accuracy - b.accuracy);
   }, [eventStats]);
 
+  const streak = useLevel().streak.now;
+
   if (!loaded || !ready) return <PageLoadingScreen loading label="Adding up your answers" />;
 
   const total = summary?.questionsAnswered ?? 0;
-  const streak = streakOf(heatmapData);
   const chart = range === 7 ? chartData7 : range === 30 ? chartData30 : chartData90;
 
   if (total === 0) {

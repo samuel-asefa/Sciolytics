@@ -20,6 +20,7 @@ import Bunsen from '../components/Bunsen';
 import TeamChat from '../components/chat/TeamChat';
 import { initials } from '../components/chat/view';
 import { useChatFeed } from '../contexts/ChatContext';
+import { todayKey } from '../lib/days';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const BANNER_PRESETS = ['#23506f', '#1f6f78', '#2f6b45', '#7a5a14', '#9a4a1c', '#a53c50', '#8d3468', '#5b3ca8', '#31406b'];
@@ -402,7 +403,7 @@ export default function Teams() {
     { id: 'people', label: 'People', icon: <Users size={16} />, count: activeTeam?.members?.length },
     { id: 'settings', label: 'Settings', icon: <Settings size={16} /> },
   ];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayKey();
 
   const copyJoinCode = async () => {
     if (!activeTeam) return;

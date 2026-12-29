@@ -66,13 +66,17 @@
 .fo-slab { fill: color-mix(in oklab, #cabfae 42%, var(--deep-rock)); stroke: color-mix(in oklab, #cabfae 42%, var(--deep-rock)); }
 .fo-slab-edge { fill: color-mix(in oklab, #000 26%, var(--deep-rock)); stroke: color-mix(in oklab, #000 26%, var(--deep-rock)); }
 .fo-carbon { stroke: color-mix(in oklab, #14141a 70%, var(--deep-rock)); }
-.ge-crust { fill: color-mix(in oklab, #a98d74 48%, var(--deep-rock)); } .ge-band-a { fill: color-mix(in oklab, #fff 62%, var(--deep-rock)); } .ge-band-b { fill: var(--bright); } .ge-hollow { fill: color-mix(in oklab, #000 45%, var(--deep)); }
-.ge-x0 { fill: var(--primary-color); } .ge-x1 { fill: color-mix(in oklab, var(--primary-color) 60%, var(--bright)); } .ge-x2 { fill: color-mix(in oklab, var(--deep) 40%, var(--primary-color)); }
-.ge-lit { fill: color-mix(in oklab, var(--bright) 72%, #fff); }
+.ge-crust { fill: color-mix(in oklab, #a98d74 48%, var(--deep-rock)); } .ge-band-a { fill: color-mix(in oklab, #fff 40%, var(--deep-rock)); } .ge-band-b { fill: color-mix(in oklab, #fff 30%, var(--deep-rock)); } .ge-hollow { fill: color-mix(in oklab, #000 34%, var(--deep-rock)); }
+.ge-x0 { fill: color-mix(in oklab, #fff 24%, var(--deep-rock)); } .ge-x1 { fill: color-mix(in oklab, #fff 30%, var(--deep-rock)); } .ge-x2 { fill: color-mix(in oklab, #fff 18%, var(--deep-rock)); }
+.ge-lit { fill: color-mix(in oklab, #fff 42%, var(--deep-rock)); }
 .fossil:is(:hover, :focus-visible) .fossil-art { transform: translateY(-8px) rotate(-3deg) scale(1.05); }
 .fossil:is(:hover, :focus-visible, .is-found) { --bone: #f6ead3; --bone-line: #a8916f; }
 .fossil:is(:hover, :focus-visible, .is-found) .fo-slab { fill: #cdc3b3; stroke: #cdc3b3; }
 .fossil:is(:hover, :focus-visible, .is-found) .fo-carbon { stroke: #22232b; }
+/* the geode is plain rock until it's dug up, then its crystals take the theme's color */
+.fossil:is(:hover, :focus-visible, .is-found) .ge-crust { fill: #a98d74; } .fossil:is(:hover, :focus-visible, .is-found) .ge-band-a { fill: #ece7ea; } .fossil:is(:hover, :focus-visible, .is-found) .ge-band-b { fill: var(--bright); } .fossil:is(:hover, :focus-visible, .is-found) .ge-hollow { fill: color-mix(in oklab, #000 45%, var(--deep)); }
+.fossil:is(:hover, :focus-visible, .is-found) .ge-x0 { fill: var(--primary-color); } .fossil:is(:hover, :focus-visible, .is-found) .ge-x1 { fill: color-mix(in oklab, var(--primary-color) 60%, var(--bright)); } .fossil:is(:hover, :focus-visible, .is-found) .ge-x2 { fill: color-mix(in oklab, var(--deep) 40%, var(--primary-color)); }
+.fossil:is(:hover, :focus-visible, .is-found) .ge-lit { fill: color-mix(in oklab, var(--bright) 72%, #fff); }
 
 .fossil-tag { position: absolute; left: 50%; bottom: calc(100% + 16px); z-index: 3; width: max-content; max-width: 272px; padding: 9px 14px; border-radius: 14px; background: #fff; color: #37424e; font-size: 13px; line-height: 1.4; text-align: center; opacity: 0; transform: translate(-50%, 8px); transition: opacity 0.18s, transform 0.25s var(--ease-out); pointer-events: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
 .fossil-tag b { display: block; color: #10161d; font-size: 14px; font-weight: 600; }

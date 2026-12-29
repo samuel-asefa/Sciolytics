@@ -17,7 +17,7 @@ interface BunsenProps {
 const NIGHT = '#15183f';
 
 /** Two big glossy eyes and a small mouth, shared by the whole cast. */
-function Face({ cx, cy, mood, s = 1, gap = 12 }: { cx: number; cy: number; mood: BunsenMood; s?: number; gap?: number }) {
+export function Face({ cx, cy, mood, s = 1, gap = 12 }: { cx: number; cy: number; mood: BunsenMood; s?: number; gap?: number }) {
   const closed = mood === 'sleep' || mood === 'cheer';
   const look = mood === 'think' ? { x: 1.6, y: -2.4 } : { x: -1.6, y: -2.2 };
   const eye = (x: number) => closed ? (

@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
-import PageLoadingScreen from './components/PageLoadingScreen';
+import PageGuard from './components/PageGuard';
 import { ToastProvider } from './components/Toast';
 import { useAuth } from './contexts/AuthContext';
 import { HOME, canonicalUrl, publicPage } from './lib/seo';
@@ -16,6 +16,8 @@ const Landing = lazy(() => import('./pages/Landing'));
 const Login = lazy(() => import('./pages/Login'));
 const Planner = lazy(() => import('./pages/Planner'));
 const Rush = lazy(() => import('./pages/Rush'));
+const Level = lazy(() => import('./pages/Level'));
+const Leaderboard = lazy(() => import('./pages/Leaderboard'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Practice = lazy(() => import('./pages/Practice'));
 const PracticeTest = lazy(() => import('./pages/PracticeTest'));
@@ -59,6 +61,8 @@ const PAGE_TITLES: Record<string, string> = {
   '/practice/test': 'Practice test',
   '/practice/results': 'Results',
   '/analytics': 'Analytics',
+  '/level': 'Your level',
+  '/leaderboard': 'Leaderboard',
   '/teams': 'Teams',
   '/create': 'Create',
   '/community': 'Community tests',
@@ -125,7 +129,7 @@ function App() {
     <Router>
       <ToastProvider>
         <RouteEffects />
-        <Suspense fallback={<PageLoadingScreen loading />}>
+        <PageGuard>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Home login />} />
@@ -133,7 +137,7 @@ function App() {
               path="/*"
               element={
                 <Layout>
-                  <Suspense fallback={<PageLoadingScreen loading />}>
+                  <PageGuard>
                     <Routes>
                       {/* Public */}
                       <Route path="/wiki" element={<Wiki />} />
@@ -159,6 +163,8 @@ function App() {
                       <Route path="/practice/results" element={<P><PracticeResults /></P>} />
                       <Route path="/rush" element={<P><Rush /></P>} />
                       <Route path="/planner" element={<P><Planner /></P>} />
+                      <Route path="/level" element={<P><Level /></P>} />
+                      <Route path="/leaderboard" element={<P><Leaderboard /></P>} />
                       <Route path="/analytics" element={<P><Analytics /></P>} />
                       <Route path="/teams" element={<P><Teams /></P>} />
                       <Route path="/create" element={<P><CreateDashboard /></P>} />
@@ -179,12 +185,12 @@ function App() {
 
                       <Route path="*" element={<NotFound />} />
                     </Routes>
-                  </Suspense>
+                  </PageGuard>
                 </Layout>
               }
             />
           </Routes>
-        </Suspense>
+        </PageGuard>
       </ToastProvider>
     </Router>
   );

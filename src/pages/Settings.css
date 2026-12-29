@@ -54,3 +54,16 @@
 .set .is-on > :first-child::after { box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px var(--surface-solid); }
 
 @media (max-width: 760px) { .set-bgs { grid-template-columns: 1fr 1fr; gap: 18px 12px; } .set-stage { padding: 26px 16px 0; } .set-bunsen { display: none; } .set-window.is-side { grid-template-columns: 54px 1fr; } }
+
+/* ── Levels and leaderboards ── */
+.set-levels { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.set-rows { border: 2px solid var(--border-color); border-radius: 20px; background: var(--bg-white); overflow: hidden; }
+.set-rows label { display: flex; align-items: center; gap: 20px; padding: 16px 20px; cursor: pointer; }
+.set-rows label + label { border-top: 2px solid var(--border-color); }
+.set-rows label:hover { background: var(--bg-gray); }
+.set-rows label > span { flex: 1; min-width: 0; }
+.set-rows b { display: block; font-size: 16px; font-weight: 500; } .set-rows span span { font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.set-switch { appearance: none; flex-shrink: 0; position: relative; width: 50px; height: 30px; margin: 0; border-radius: 999px; background: var(--border-strong); cursor: pointer; transition: background 0.2s; }
+.set-switch::after { content: ''; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.25s var(--ease-spring); }
+.set-switch:checked { background: var(--primary-color); } .set-switch:checked::after { transform: translateX(20px); }
+.set-switch:disabled { opacity: 0.5; cursor: default; }

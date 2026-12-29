@@ -7,6 +7,7 @@ import { usePlanner } from '../../lib/planner';
 import type { AppNotification } from '../../services/notificationService';
 import Logo, { LogoMark } from '../Logo';
 import { AccountMenu, Avatar, ChatBadge, NotifMenu } from './menus';
+import { useWaitingDuels } from '../../lib/level/social';
 import { useChatFeed } from '../../contexts/ChatContext';
 import { TABS } from './links';
 import type { OpenMenu } from './TopNav';
@@ -21,7 +22,7 @@ interface SideNavProps {
   onSearch: () => void;
 }
 
-/** Every page listed down the left, for people who prefer it (Appearance → Menu). Desktop only. */
+/** Every page listed down the left, for people who prefer it (Settings → Menu). Desktop only. */
 export default function SideNav({ focus, notifications, menu, setMenu, onSearch }: SideNavProps) {
   const { currentUser } = useAuth();
   const { isDark, toggleDark } = useTheme();
@@ -31,7 +32,7 @@ export default function SideNav({ focus, notifications, menu, setMenu, onSearch 
   });
   const isFolded = folded || focus;
   const { mentions } = useChatFeed();
-  const unread = notifications.filter(n => !n.read).length + mentions;
+  const unread = notifications.filter(n => !n.read).length + mentions + useWaitingDuels().length;
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const toggleFold = () => setFolded(f => {
     try { localStorage.setItem(SIDE_KEY, f ? 'open' : 'folded'); } catch { /* storage unavailable */ }
@@ -77,7 +78,7 @@ export default function SideNav({ focus, notifications, menu, setMenu, onSearch 
             <Bell size={18} />{unread > 0 && <span className="top-dot" />}
           </button>
           <button className="side-icon" onClick={toggleDark} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
-          <Link to="/settings" className="side-icon" aria-label="Appearance" title="Appearance"><Settings size={18} /></Link>
+          <Link to="/settings" className="side-icon" aria-label="Settings" title="Settings"><Settings size={18} /></Link>
         </div>
         <button className="side-user" data-menu-trigger aria-expanded={menu === 'user'} aria-label="Account menu" onClick={() => setMenu(menu === 'user' ? null : 'user')}>
           <Avatar /><span className="side-label side-user-name">{currentUser?.displayName || currentUser?.email?.split('@')[0]}</span><ChevronsUpDown size={15} className="side-label" />

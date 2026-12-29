@@ -48,7 +48,7 @@ export function PollCard({ m }: { m: ChatMessage }) {
         const on = mine.includes(i), n = counts[i].length;
         return (
           <button key={i} className={`ch-poll-row${on ? ' is-mine' : ''}`} aria-pressed={on} onClick={() => vote(m, i)} title={counts[i].map(([u]) => person(u).name).join(', ') || 'No votes yet'}>
-            <span className="ch-poll-fill" style={{ width: `${voters ? (n / Math.max(voters, top)) * 100 : 0}%` }} />
+            <span className="ch-poll-fill" style={{ ['--share' as string]: voters ? n / Math.max(voters, top) : 0 }} />
             <span className={`ch-poll-mark${m.poll!.many ? ' is-many' : ''}`}>{on && <Check size={12} strokeWidth={3} />}</span>
             <span className="ch-poll-label">{o}</span>
             <span className="ch-poll-count ui-tnum">{n}</span>

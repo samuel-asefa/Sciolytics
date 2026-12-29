@@ -1,7 +1,7 @@
 {
   "name": "sciolytics-react-app",
   "private": true,
-  "version": "2.3.1",
+  "version": "2.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,6 +10,7 @@
     "questions": "node --experimental-strip-types --no-warnings scripts/build-questions.mjs",
     "guides": "node --experimental-strip-types --no-warnings scripts/check-guides.mjs",
     "rules": "node --experimental-strip-types --no-warnings scripts/check-rules.mjs",
+    "level": "node --experimental-strip-types --no-warnings scripts/check-level.mjs",
     "scores": "node --experimental-strip-types --no-warnings scripts/check-scores.mjs",
     "preview": "vite preview"
   },

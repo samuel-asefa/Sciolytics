@@ -12,6 +12,7 @@ import { firestoreService } from '../services/firestoreService';
 import { useToast } from '../components/Toast';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import type { ReviewItem } from '../components/TestRunner';
+import { recordAnswer, startTally } from '../lib/level/store';
 import type { Question } from '../data/questionBank';
 import { eventMeta } from '../lib/events';
 import '../styles/test-runner.css';
@@ -134,12 +135,16 @@ export default function PartnerSession() {
   useEffect(() => {
     if (session?.status !== 'finished' || savedRef.current || !uid || !session.participants[uid]) return;
     savedRef.current = true;
+    startTally();
+    // The clock is shared, so everyone gets the average time per question
+    const answered = Object.keys(session.results ?? {}).length;
+    const seconds = startedMs && answered ? Math.max(0, Date.now() - startedMs) / 1000 / answered : undefined;
     questions.forEach((q, i) => {
       const r = session.results?.[i];
-      if (r) firestoreService.saveAnswer(uid, q, r.isCorrect).catch(console.error);
+      if (r) recordAnswer(uid, q, r.isCorrect, { seconds }).saved.catch(console.error);
     });
-    setTimeout(refresh, 1500);
-  }, [session, uid, questions, refresh]);
+    void firestoreService.answersSaved().then(refresh);
+  }, [session, uid, questions, refresh, startedMs]);
 
   if (error) {
     return (

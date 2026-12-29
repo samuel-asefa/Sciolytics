@@ -98,6 +98,7 @@ const PRIVACY: Doc = {
   short: [
     'No ads and no trackers, and we never sell your information.',
     'Your answers, scores, notes and plans are private to you. Your team sees your name and what you post to it.',
+    'Leaderboards are up to you. You’re on one only after you press Join, and public ones use a made-up name.',
     'Your rules manual stays in your browser. It is never uploaded.',
     'You can download everything or delete your account yourself, from your profile.',
     'Accounts are for people 13 and older.',
@@ -109,6 +110,10 @@ const PRIVACY: Doc = {
         ['Name, email address and picture from your Google account', 'To sign you in and show who you are', 'You. Your teams and test partners see your name, and partners see your picture. Nobody else sees your email.'],
         ['Profile details: school, location, graduation year, division, bio', 'All optional. Your division picks which questions you get', 'Only you'],
         ['Study activity: answers, scores, times, bookmarks, flashcards, study plan, build event runs, wiki notes and cheat sheets', 'To grade you, chart your progress and bring back what you missed', 'Only you'],
+        ['XP, level, streak, quests and badges, worked out from your study activity', 'To show how far you’ve come', 'Only you, unless you join a leaderboard'],
+        ['Team leaderboard, if you join: XP this week, last week and today, level, streak and the face you picked', 'So teammates can compare and cheer each other on', 'People on your teams, next to your name'],
+        ['Public league, if you join: XP this week, level, a face and a made-up name such as “Quiet Falcon 27”', 'To rank people at about the same level', 'Anyone signed in. Your real name, team and school aren’t part of it.'],
+        ['High fives and Question Rush duels: who sent it, the questions and both scores', 'To deliver them', 'You and the teammate. People who manage the team can also open them.'],
         ['Tests you write, and star ratings you give', 'So you can use and share them', 'Only you, until you share a test. Public tests show your name to anyone signed in.'],
         ['Team details: name, members, roles, rosters, assignments and calendar', 'To run your team', 'People on that team'],
         ['Team chat: messages, reactions, poll votes, edits, and when you’re typing', 'So the team can talk', 'People on that team. A removed message is erased for everyone.'],
@@ -151,13 +156,14 @@ const PRIVACY: Doc = {
       <ul>
         <li><b>Staying signed in.</b> Firebase keeps a sign-in token. Google may set its own cookies in its sign-in window.</li>
         <li><b>Your settings.</b> Colors, brightness, background, menu, division and daily goal.</li>
-        <li><b>Work in progress.</b> The test you’re taking, chat drafts, checklists on the rules pages, best Rush scores and copies of your plan and cards so pages open faster.</li>
+        <li><b>Work in progress.</b> The test you’re taking, chat drafts, checklists on the rules pages, best Rush scores and copies of your plan, cards and XP so pages open faster.</li>
         <li><b>Your rules manual.</b> If you add your own copy of the PDF, it’s kept in this browser only.</li>
       </ul>
       <p>Clearing this site’s data in your browser removes all of it. Deleting your account clears it on the device you’re using.</p>
     </> },
     { id: 'keep', title: 'How long we keep it', body: <>
       <p>Your account information stays until you delete it or your account. Deleting your account erases your profile, study history, notes, tests, ratings and chat messages right away. If one of your messages had replies, it’s replaced with “This message was deleted.” Things you typed into shared team pages, such as an assignment or a name on a roster, belong to the team and stay until the team removes them. A report you sent stays with the team’s managers until they close it.</p>
+      <p>Leaving a leaderboard takes your entry off it right away, and so does deleting your account. Public league entries older than last week go the next time you study. Duels go after two weeks. Leaving a team also removes your high fives and duels there.</p>
       <p>Partner tests are erased when their host deletes their account, or the next time that host starts a new one after 30 days. Google says it can take up to 180 days for deleted sign-in details to leave its backups, and that sign-in IP addresses are kept for a few weeks.</p>
     </> },
     { id: 'choices', title: 'Your choices', body: <>
@@ -165,6 +171,7 @@ const PRIVACY: Doc = {
         <li><b>See it or take it with you.</b> <Link to="/profile#data">Download your data</Link> as a file.</li>
         <li><b>Fix it.</b> Edit your <Link to="/profile">profile</Link>, tests, notes and messages.</li>
         <li><b>Delete it.</b> Delete single items where they are, or your <Link to="/profile#data">whole account</Link>.</li>
+        <li><b>Get off a leaderboard.</b> Turn sharing off in <Link to="/settings#levels">settings</Link>.</li>
         <li><b>Ask us.</b> Email <Mail about="Privacy request" /> from the address on your account. We’ll answer within 30 days.</li>
       </ul>
       <p>Depending on where you live, such as California, the UK or the European Union, the law may give you more rights, including to object to how your information is used or to complain to a regulator. We’ll honor these rights wherever you live. We use your information because you asked for the service, because you agreed, or because we need it to keep the site safe.</p>

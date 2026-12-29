@@ -179,7 +179,8 @@ button.ch-at:hover { text-decoration: underline; }
 .ch-poll-row > * { position: relative; }
 .ch-poll-row:hover { border-color: var(--border-strong); }
 .ch-poll-row.is-mine { border-color: color-mix(in srgb, var(--primary-color) 55%, transparent); }
-.ch-poll-row .ch-poll-fill { position: absolute; inset: 0 auto 0 0; background: var(--primary-soft); transition: width 0.35s var(--ease-out); }
+/* Stops short of the count, so the edge never runs through the number */
+.ch-poll-row .ch-poll-fill { position: absolute; inset: 0 auto 0 0; width: calc((100% - 46px) * var(--share)); border-radius: 0 8px 8px 0; background: var(--primary-soft); transition: width 0.35s var(--ease-out); }
 .ch-poll-mark { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--border-strong); border-radius: 50%; }
 .ch-poll-mark.is-many { border-radius: 6px; }
 .is-mine .ch-poll-mark { border-color: var(--primary-color); background: var(--primary-color); color: #fff; }

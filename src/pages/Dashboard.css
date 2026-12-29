@@ -44,6 +44,18 @@
 .dash-tool b { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 500; letter-spacing: -0.025em; }
 .dash-tool span span { font-size: 14px; color: var(--text-secondary); }
 
+.dash-level { display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; border: 2px solid var(--border-color); }
+.dash-level-top { flex: 1; display: flex; align-items: center; gap: 22px; padding: 16px 26px 16px 18px; background: radial-gradient(120% 170% at 8% 0%, color-mix(in srgb, var(--el) 78%, #fff), var(--el) 62%, color-mix(in srgb, var(--el) 82%, #000)); color: #fff; text-decoration: none; }
+.dash-level-top .atom { flex-shrink: 0; } .dash-level-top .atom-ring { stroke: rgba(255, 255, 255, 0.4); }
+.dash-level-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
+.dash-level-text b { font-family: var(--font-display); font-size: 30px; font-weight: 500; letter-spacing: -0.045em; line-height: 1.15; margin-bottom: 10px; }
+.dash-level-text .lv-tube { height: 14px; margin-bottom: 7px; }
+.dash-level-league { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; background: var(--bg-white); color: inherit; text-decoration: none; }
+.dash-level-league:hover { background: var(--bg-gray); }
+.dash-level-league > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .dash-level-league b { font-size: 15px; font-weight: 500; } .dash-level-league > span > span { font-size: 13px; color: var(--text-secondary); }
+.dash-duel { display: flex; align-items: center; gap: 16px; padding: 12px 20px 12px 12px; border-radius: 22px; background: var(--tint); color: inherit; text-decoration: none; }
+.dash-duel:hover { filter: brightness(0.98); } .dash-duel > span:nth-child(2) { flex: 1; min-width: 0; } .dash-duel b { display: block; font-size: 16px; font-weight: 600; } .dash-duel span span { font-size: 14px; color: color-mix(in srgb, var(--text-primary) 72%, var(--tint)); }
+
 @media (max-width: 1080px) { .dash-row { grid-template-columns: 1fr; } .dash-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) {
   .dash-hello { flex-wrap: wrap; gap: 14px; }

@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Bookmark, BookOpen, Calendar, CalendarCheck, Calculator, ChartColumn, CircleHelp, FileText, Globe, Handshake,
-  House, KeyRound, Layers, Scale, SquarePen, Users, Zap,
+  Atom, House, KeyRound, Layers, Scale, SquarePen, TrendingUp, Trophy, Users, Zap,
 } from 'lucide-react';
 import type { StickerName } from '../Sticker';
 
@@ -37,7 +37,13 @@ export const TABS: NavTab[] = [
       { to: '/load-test', label: 'Open a shared test', text: 'Paste the link or code', icon: KeyRound, sticker: 'key' },
     ],
   },
-  { id: 'analytics', label: 'Analytics', icon: ChartColumn, to: '/analytics' },
+  {
+    id: 'progress', label: 'Progress', icon: TrendingUp, items: [
+      { to: '/level', label: 'Your level', text: 'Quests, streak and badges', icon: Atom, sticker: 'atom', isNew: true },
+      { to: '/leaderboard', label: 'Leaderboard', text: 'Your team, leagues and duels', icon: Trophy, sticker: 'trophy', isNew: true },
+      { to: '/analytics', label: 'Analytics', text: 'Accuracy by event and skill', icon: ChartColumn, sticker: 'chart' },
+    ],
+  },
 ];
 
 const under = (path: string, to: string) => path === to || path.startsWith(`${to}/`);

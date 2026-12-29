@@ -132,6 +132,60 @@ service cloud.firestore {
         && d.count == before + 1;
     }
 
+    // ── Leaderboards, high fives and duels ───────────────────────────────────
+    function count(v, most) {
+      return v is int && v >= 0 && v <= most;
+    }
+    function isDay(v) {
+      return v is string && v.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
+    }
+    // Midnight UTC on a day written as 2026-12-29
+    function dayStart(v) {
+      return timestamp.date(int(v[0:4]), int(v[5:7]), int(v[8:10]));
+    }
+    // Today somewhere on Earth, give or take
+    function isNow(v) {
+      return isDay(v) && dayStart(v) > request.time - duration.value(3, 'd') && dayStart(v) < request.time + duration.value(2, 'd');
+    }
+    function validTeamScore() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['week', 'xp', 'last', 'day', 'today', 'level', 'streak', 'face', 'at'])
+        && isDay(d.week) && isNow(d.day) && d.at == request.time
+        && count(d.xp, 10500) && count(d.last, 10500) && count(d.today, 1500)
+        && count(d.level, 118) && d.level >= 1 && count(d.streak, 5000) && count(d.face, 11);
+    }
+    function isBetween(d) {
+      return d.from == request.auth.uid || d.to == request.auth.uid;
+    }
+    function validCheer(teamId, cheerId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['from', 'to', 'day', 'seen'])
+        && d.from == request.auth.uid && d.to != d.from && d.to in team(teamId).members
+        && isNow(d.day) && d.seen == false
+        && cheerId == d.from + '_' + d.to + '_' + d.day;
+    }
+    function validRush(s) {
+      return s.keys().hasOnly(['score', 'right', 'total'])
+        && count(s.total, 500) && count(s.right, s.total) && count(s.score, s.right * 200);
+    }
+    function validDuel(teamId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['from', 'to', 'event', 'ids', 'at', 'scores'])
+        && d.from == request.auth.uid && d.to != d.from && d.to in team(teamId).members
+        && d.event is string && d.event.size() <= 60 && d.at == request.time
+        && d.ids is list && d.ids.size() >= 5 && d.ids.size() <= 60
+        && d.scores.keys().hasOnly([d.from]) && validRush(d.scores[d.from]) && d.scores[d.from].total > 0;
+    }
+    // Starting a duel writes a zero, so closing the tab still uses up the one try
+    function answersDuel() {
+      let before = resource.data.scores;
+      let after = request.resource.data.scores;
+      return resource.data.to == request.auth.uid && changedKeys().hasOnly(['scores'])
+        && after.diff(before).affectedKeys().hasOnly([request.auth.uid])
+        && validRush(after[request.auth.uid])
+        && (!(request.auth.uid in before) || before[request.auth.uid].total == 0);
+    }
+
     match /teams/{teamId} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
       allow create: if signedIn()
@@ -226,6 +280,27 @@ service cloud.firestore {
           && request.resource.data.reason is string && request.resource.data.reason.size() <= 500
           && request.resource.data.excerpt is string && request.resource.data.excerpt.size() <= 300;
       }
+      // The team leaderboard. Only people who joined it have an entry, and each writes their own.
+      match /scores/{uid} {
+        allow read: if isMember(teamId);
+        allow create, update: if isMember(teamId) && request.auth.uid == uid && validTeamScore();
+        allow delete: if signedIn() && (request.auth.uid == uid || isManager(teamId));
+      }
+      // One high five per pair per day. Only the two people in it can see it.
+      match /cheers/{cheerId} {
+        allow read: if isMember(teamId) && (isBetween(resource.data) || isManager(teamId));
+        allow create: if isMember(teamId) && validCheer(teamId, cheerId);
+        allow update: if isMember(teamId) && resource.data.to == request.auth.uid
+          && changedKeys().hasOnly(['seen']) && request.resource.data.seen == true;
+        allow delete: if signedIn() && (isBetween(resource.data) || isManager(teamId));
+      }
+      // A Rush sent to a teammate. The sender's score is fixed, and the other person fills in theirs once.
+      match /duels/{duelId} {
+        allow read: if isMember(teamId) && (isBetween(resource.data) || isManager(teamId));
+        allow create: if isMember(teamId) && validDuel(teamId);
+        allow update: if isMember(teamId) && answersDuel();
+        allow delete: if signedIn() && (isBetween(resource.data) || isManager(teamId));
+      }
       match /assignments/{assignmentId} {
         allow read, create: if isMember(teamId);
         allow update, delete: if isManager(teamId);
@@ -250,6 +325,38 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.joinCode == code
         && request.auth.uid in getAfter(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.members;
       allow delete: if isManager(resource.data.teamId);
+    }
+
+    // ── Public leagues ───────────────────────────────────────────────────────
+    // boards/2026-12-28_3 is one league (0 to 4) in one week. Entries carry a made-up name under a random id.
+    // boardIds/{pid} says whose id that is, and only its owner can open it.
+    function ownsBoardId(pid) {
+      return signedIn() && get(/databases/$(database)/documents/boardIds/$(pid)).data.uid == request.auth.uid;
+    }
+    // Days that have started somewhere on Earth since Monday, at 1,500 XP each
+    function mostXp(start) {
+      return (int((request.time.toMillis() - start.toMillis()) / 86400000.0 + 14.0 / 24.0) + 1) * 1500;
+    }
+    function validEntry(board) {
+      let d = request.resource.data;
+      let start = dayStart(board);
+      return board.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])_[0-4]$')
+        && start.dayOfWeek() == 1
+        && request.time > start - duration.value(15, 'h') && request.time < start + duration.value(8, 'd')
+        && d.keys().hasOnly(['xp', 'level', 'face', 'a', 'b', 'n', 'at']) && d.at == request.time
+        && count(d.xp, 10500) && d.xp <= mostXp(start)
+        && count(d.level, 118) && d.level >= 1 && count(d.face, 11)
+        && count(d.a, 63) && count(d.b, 63) && count(d.n, 99) && d.n >= 1;
+    }
+    match /boards/{board}/people/{pid} {
+      allow read: if signedIn();
+      allow create: if ownsBoardId(pid) && validEntry(board);
+      allow update: if ownsBoardId(pid) && validEntry(board) && request.resource.data.xp >= resource.data.xp;
+      allow delete: if ownsBoardId(pid);
+    }
+    match /boardIds/{pid} {
+      allow get, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
     }
 
     // ── Custom tests ─────────────────────────────────────────────────────────

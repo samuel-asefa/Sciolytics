@@ -8,6 +8,8 @@ import Sticker from '../Sticker';
 import GoalFlask from './GoalFlask';
 import LiquidTube from './LiquidTube';
 import { AccountMenu, Avatar, ChatBadge, NotifMenu } from './menus';
+import LevelRing from '../level/LevelRing';
+import { useWaitingDuels } from '../../lib/level/social';
 import { useChatFeed } from '../../contexts/ChatContext';
 import { TABS, tabOf } from './links';
 import { useHoverMenu } from './useHoverMenu';
@@ -32,7 +34,7 @@ export default function TopNav({ focus, notifications, menu, setMenu, onSearch }
   const active = tabOf(pathname);
   const scrolled = useScrolled();
   const { mentions } = useChatFeed();
-  const unread = notifications.filter(n => !n.read).length + mentions;
+  const unread = notifications.filter(n => !n.read).length + mentions + useWaitingDuels().length;
 
   return (
     <header className={`top${focus ? ' is-focus' : ''}${scrolled ? ' is-scrolled' : ''}`}>
@@ -75,7 +77,7 @@ export default function TopNav({ focus, notifications, menu, setMenu, onSearch }
             </button>
           )}
           <button className="top-icon top-wide" onClick={toggleDark} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} title={isDark ? 'Light mode' : 'Dark mode'}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
-          {!focus && <button className="top-avatar" data-menu-trigger aria-expanded={menu === 'user'} aria-label="Account menu" onClick={() => setMenu(menu === 'user' ? null : 'user')}><Avatar /></button>}
+          {!focus && <button className="top-avatar" data-menu-trigger aria-expanded={menu === 'user'} aria-label="Account menu" onClick={() => setMenu(menu === 'user' ? null : 'user')}><LevelRing><Avatar /></LevelRing></button>}
           {menu === 'user' && <AccountMenu />}
           {menu === 'notifs' && <NotifMenu items={notifications} onDone={() => setMenu(null)} />}
         </div>

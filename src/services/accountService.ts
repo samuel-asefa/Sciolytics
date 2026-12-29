@@ -11,9 +11,11 @@ import { db, googleProvider } from '../config/firebase';
 import { chatService } from './chatService';
 import { firestoreService, type Team } from './firestoreService';
 import { partnerService } from './partnerService';
+import { levelService, type Me } from './levelService';
+import { todayKey } from '../lib/days';
 
 /** Every collection under users/{uid} */
-const PRIVATE = ['profile', 'progress', 'answers', 'sessions', 'bookmarks', 'study', 'planner', 'cheatsheets', 'wikiNotes', 'notifications', 'partner', 'chat', 'builds'] as const;
+const PRIVATE = ['profile', 'progress', 'answers', 'sessions', 'bookmarks', 'study', 'planner', 'cheatsheets', 'wikiNotes', 'notifications', 'partner', 'chat', 'builds', 'level'] as const;
 
 const plain = (v: unknown): unknown => {
   if (v instanceof Timestamp) return v.toDate().toISOString();
@@ -51,7 +53,7 @@ export const accountService = {
     };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-    a.download = `sciolytics-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `sciolytics-data-${todayKey()}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   },
@@ -88,6 +90,13 @@ export const accountService = {
     const ratings = await getDocs(collectionGroup(db, 'ratings'));
     await removeAll(ratings.docs.filter(d => d.id === uid).map(d => d.ref));
     await partnerService.forgetAll(uid);
+
+    onStep('Leaving the leaderboards');
+    const board = (await levelService.load(uid)).me?.board as Me['board'];
+    if (board) {
+      await levelService.unpost(board.entries ?? [], board.pid);
+      await levelService.releaseBoardId(board.pid);
+    }
 
     onStep('Deleting your answers and notes');
     for (const name of PRIVATE) await removeAll((await getDocs(collection(db, 'users', uid, name))).docs.map(d => d.ref));

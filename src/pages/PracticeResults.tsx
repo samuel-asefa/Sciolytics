@@ -8,6 +8,7 @@ import type { ReviewItem } from '../components/TestRunner';
 import QuestionText from '../components/QuestionText';
 import Bunsen from '../components/Bunsen';
 import { AccuracyBar } from '../components/StudyBits';
+import SessionXp from '../components/level/SessionXp';
 import './PracticeResults.css';
 
 interface ResultsState {
@@ -109,6 +110,8 @@ export default function PracticeResults() {
         <div className="ui-stat"><span className="ui-stat-label">Skipped</span><span className="ui-stat-value">{stats.skipped}</span></div>
         <div className="ui-stat"><span className="ui-stat-label">{state.elapsedSec ? 'Time' : 'Marked for review'}</span><span className="ui-stat-value">{state.elapsedSec ? fmt(state.elapsedSec) : stats.flagged}</span></div>
       </section>
+
+      <SessionXp />
 
       {stats.hasPace && (() => {
         const top = Math.max(...review.map(r => r.seconds ?? 0), 1);

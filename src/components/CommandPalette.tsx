@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Search, CornerDownLeft, LayoutDashboard, PenTool, BarChart3, Users, Globe, PlusSquare, BookOpen,
   Layers, FileText, Bookmark, Handshake, User, Settings, HelpCircle, Info, Mail, HeartHandshake, Moon,
-  FilePlus, CalendarCheck, Zap, Scale, FileSearch, Copyright, ShieldCheck, Calculator, Route,
+  FilePlus, CalendarCheck, Zap, Scale, FileSearch, Copyright, ShieldCheck, Calculator, Route, Atom, Trophy, Swords,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -41,6 +41,9 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       { id: 'p-practice', label: 'Question bank', group: 'Pages', icon: PenTool, run: go('/practice'), requiresAuth: true, keywords: 'practice test quiz' },
       { id: 'p-rush', label: 'Question Rush', group: 'Pages', icon: Zap, run: go('/rush'), requiresAuth: true, keywords: 'timed fast stars' },
       { id: 'p-planner', label: 'Study planner', group: 'Pages', icon: CalendarCheck, run: go('/planner'), requiresAuth: true, keywords: 'calendar schedule countdown' },
+      { id: 'p-level', label: 'Your level', group: 'Pages', icon: Atom, run: go('/level'), requiresAuth: true, keywords: 'xp quests streak badges periodic table elements' },
+      { id: 'p-board', label: 'Leaderboard', group: 'Pages', icon: Trophy, run: go('/leaderboard'), requiresAuth: true, keywords: 'rank team league compete xp high five' },
+      { id: 'p-duels', label: 'Rush duels', group: 'Pages', icon: Swords, run: go('/leaderboard?tab=duels'), requiresAuth: true, keywords: 'challenge teammate versus battle' },
       { id: 'p-analytics', label: 'Analytics', group: 'Pages', icon: BarChart3, run: go('/analytics'), requiresAuth: true, keywords: 'stats progress' },
       { id: 'p-teams', label: 'Teams', group: 'Pages', icon: Users, run: go('/teams'), requiresAuth: true, keywords: 'roster club chat channels messages' },
       { id: 'p-community', label: 'Community tests', group: 'Pages', icon: Globe, run: go('/community'), requiresAuth: true },

@@ -59,3 +59,10 @@
 
 @media (max-width: 760px) { .rush-rules { grid-template-columns: 1fr 1fr; gap: 20px 0; } }
 @media (max-width: 560px) { .rush-clock { font-size: 52px; } .rush-clock i { left: calc(100% + 2px); top: 2px; font-size: 17px; } .rush-card { padding: 18px 16px; } .rush-card h2 { font-size: 17px; } }
+
+/* ── Duels ── */
+.rush-rival { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 14px 18px; border-radius: 16px; background: var(--tint); font-size: 15px; }
+.rush-rival b { font-weight: 600; } .rush-rival svg { flex-shrink: 0; color: var(--primary-ink); }
+.rush-people { display: flex; flex-wrap: wrap; gap: 8px; }
+.rush-vs { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: color-mix(in srgb, var(--ev) 16%, var(--bg-white)); color: var(--ev); }
+.rush-invite { margin-top: 4vh; }

@@ -13,8 +13,11 @@ import TopNav, { type OpenMenu } from './nav/TopNav';
 import PublicFooter from './PublicFooter';
 import PublicNav from './PublicNav';
 import WelcomeGate from './WelcomeGate';
+import Celebration from './level/Celebration';
+import SocialWatch from './level/SocialWatch';
 import '../styles/layout.css';
 import '../styles/nav.css';
+import '../styles/level.css';
 
 /** People can read these before agreeing to anything. */
 const OPEN_ROUTES = ['/terms', '/privacy', '/guidelines', '/copyright', '/contact'];
@@ -109,6 +112,8 @@ function AppShell({ uid, children }: { uid: string; children: ReactNode }) {
         {!focus && <p className="shell-note">Sciolytics is not affiliated with or endorsed by Science Olympiad, Inc. <Link to="/terms">Terms</Link> · <Link to="/privacy">Privacy</Link> · <Link to="/guidelines">Guidelines</Link> · <Link to="/copyright">Copyright</Link></p>}
       </div>
       {!focus && <Dock />}
+      <SocialWatch uid={uid} quiet={focus} />
+      <Celebration quiet={focus} />
       {!OPEN_ROUTES.includes(pathname) && <WelcomeGate uid={uid} />}
     </div>
   );
