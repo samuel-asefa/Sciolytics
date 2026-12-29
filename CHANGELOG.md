@@ -2,6 +2,16 @@
 
 All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [2.3.1] - 2026-12-29
+
+### Improved
+- Before a partner test is submitted, you see which questions are still flagged, who flagged them and which are blank. Pick one to go straight to it
+- Community tests show how many match your filters, with a button to clear them
+
+### Fixed
+- Removing the last bookmark in an event goes back to all your bookmarks instead of an empty page
+- Deleting your last test in an event goes back to all your tests
+
 ## [2.3.0] - 2026-12-29
 
 ### Build tools
@@ -116,6 +126,7 @@ A full rebuild of Sciolytics, with a complete guide for every 2027 event.
 
 First release.
 
+[2.3.1]: https://github.com/sciolytics/Sciolytics/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/sciolytics/Sciolytics/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/sciolytics/Sciolytics/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/sciolytics/Sciolytics/compare/v2.0.1...v2.1.0

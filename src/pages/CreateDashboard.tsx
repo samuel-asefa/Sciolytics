@@ -32,7 +32,7 @@ export default function CreateDashboard() {
   const [folder, setFolder] = useState<string>('__all');
   const [extraFolders, setExtraFolders] = useState<string[]>(readFolders);
   const [query, setQuery] = useState('');
-  const [eventFilter, setEventFilter] = useState('All');
+  const [pickedEvent, setEventFilter] = useState('All');
   const [visibility, setVisibility] = useState<'all' | 'public' | 'private'>('all');
   const [sort, setSort] = useState<Sort>('recent');
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -64,6 +64,8 @@ export default function CreateDashboard() {
   }, [tests, extraFolders]);
 
   const events = useMemo(() => Array.from(new Set(tests.map(primaryEvent))).sort(), [tests]);
+  // Deleting an event's last test takes it off the list, so go back to showing everything
+  const eventFilter = events.includes(pickedEvent) ? pickedEvent : 'All';
 
   const visible = useMemo(() => {
     const q = query.toLowerCase();

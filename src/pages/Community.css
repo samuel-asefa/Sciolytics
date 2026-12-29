@@ -14,6 +14,8 @@
 .community-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .community-chips .ui-chip { height: 30px; }
 
+.community-count { display: flex; align-items: center; gap: 8px; min-height: 36px; margin-bottom: 10px; font-size: 14px; color: var(--text-secondary); }
+
 .community-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));

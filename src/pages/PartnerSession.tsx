@@ -85,8 +85,8 @@ export default function PartnerSession() {
       .map(([id, p], i) => ({ id, ...p, color: PALETTE[i % PALETTE.length] }));
   }, [session]);
 
-  const colorOf = (id?: string) => participants.find(p => p.id === id)?.color ?? 'var(--text-tertiary)';
-  const nameOf = (id?: string) => (id === uid ? 'You' : participants.find(p => p.id === id)?.name ?? 'Partner');
+  const colorOf = (id?: string | null) => participants.find(p => p.id === id)?.color ?? 'var(--text-tertiary)';
+  const nameOf = (id?: string | null) => (id === uid ? 'You' : participants.find(p => p.id === id)?.name ?? 'Partner');
 
   const startedMs = session?.startedAt?.toMillis?.() ?? null;
   const remaining = session?.timeLimitSec && startedMs ? Math.max(0, Math.round((startedMs + session.timeLimitSec * 1000 - now) / 1000)) : null;
@@ -266,11 +266,20 @@ export default function PartnerSession() {
   const ans = session.answers?.[index];
   const flaggedBy = session.flags?.[index];
   const answeredCount = Object.keys(session.answers ?? {}).length;
+  const flagged = questions.flatMap((_, i) => (session.flags?.[i] ? [{ i, by: session.flags[i] }] : []));
+  const blank = questions.flatMap((_, i) => (session.answers?.[i] ? [] : [i]));
 
   const go = (i: number) => {
     if (i < 0 || i >= questions.length) return;
     setIndex(i);
     partnerService.setCurrent(code, uid, i).catch(() => {});
+  };
+
+  /** From the submit window back to a question */
+  const lookAt = (i: number) => {
+    setConfirmSubmit(false);
+    go(i);
+    window.scrollTo({ top: 0 });
   };
 
   const choose = (opt: string) => {
@@ -378,9 +387,29 @@ export default function PartnerSession() {
 
       {confirmSubmit && (
         <div className="ui-modal-backdrop" onMouseDown={() => setConfirmSubmit(false)}>
-          <div className="ui-modal runner-confirm" onMouseDown={e => e.stopPropagation()}>
-            <h3>Submit for both of you?</h3>
-            <p>{answeredCount} of {questions.length} answered. This ends the test for everyone in the session.</p>
+          <div className="ui-modal runner-confirm" role="dialog" aria-label="Submit test" onMouseDown={e => e.stopPropagation()}>
+            <h3>{participants.length > 2 ? 'Submit for everyone?' : participants.length === 2 ? 'Submit for both of you?' : 'Submit this test?'}</h3>
+            <p>{answeredCount} of {questions.length} answered. This ends the test{participants.length > 1 ? ' for everyone in the session' : ''}.</p>
+            {flagged.length > 0 && (
+              <div className="live-check">
+                <b><Flag size={14} fill="currentColor" /> {flagged.length} still flagged</b>
+                <div>
+                  {flagged.map(f => (
+                    <button key={f.i} className="ui-chip" onClick={() => lookAt(f.i)} aria-label={`Go to question ${f.i + 1}, flagged by ${nameOf(f.by)}`}>
+                      <span className="ui-tnum">{f.i + 1}</span> <i style={{ background: colorOf(f.by) }} /> <span className="live-check-name">{nameOf(f.by)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {blank.length > 0 && (
+              <div className="live-check">
+                <b>{blank.length} left blank</b>
+                <div>
+                  {blank.map(i => <button key={i} className="ui-chip ui-tnum" onClick={() => lookAt(i)} aria-label={`Go to question ${i + 1}, left blank`}>{i + 1}</button>)}
+                </div>
+              </div>
+            )}
             <div className="runner-confirm-actions">
               <button className="ui-btn ui-btn-ghost" onClick={() => setConfirmSubmit(false)}>Keep working</button>
               <button className="ui-btn ui-btn-ink" onClick={submit}><Send size={16} /> Submit &amp; grade</button>

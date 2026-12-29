@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Globe, Search, Star, ArrowRight, CheckCircle2, FileText, SlidersHorizontal } from 'lucide-react';
+import { Globe, Search, Star, ArrowRight, CheckCircle2, FileText, SlidersHorizontal, X } from 'lucide-react';
 import { PageHead } from '../components/PageHead';
 import Bunsen from '../components/Bunsen';
 import { useAuth } from '../contexts/AuthContext';
@@ -74,7 +74,7 @@ export default function Community() {
   }, [enriched]);
 
   const visible = useMemo(() => {
-    const q = query.toLowerCase();
+    const q = query.trim().toLowerCase();
     const score = (id?: string) => {
       const r = id ? ratings[id] : undefined;
       if (!r) return 0;
@@ -95,6 +95,9 @@ export default function Community() {
         return tb - ta;
       });
   }, [enriched, eventFilter, divFilter, query, sort, ratings]);
+
+  const filtered = eventFilter !== 'All' || divFilter !== 'All' || query.trim() !== '';
+  const clearFilters = () => { setEventFilter('All'); setDivFilter('All'); setQuery(''); };
 
   const rate = async (t: CustomTest, stars: number) => {
     if (!currentUser || !t.id) return;
@@ -174,11 +177,18 @@ export default function Community() {
         </div>
       )}
 
+      {tests.length > 0 && (
+        <div className="community-count">
+          <span className="ui-tnum" role="status">{filtered ? `${visible.length} of ${tests.length}` : tests.length} {tests.length === 1 ? 'test' : 'tests'}</span>
+          {filtered && <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={clearFilters}><X size={15} /> Clear filters</button>}
+        </div>
+      )}
+
       {visible.length === 0 ? (
         <div className="ui-card ui-empty">
           <Bunsen size={84} mood="think" />
           <h3>{tests.length === 0 ? 'No community tests yet' : 'No tests match these filters'}</h3>
-          <p>{tests.length === 0 ? 'Build one in the test builder and publish it to be the first.' : 'Try another event or clear the search.'}</p>
+          <p>{tests.length === 0 ? 'Build one in the test builder and publish it to be the first.' : 'Try another event or division, or clear the filters.'}</p>
           {tests.length === 0 && <Link to="/create" className="ui-btn ui-btn-ink">Create a test</Link>}
         </div>
       ) : (

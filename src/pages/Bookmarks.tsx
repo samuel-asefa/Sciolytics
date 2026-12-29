@@ -20,7 +20,7 @@ export default function Bookmarks() {
   const [bookmarks, setBookmarks] = useState<BookmarkedQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
-  const [eventFilter, setEventFilter] = useState('All');
+  const [pickedEvent, setEventFilter] = useState('All');
 
   useEffect(() => {
     if (!uid) return;
@@ -31,6 +31,8 @@ export default function Bookmarks() {
   }, [uid, toast]);
 
   const events = useMemo(() => Array.from(new Set(bookmarks.map(b => b.event))).sort(), [bookmarks]);
+  // Removing an event's last bookmark takes its chip away, so go back to showing everything
+  const eventFilter = events.includes(pickedEvent) ? pickedEvent : 'All';
   const visible = bookmarks.filter(b => eventFilter === 'All' || b.event === eventFilter);
 
   const remove = async (q: BookmarkedQuestion) => {
