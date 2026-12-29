@@ -7,7 +7,7 @@ import './Info.css';
 
 const HOW = [
   { id: 'questions', icon: CircleHelp, label: 'Questions', body: [
-    ['Where they come from', 'Past invitational tests, Scioly.org Summer Study Session exams and practice tests. Each question carries its source, and its year where that’s known.'],
+    ['Where they come from', 'Most are our own, marked “Sciolytics original”. The rest come from past invitational tests, Scioly.org Summer Study Session exams and practice tests, and each carries its source, and its year where that’s known.'],
     ['How they load', 'The bank is split by event and fetched as you need it, then kept in memory so moving between questions is instant.'],
     ['How they’re graded', 'Multiple choice is checked exactly. Free response is compared with the answer key by an AI model, and the key is always shown beside the feedback.'],
   ] },

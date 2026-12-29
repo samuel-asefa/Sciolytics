@@ -10,7 +10,7 @@
  *   results:           { index: { isCorrect, feedback? } }
  */
 import {
-  doc, setDoc, getDoc, updateDoc, onSnapshot, serverTimestamp, deleteField, Timestamp,
+  collection, deleteDoc, doc, setDoc, getDoc, getDocs, updateDoc, onSnapshot, serverTimestamp, deleteField, Timestamp,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 
@@ -51,6 +51,10 @@ const ref = (code: string) => doc(db, 'partnerSessions', code);
 
 interface Me { uid: string; displayName: string | null; photoURL: string | null }
 
+/** Sessions can't be listed, so each person keeps a private note of theirs. It's how old ones get deleted. */
+const noteRef = (uid: string, code: string) => doc(db, 'users', uid, 'partner', code);
+const KEEP_MS = 30 * 86400000;
+
 const nameOf = (me: Me) => me.displayName || 'Partner';
 
 export const partnerService = {
@@ -72,6 +76,8 @@ export const partnerService = {
         flags: {},
         createdAt: serverTimestamp(),
       });
+      await setDoc(noteRef(me.uid, code), { at: Date.now(), host: true });
+      void this.forgetAll(me.uid, Date.now() - KEEP_MS).catch(console.error);
       return code;
     }
     throw new Error('Could not allocate a session code');
@@ -85,6 +91,20 @@ export const partnerService = {
     await updateDoc(ref(code), {
       [`participants.${me.uid}`]: { name: nameOf(me), photo: me.photoURL ?? null, joinedAt: Date.now(), current: 0 },
     });
+    await setDoc(noteRef(me.uid, code), { at: Date.now(), host: false });
+  },
+
+  /** Deletes the sessions someone hosted and takes them out of the ones they joined, up to a time. */
+  async forgetAll(uid: string, before = Infinity) {
+    for (const note of (await getDocs(collection(db, 'users', uid, 'partner'))).docs) {
+      if ((note.data().at as number) > before) continue;
+      const session = await getDoc(ref(note.id));
+      if (session.exists()) {
+        if (session.data().hostId === uid) await deleteDoc(ref(note.id));
+        else await this.leave(note.id, uid);
+      }
+      await deleteDoc(note.ref);
+    }
   },
 
   async leave(code: string, uid: string) {

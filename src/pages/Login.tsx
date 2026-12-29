@@ -27,6 +27,7 @@ export default function Login() {
             <GoogleG size={20} />{signingIn ? 'Waiting for Google…' : 'Continue with Google'}
           </button>
           {error && <p className="login-error" role="alert">{error}</p>}
+          <p className="login-terms">For ages 13 and up. By continuing you agree to the <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.</p>
           <ul>
             <li><Check size={16} strokeWidth={2.5} /> Free, with no card and no trial</li>
             <li><Check size={16} strokeWidth={2.5} /> Your answers and notes stay in your account</li>

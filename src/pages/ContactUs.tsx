@@ -5,7 +5,7 @@ import { PageHead } from '../components/PageHead';
 import { SUPPORT_EMAIL } from '../lib/site';
 import './Info.css';
 
-const TOPICS = ['Wrong or unclear question', 'Something is broken', 'Feature idea', 'Question about my account', 'Something else'];
+const TOPICS = ['Wrong or unclear question', 'Something is broken', 'Feature idea', 'Question about my account', 'Privacy or deleting my data', 'Report a person or message', 'Copyright request', 'Something else'];
 
 /** There's no mail server behind the site, so the form writes the email and the visitor sends it. */
 export default function ContactUs() {

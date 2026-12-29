@@ -10,6 +10,7 @@
   position: relative;
   color: #fff;
   overflow: hidden;
+  overflow: clip; /* unlike hidden, this can never be scrolled sideways */
 }
 :root[data-brightness="slightly-dark"] .pf { --night: 52%; }
 :root[data-brightness="dark"] .pf { --night: 64%; }
@@ -50,7 +51,7 @@
 .pf-seam { fill: color-mix(in oklab, #ffcf9a 34%, var(--rock)); } .pf-base .pf-seam { fill: color-mix(in oklab, #e58f8f 26%, var(--deep-rock)); }
 .pf-bed { position: absolute; left: 0; bottom: calc(100% - 1px); display: block; width: 100%; height: 42px; }
 .pf-deep { position: relative; background: var(--deep-rock); } .pf-deep > .pf-bed .pf-top { fill: var(--deep-rock); }
-.pf-dig { position: relative; max-width: 1216px; margin: 0 auto; padding: 6px 32px 62px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.pf-dig { position: relative; max-width: 1216px; margin: 0 auto; padding: 6px 32px 104px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .fossil { --bone: color-mix(in oklab, #f3e6cd 50%, var(--deep-rock)); --bone-line: color-mix(in oklab, #9a8465 46%, var(--deep-rock)); position: relative; flex: 0 1 auto; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
 .fossil svg { display: block; width: 100%; height: auto; overflow: visible; }
 .fossil-art { display: block; transition: transform 0.5s var(--ease-spring); }
@@ -77,22 +78,28 @@
 .fossil-tag b { display: block; color: #10161d; font-size: 14px; font-weight: 600; }
 .fossil:is(:hover, :focus-visible) .fossil-tag { opacity: 1; transform: translate(-50%, 0); }
 .fossil-fish .fossil-tag { left: 42%; }
-.pf-found { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.85); }
+/* Sits above the wavy edge of the next layer, which covers the last 42px */
+.pf-found { position: absolute; left: 0; right: 0; bottom: 58px; text-align: center; font-size: 14px; color: rgba(255, 255, 255, 0.85); }
+.pf-found a { font-weight: 500; text-decoration: underline; text-decoration-color: var(--bright); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 
 /* bedrock and magma */
 .pf-base { position: relative; padding: 16px 32px 58px; background: linear-gradient(transparent 30%, color-mix(in srgb, #ff7a2e 26%, transparent)), var(--base-rock); } .pf-base > .pf-bed .pf-top { fill: var(--base-rock); }
+.pf .pf-legal { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 26px; margin-bottom: 12px; } .pf .pf-legal a { padding: 6px 0; font-size: 14px; font-weight: 500; color: #fff; text-decoration: none; } .pf-legal a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pf-base p { max-width: 760px; margin: 0 auto; text-align: center; font-size: 12.5px; line-height: 1.6; color: rgba(255, 255, 255, 0.78); text-wrap: balance; }
-.pf-magma { position: absolute; left: 0; bottom: 0; width: 100%; height: 32px; }
-.pf-magma-a { fill: #ee5a24; animation: magma 11s linear infinite; } .pf-magma-b { fill: #ffb03a; animation: magma 7s linear infinite reverse; }
-@keyframes magma { from { transform: translateX(0); } to { transform: translateX(240px); } }
+.pf-magma { position: absolute; inset: auto 0 0; height: 32px; overflow: hidden; }
+/* Whole layers move, not the paths inside them, so the browser never has to redraw the waves */
+.pf-magma svg { position: absolute; left: 0; bottom: 0; display: block; width: max(150%, 1500px); max-width: none; height: 100%; will-change: transform; animation: magma 16s linear infinite; }
+.pf-magma-a { fill: #ee5a24; } .pf-magma .pf-magma-b { fill: #ffb03a; animation-duration: 11s; animation-direction: reverse; }
+/* One wave out of six */
+@keyframes magma { to { transform: translateX(calc(-100% / 6)); } }
 
 @media (max-width: 960px) {
   .pf-inner { grid-template-columns: 1fr 1fr; padding: 22px 20px 58px; }
   .pf-brand { grid-column: 1 / -1; max-width: none; }
-  .pf-dig { flex-wrap: wrap; justify-content: space-evenly; gap: 12px 24px; padding: 8px 20px 64px; }
+  .pf-dig { flex-wrap: wrap; justify-content: space-evenly; gap: 12px 24px; padding: 8px 20px 104px; }
   .fossil { margin-top: 0; }
   .fossil-fish { width: 170px; } .fossil-ammonite { width: 98px; } .fossil-geode { width: 88px; } .fossil-fern { width: 124px; } .fossil-trilobite { width: 74px; }
   .fossil-tag { max-width: 190px; }
   .pf-base { padding-inline: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { .pf-magma path { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pf-magma svg { animation: none; } }

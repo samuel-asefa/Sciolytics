@@ -22,15 +22,26 @@ service cloud.firestore {
     function isMember(teamId) {
       return signedIn() && request.auth.uid in team(teamId).members;
     }
-    // The owner, or a member whose role has "manage settings"
-    function managesTeam(teamId, data) {
+    // The owner, or a member whose role carries one of these permissions
+    function hasPower(teamId, data, powers) {
       return data.ownerId == request.auth.uid
         || (request.auth.uid in data.members
             && request.auth.uid in data.get('memberRoles', {})
-            && get(/databases/$(database)/documents/teams/$(teamId)/roles/$(data.memberRoles[request.auth.uid])).data.permissions.manageSettings == true);
+            && rolePower(teamId, data.memberRoles[request.auth.uid], powers));
+    }
+    function rolePower(teamId, roleId, powers) {
+      let permissions = get(/databases/$(database)/documents/teams/$(teamId)/roles/$(roleId)).data.permissions;
+      return permissions.get(powers[0], false) == true || permissions.get(powers[powers.size() - 1], false) == true;
+    }
+    function managesTeam(teamId, data) {
+      return hasPower(teamId, data, ['manageSettings']);
     }
     function isManager(teamId) {
       return signedIn() && managesTeam(teamId, team(teamId));
+    }
+    // Keeps the chat in order: managers, and roles with "manage chat"
+    function moderates(teamId) {
+      return signedIn() && hasPower(teamId, team(teamId), ['manageStream', 'manageSettings']);
     }
     function changedKeys() {
       return request.resource.data.diff(resource.data).affectedKeys();
@@ -51,6 +62,76 @@ service cloud.firestore {
         && resource.data.members.hasAll(request.resource.data.members);
     }
 
+    // A manager hands out roles, removes people, or changes the join code. Nobody can remove the owner.
+    function manages() {
+      return changedKeys().hasOnly(['members', 'memberRoles', 'joinCode'])
+        && request.resource.data.get('joinCode', '') is string
+        && resource.data.members.hasAll(request.resource.data.members)
+        && resource.data.ownerId in request.resource.data.members;
+    }
+
+    // ── Team chat ────────────────────────────────────────────────────────────
+    function validMessage() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['authorId', 'authorName', 'content', 'timestamp', 'editedAt', 'pinnedAt', 'customTestId', 'customTestTitle', 'link', 'poll', 'thread'])
+        && d.authorId == request.auth.uid
+        && d.authorName is string && d.authorName.size() <= 100
+        && d.content is string && d.content.size() <= 4000
+        && d.timestamp == request.time
+        && d.get('editedAt', null) == null && d.get('pinnedAt', null) == null
+        && d.get('customTestId', '') is string && d.get('customTestId', '').size() <= 100
+        && d.get('customTestTitle', '') is string && d.get('customTestTitle', '').size() <= 300
+        && d.get('thread', '') is string && d.get('thread', '').size() <= 100
+        && (!('link' in d) || (d.link.keys().hasOnly(['type', 'id']) && d.link.type in ['guide', 'rules', 'cards'] && d.link.id is string && d.link.id.size() <= 100))
+        && (!('poll' in d) || (d.poll.keys().hasOnly(['options', 'many']) && d.poll.options is list && d.poll.options.size() >= 2 && d.poll.options.size() <= 10 && d.poll.many is bool));
+    }
+    // Changes your own entry in a map such as reactions, and nobody else's
+    function onlyMine(field) {
+      return changedKeys().hasOnly([field])
+        && request.resource.data.get(field, {}).diff(resource.data.get(field, {})).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.get(field, {}).get(request.auth.uid, []) is list
+        && request.resource.data.get(field, {}).get(request.auth.uid, []).size() <= 12;
+    }
+    // Counts a reply on the message it answers
+    function countsReply() {
+      let n = request.resource.data.get('replyCount', 0) - resource.data.get('replyCount', 0);
+      return changedKeys().hasOnly(['replyCount', 'lastReplyAt', 'lastReplyBy', 'repliers'])
+        && (n == 1 || n == -1)
+        && (!changedKeys().hasAny(['lastReplyBy']) || request.resource.data.lastReplyBy == request.auth.uid)
+        && request.resource.data.get('repliers', []).toSet().difference(resource.data.get('repliers', []).toSet()).hasOnly([request.auth.uid]);
+    }
+    // Empties a message that has replies, so the thread under it survives
+    function blanks() {
+      return changedKeys().hasOnly(['authorName', 'content', 'deletedAt', 'pinnedAt', 'editedAt', 'link', 'customTestId', 'customTestTitle', 'poll', 'votes', 'reactions'])
+        && request.resource.data.authorName == '' && request.resource.data.content == '' && request.resource.data.deletedAt == request.time
+        && !request.resource.data.keys().hasAny(['link', 'customTestId', 'customTestTitle', 'poll', 'votes', 'reactions']);
+    }
+    function changesMessage(teamId) {
+      let mine = resource.data.authorId == request.auth.uid;
+      return (mine && changedKeys().hasOnly(['content', 'editedAt']) && request.resource.data.content is string && request.resource.data.content.size() <= 4000)
+        || onlyMine('reactions')
+        || (onlyMine('votes') && 'poll' in resource.data)
+        || countsReply()
+        || (changedKeys().hasOnly(['pinnedAt']) && (mine || moderates(teamId)))
+        || (blanks() && (mine || moderates(teamId)));
+    }
+    function validChannel(channelId) {
+      let d = request.resource.data;
+      return (channelId != 'general' || (d.kind == 'chat' && d.name == 'general'))
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.get('topic', '') is string && d.get('topic', '').size() <= 250
+        && d.kind in ['chat', 'news']
+        && d.get('event', '') is string && d.get('event', '').size() <= 60;
+    }
+    // Each message notes itself on its channel, which is how unread counts work
+    function notesMessage(before) {
+      let d = request.resource.data;
+      return d.lastBy == request.auth.uid && d.lastAt == request.time
+        && d.lastName is string && d.lastName.size() <= 100
+        && d.lastText is string && d.lastText.size() <= 200
+        && d.count == before + 1;
+    }
+
     match /teams/{teamId} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
       allow create: if signedIn()
@@ -63,7 +144,8 @@ service cloud.firestore {
         joins()
         || leaves()
         || (request.auth.uid in resource.data.members && changedKeys().hasOnly(['name', 'bannerColor', 'themeColor']))
-        || (changedKeys().hasOnly(['memberRoles']) && managesTeam(teamId, resource.data))
+        || (manages() && managesTeam(teamId, resource.data))
+        || (changedKeys().hasOnly(['ownerId']) && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId in resource.data.members)
       );
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
 
@@ -74,21 +156,75 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['name'])
           && request.resource.data.name is string
           && request.resource.data.name.size() <= 100;
-        allow delete: if signedIn() && request.auth.uid == uid;
+        allow delete: if signedIn() && (request.auth.uid == uid || isManager(teamId));
       }
       match /subteams/{subteamId} {
         allow read, create, update: if isMember(teamId);
         allow delete: if isManager(teamId);
       }
+      // #general. It keeps the name and place it had before there were channels.
       match /stream/{messageId} {
         allow read: if isMember(teamId);
-        allow create: if isMember(teamId) && request.resource.data.authorId == request.auth.uid;
-        // Authors edit their own words. Managers can only pin or delete.
-        allow update: if isMember(teamId) && !('authorId' in changedKeys())
-          && (resource.data.authorId == request.auth.uid
-              || (changedKeys().hasOnly(['pinnedAt']) && isManager(teamId)));
-        allow delete: if isMember(teamId)
-          && (resource.data.authorId == request.auth.uid || isManager(teamId));
+        allow create: if isMember(teamId) && validMessage();
+        allow update: if isMember(teamId) && changesMessage(teamId);
+        allow delete: if isMember(teamId) && (resource.data.authorId == request.auth.uid || moderates(teamId));
+      }
+      match /channels/{channelId} {
+        allow read: if isMember(teamId);
+        allow create: if isMember(teamId) && (
+          (channelId == 'general'
+            && request.resource.data.keys().hasOnly(['lastAt', 'lastBy', 'lastName', 'lastText', 'count', 'mentions', 'mentionAll'])
+            && notesMessage(0))
+          || (validChannel(channelId)
+            && request.resource.data.keys().hasOnly(['name', 'topic', 'kind', 'event', 'createdBy', 'createdAt'])
+            && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time
+            && ((channelId != 'general' && request.resource.data.kind == 'chat') || moderates(teamId)))
+        );
+        allow update: if isMember(teamId) && (
+          (changedKeys().hasOnly(['lastAt', 'lastBy', 'lastName', 'lastText', 'count', 'mentions', 'mentionAll'])
+            && notesMessage(resource.data.get('count', 0))
+            && (resource.data.get('kind', 'chat') == 'chat' || moderates(teamId)))
+          // A reply tells the people in its thread without marking the channel unread
+          || changedKeys().hasOnly(['mentions'])
+          // Editing your latest message changes its preview
+          || (changedKeys().hasOnly(['lastText']) && resource.data.get('lastBy', '') == request.auth.uid
+            && request.resource.data.lastText is string && request.resource.data.lastText.size() <= 200)
+          || (changedKeys().hasOnly(['lastText', 'lastName']) && request.resource.data.lastText == ''
+            && (request.resource.data.lastName == '' || !changedKeys().hasAny(['lastName'])))
+          || (changedKeys().hasOnly(['name', 'topic', 'kind', 'event', 'createdBy', 'createdAt']) && validChannel(channelId)
+            && (moderates(teamId)
+                || (resource.data.get('createdBy', '') == request.auth.uid && !changedKeys().hasAny(['kind', 'createdBy', 'createdAt']))))
+        );
+        allow delete: if isMember(teamId) && moderates(teamId);
+
+        match /messages/{messageId} {
+          allow read: if isMember(teamId);
+          // Only moderators post in an announcement channel. Anyone can reply in its threads.
+          allow create: if isMember(teamId) && validMessage()
+            && (get(/databases/$(database)/documents/teams/$(teamId)/channels/$(channelId)).data.kind == 'chat'
+                || 'thread' in request.resource.data
+                || moderates(teamId));
+          allow update: if isMember(teamId) && changesMessage(teamId);
+          allow delete: if isMember(teamId) && (resource.data.authorId == request.auth.uid || moderates(teamId));
+        }
+      }
+      match /typing/{uid} {
+        allow read: if isMember(teamId);
+        allow create, update: if isMember(teamId) && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['name', 'channel', 'at'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 100
+          && request.resource.data.channel is string && request.resource.data.channel.size() <= 100
+          && request.resource.data.at == request.time;
+        allow delete: if signedIn() && (request.auth.uid == uid || isManager(teamId));
+      }
+      // Messages a member asked the team's moderators to look at
+      match /reports/{reportId} {
+        allow read, delete: if moderates(teamId);
+        allow create: if isMember(teamId)
+          && request.resource.data.keys().hasOnly(['channelId', 'messageId', 'authorName', 'excerpt', 'reason', 'by', 'byName', 'at'])
+          && request.resource.data.by == request.auth.uid && request.resource.data.at == request.time
+          && request.resource.data.reason is string && request.resource.data.reason.size() <= 500
+          && request.resource.data.excerpt is string && request.resource.data.excerpt.size() <= 300;
       }
       match /assignments/{assignmentId} {
         allow read, create: if isMember(teamId);
@@ -101,8 +237,8 @@ service cloud.firestore {
         allow read, write: if isMember(teamId);
       }
       match /roles/{roleId} {
-        allow read, create: if isMember(teamId);
-        allow update, delete: if isManager(teamId);
+        allow read: if isMember(teamId);
+        allow create, update, delete: if isManager(teamId);
       }
     }
 
@@ -113,7 +249,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['teamId'])
         && getAfter(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.joinCode == code
         && request.auth.uid in getAfter(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.members;
-      allow delete: if signedIn() && team(resource.data.teamId).ownerId == request.auth.uid;
+      allow delete: if isManager(resource.data.teamId);
     }
 
     // ── Custom tests ─────────────────────────────────────────────────────────
@@ -131,7 +267,8 @@ service cloud.firestore {
           && request.resource.data.stars >= 1
           && request.resource.data.stars <= 5
           && get(/databases/$(database)/documents/customTests/$(testId)).data.creatorId != request.auth.uid;
-        allow delete: if signedIn() && request.auth.uid == raterId;
+        allow delete: if signedIn() && (request.auth.uid == raterId
+          || get(/databases/$(database)/documents/customTests/$(testId)).data.creatorId == request.auth.uid);
       }
     }
 

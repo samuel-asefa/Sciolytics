@@ -3,6 +3,8 @@ import { Globe, Send, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Bunsen from './Bunsen';
 import { useAuth } from '../contexts/AuthContext';
+import { useChatFeed } from '../contexts/ChatContext';
+import { chatService, GENERAL } from '../services/chatService';
 import { firestoreService, type Team, type CustomTest } from '../services/firestoreService';
 
 interface ShareTestModalProps {
@@ -16,7 +18,13 @@ export default function ShareTestModal({ test, onClose, onShared }: ShareTestMod
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedTeamId, setSelectedTeamId] = useState('');
-  const [shareType, setShareType] = useState<'stream' | 'assignment'>('stream');
+  const [shareType, setShareType] = useState<'chat' | 'assignment'>('chat');
+  const [channelId, setChannelId] = useState(GENERAL);
+  const chat = useChatFeed();
+  const uid = currentUser?.uid ?? '';
+  // Announcement channels only take posts from whoever runs the team
+  const channels = (chat.feed(selectedTeamId).channels ?? []).filter(c => c.kind === 'chat' || teams.find(t => t.id === selectedTeamId)?.ownerId === uid);
+  const channel = channels.find(c => c.id === channelId) ?? channels[0];
   const [message, setMessage] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [saving, setSaving] = useState(false);
@@ -50,16 +58,9 @@ export default function ShareTestModal({ test, onClose, onShared }: ShareTestMod
         await firestoreService.updateCustomTest(test.id, { isPublic: true });
       }
 
-      if (shareType === 'stream') {
-        const content = message.trim() || `Check out this test: ${test.title}`;
-        await firestoreService.addStreamMessage(
-          selectedTeamId,
-          currentUser.uid,
-          currentUser.displayName || 'Unknown User',
-          content,
-          test.id,
-          test.title
-        );
+      if (shareType === 'chat') {
+        const name = (await firestoreService.getProfile(currentUser.uid)).fullName || currentUser.displayName || 'Teammate';
+        await chatService.send(selectedTeamId, channel?.id ?? GENERAL, { uid: currentUser.uid, name }, { content: message.trim(), test: { id: test.id, title: test.title || 'Untitled test' } });
       } else {
         await firestoreService.addAssignment(selectedTeamId, {
           title: `Test: ${test.title}`,
@@ -98,9 +99,9 @@ export default function ShareTestModal({ test, onClose, onShared }: ShareTestMod
         {done ? (
           <div className="ui-empty">
             <Bunsen size={96} mood="cheer" />
-            <h3>{shareType === 'stream' ? 'Posted' : 'Assigned'}</h3>
+            <h3>{shareType === 'chat' ? 'Posted' : 'Assigned'}</h3>
             <p>{teamName} can take it now.</p>
-            <div className="dlg-row"><Link to="/teams" className="ui-btn ui-btn-ink" onClick={onClose}>Go to Teams</Link><button className="ui-btn ui-btn-soft" onClick={onClose}>Close</button></div>
+            <div className="dlg-row"><Link to={shareType === 'chat' ? `/teams?team=${selectedTeamId}&tab=chat&channel=${channel?.id ?? GENERAL}` : `/teams?team=${selectedTeamId}&tab=assignments`} className="ui-btn ui-btn-ink" onClick={onClose}>{shareType === 'chat' ? 'Open the chat' : 'See assignments'}</Link><button className="ui-btn ui-btn-soft" onClick={onClose}>Close</button></div>
           </div>
         ) : loading ? (
           <div className="dlg-body"><div className="ui-skeleton" style={{ height: 44, borderRadius: 12 }} /><div className="ui-skeleton" style={{ height: 96, borderRadius: 12 }} /></div>
@@ -119,12 +120,17 @@ export default function ShareTestModal({ test, onClose, onShared }: ShareTestMod
               </label>
               <div><span className="ui-label">Share as</span>
                 <div className="ui-segment dlg-segment">
-                  {(['stream', 'assignment'] as const).map(type => <button key={type} type="button" className={shareType === type ? 'is-active' : ''} onClick={() => setShareType(type)}>{type === 'stream' ? 'Stream post' : 'Assignment'}</button>)}
+                  {(['chat', 'assignment'] as const).map(type => <button key={type} type="button" className={shareType === type ? 'is-active' : ''} onClick={() => setShareType(type)}>{type === 'chat' ? 'Chat message' : 'Assignment'}</button>)}
                 </div>
               </div>
+              {shareType === 'chat' && channels.length > 1 && (
+                <label><span className="ui-label">Channel</span>
+                  <select className="ui-input" value={channel?.id} onChange={e => setChannelId(e.target.value)}>{channels.map(c => <option key={c.id} value={c.id}>#{c.name}</option>)}</select>
+                </label>
+              )}
               {shareType === 'assignment' && <label><span className="ui-label">Due date</span><input className="ui-input" type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} /></label>}
-              <label><span className="ui-label">{shareType === 'stream' ? 'Message (optional)' : 'Instructions (optional)'}</span>
-                <textarea className="ui-input" rows={3} value={message} onChange={e => setMessage(e.target.value)} placeholder={shareType === 'stream' ? `Check out this test: ${test.title}` : 'Take this before Thursday’s practice'} />
+              <label><span className="ui-label">{shareType === 'chat' ? 'Message (optional)' : 'Instructions (optional)'}</span>
+                <textarea className="ui-input" rows={3} value={message} onChange={e => setMessage(e.target.value)} placeholder={shareType === 'chat' ? 'Try the first ten before practice' : 'Take this before Thursday’s practice'} />
               </label>
               {!test.isPublic && <p className="dlg-note"><Globe size={18} aria-hidden="true" /> Sharing makes this test public, so it will also be listed in Community.</p>}
               {failed && <p className="dlg-note is-bad" role="alert">That didn’t go through. Check your connection and try again.</p>}

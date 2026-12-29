@@ -8,7 +8,7 @@ import './Info.css';
 
 const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
   { title: 'Practicing', items: [
-    { q: 'Where do the questions come from?', a: 'Mostly past invitational tests, Scioly.org Summer Study Session exams and practice tests. Each one is tagged with its source, and its year where that’s known. Community tests can be added to the official bank after an admin reviews them.' },
+    { q: 'Where do the questions come from?', a: 'Most are our own, marked “Sciolytics original”. The rest come from past invitational tests, Scioly.org Summer Study Session exams and practice tests, each tagged with its source, and its year where that’s known. Community tests can be added to the official bank after an admin reviews them.' },
     { q: 'How are questions scored?', a: 'Multiple choice is graded exactly. Free response is graded by an AI model against the official answer key, and the key is always shown next to the feedback so you can disagree with it.' },
     { q: 'What can I do during a test?', a: 'Mark a question for review, cross out answers you’ve ruled out, highlight text, hide or pause the timer, and jump around with the question list at the bottom left. When a question has you stuck, open Ask Bunsen. He gives hints until you’ve answered, then full explanations.' },
     { q: 'How does Question Rush work?', a: 'You start with 90 seconds. A right answer adds 3 and a miss takes 4 away. Three stars takes 12 right at 80% accuracy. Every rush answer counts toward your analytics.' },
@@ -26,14 +26,18 @@ const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
     { q: 'Why don’t my events show up on the home page?', a: 'Tap the heart on an event’s card in the question bank. It appears under Your events on the home page right away.' },
     { q: 'How do I set my division?', a: 'Edit your profile and pick Division B or C. Leave it on Automatic and we’ll use your team, then your graduation year.' },
     { q: 'What is the likely score?', a: 'An estimate of how you’d do on a 50-question test of similar difficulty, from your last 100 answers. About four times out of five you’d land in that range. It needs at least 20 answers.' },
-    { q: 'How do teams work?', a: 'Create a team, share its join code, then assign events, post to the team stream, set up roles and keep a shared calendar.' },
+    { q: 'How do teams work?', a: 'Create a team, share its join code, then assign events, talk in team chat, set up roles and keep a shared calendar.' },
+    { q: 'What can I do in team chat?', a: 'Make a channel for each event, reply in threads, react, pin messages, run a poll, and mention someone with @ or everyone with @team. The + button shares a test, guide, rule sheet or deck. Press ↑ to edit your last message and Alt with ↑ or ↓ to change channels.' },
+    { q: 'Why can’t I message one person privately?', a: 'Teams mix students and adults, so everything is said where the whole team can read it. To report a message, open its menu and choose Report. It goes to the people who manage your team.' },
+    { q: 'How do I download or delete my data?', a: 'Open your profile and scroll to Your data. You can download everything as a file, or delete your account and all that’s in it.' },
+    { q: 'How old do I have to be?', a: 'You need to be 13 to have an account. The event guides, rules and 3D models are open to everyone without one.' },
   ] },
 ];
 
 const LINKS: { to: string; sticker: StickerName; title: string; desc: string }[] = [
   { to: '/practice', sticker: 'questions', title: 'Start practicing', desc: 'Pick an event and go' },
   { to: '/planner', sticker: 'planner', title: 'Make a plan', desc: 'From today to your tournament' },
-  { to: '/teams', sticker: 'team', title: 'Set up a team', desc: 'Rosters and assignments' },
+  { to: '/teams', sticker: 'team', title: 'Set up a team', desc: 'Chat, rosters and assignments' },
 ];
 
 export default function Help() {

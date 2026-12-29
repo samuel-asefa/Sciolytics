@@ -73,8 +73,21 @@
 .dlg-head h2 { font-size: 21px; }
 .dlg-head p { margin-top: 2px; font-size: 14px; color: var(--text-secondary); }
 .dlg-body { display: flex; flex-direction: column; gap: 18px; padding: 20px 24px 24px; }
-.dlg-body label { display: block; }
+.dlg-body label:not(.ui-search) { display: block; }
 .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 0 24px 24px; }
+/* The one-time age and terms step */
+.gate { background: color-mix(in srgb, var(--canvas) 72%, transparent); backdrop-filter: blur(14px); }
+.gate-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 28px 4px; text-align: center; }
+.gate-head h2 { margin-top: 8px; font-size: 25px; letter-spacing: -0.035em; text-wrap: balance; }
+.gate-head p { font-size: 15px; line-height: 1.5; color: var(--text-secondary); text-wrap: pretty; }
+.gate-head p a { color: var(--primary-ink); }
+.gate-head + .dlg-foot { padding: 20px 24px 24px; }
+.gate-born { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0 10px; border: 0; }
+.gate-born p { grid-column: 1 / -1; margin-top: 8px; font-size: 13.5px; color: var(--text-secondary); }
+.dlg-body label.gate-agree { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg-gray); font-size: 14.5px; line-height: 1.5; }
+.gate-agree input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--primary-color); }
+.gate-agree a { color: var(--primary-ink); font-weight: 500; }
+.gate-open { overflow: hidden; }
 .dlg-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .dlg-segment { display: flex; }
 .dlg-segment button { flex: 1; }

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Bunsen from './Bunsen';
 
 export type StickerName =
-  | 'questions' | 'rush' | 'notes' | 'cards' | 'chart' | 'partner' | 'planner' | 'wiki' | 'tutor' | 'team' | 'medal' | 'builder' | 'bookmark' | 'calendar' | 'key';
+  | 'questions' | 'rush' | 'notes' | 'cards' | 'chart' | 'partner' | 'planner' | 'wiki' | 'tutor' | 'team' | 'medal' | 'builder' | 'bookmark' | 'calendar' | 'key' | 'rules' | 'chat';
 
 const SET: Record<StickerName, { bg: string; line: string; art: ReactNode }> = {
   questions: {
@@ -14,6 +14,29 @@ const SET: Record<StickerName, { bg: string; line: string; art: ReactNode }> = {
         <circle cx="20" cy="24" r="5" fill="#d9dfff" /><circle cx="20" cy="37" r="5" fill="#5863f0" /><circle cx="20" cy="50" r="5" fill="#d9dfff" />
         <path d="M17.800 37.200l1.600 1.700 3-3.300" stroke="#fff" strokeWidth="1.900" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         <rect x="30" y="21.500" width="19" height="5" rx="2.500" fill="#e3e7ff" /><rect x="30" y="34.500" width="15" height="5" rx="2.500" fill="#aab6ff" /><rect x="30" y="47.500" width="18" height="5" rx="2.500" fill="#e3e7ff" />
+      </>
+    ),
+  },
+  rules: {
+    bg: '#fff0e2', line: '#fddfc1',
+    art: (
+      <>
+        <rect x="8" y="5" width="38" height="52" rx="8" fill="#fff" /><path d="M8 13A8 8 0 0 1 16 5H38A8 8 0 0 1 46 13V19H8Z" fill="#ff9d4d" />
+        <rect x="14" y="10" width="17" height="4.500" rx="2.250" fill="#ffd9b8" />
+        <circle cx="16" cy="28" r="3" fill="#ffb877" /><circle cx="16" cy="38" r="3" fill="#ffb877" /><circle cx="16" cy="48" r="3" fill="#ffb877" />
+        <rect x="22" y="26" width="17" height="4" rx="2" fill="#efe7df" /><rect x="22" y="36" width="13" height="4" rx="2" fill="#efe7df" /><rect x="22" y="46" width="10" height="4" rx="2" fill="#efe7df" />
+        <g transform="rotate(-38 46 44)"><rect x="27" y="37" width="37" height="14" rx="4" fill="#ffcf4a" /><path d="M33 37v6M39 37v4M45 37v6M51 37v4M57 37v6" stroke="#a86d06" strokeWidth="2.200" strokeLinecap="round" /></g>
+      </>
+    ),
+  },
+  chat: {
+    bg: '#e2f8f4', line: '#bfece4',
+    art: (
+      <>
+        <path d="M27 21H49A10 10 0 0 1 59 31V40A10 10 0 0 1 52 49.500V59L42 50H27A9 9 0 0 1 18 41V30A9 9 0 0 1 27 21Z" fill="#7fd8c8" />
+        <path d="M15 5H40A11 11 0 0 1 51 16V25A11 11 0 0 1 40 36H23L12 46V35.500A11 11 0 0 1 4 25V16A11 11 0 0 1 15 5Z" fill="#fff" />
+        <circle cx="17" cy="20.500" r="3.600" fill="#2bb39b" /><circle cx="27.500" cy="20.500" r="3.600" fill="#2bb39b" /><circle cx="38" cy="20.500" r="3.600" fill="#2bb39b" />
+        <circle cx="53" cy="14" r="7" fill="#ff6b5e" />
       </>
     ),
   },

@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import {
   Search, CornerDownLeft, LayoutDashboard, PenTool, BarChart3, Users, Globe, PlusSquare, BookOpen,
   Layers, FileText, Bookmark, Handshake, User, Settings, HelpCircle, Info, Mail, HeartHandshake, Moon,
-  FilePlus, CalendarCheck, Zap,
+  FilePlus, CalendarCheck, Zap, Scale, FileSearch, Copyright, ShieldCheck,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { EVENTS, hasQuestions } from '../lib/events';
 import { BLURBS } from '../data/guides';
+import { RULE_EVENTS } from '../lib/ruleEvents';
 
 interface Command {
   id: string;
@@ -40,10 +41,12 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       { id: 'p-rush', label: 'Question Rush', group: 'Pages', icon: Zap, run: go('/rush'), requiresAuth: true, keywords: 'timed fast stars' },
       { id: 'p-planner', label: 'Study planner', group: 'Pages', icon: CalendarCheck, run: go('/planner'), requiresAuth: true, keywords: 'calendar schedule countdown' },
       { id: 'p-analytics', label: 'Analytics', group: 'Pages', icon: BarChart3, run: go('/analytics'), requiresAuth: true, keywords: 'stats progress' },
-      { id: 'p-teams', label: 'Teams', group: 'Pages', icon: Users, run: go('/teams'), requiresAuth: true, keywords: 'roster club' },
+      { id: 'p-teams', label: 'Teams', group: 'Pages', icon: Users, run: go('/teams'), requiresAuth: true, keywords: 'roster club chat channels messages' },
       { id: 'p-community', label: 'Community tests', group: 'Pages', icon: Globe, run: go('/community'), requiresAuth: true },
       { id: 'p-create', label: 'Create a test', group: 'Pages', icon: PlusSquare, run: go('/create'), requiresAuth: true, keywords: 'editor import ai' },
-      { id: 'p-wiki', label: 'Event wiki', group: 'Pages', icon: BookOpen, run: go('/wiki'), keywords: 'guides rules notes' },
+      { id: 'p-wiki', label: 'Event wiki', group: 'Pages', icon: BookOpen, run: go('/wiki'), keywords: 'guides notes' },
+      { id: 'p-rules', label: '2027 rules', group: 'Pages', icon: Scale, run: go('/rules'), keywords: 'manual limits calculator goggles eye protection compare general' },
+      { id: 'p-manual', label: 'Your rules manual', group: 'Pages', icon: FileSearch, run: go('/rules/manual'), keywords: 'pdf search official reader' },
       { id: 'p-flash', label: 'Flashcards', group: 'Pages', icon: Layers, run: go('/flashcards'), requiresAuth: true, keywords: 'review memorize' },
       { id: 'p-cheat', label: 'Cheat sheets', group: 'Pages', icon: FileText, run: go('/cheatsheets'), requiresAuth: true, keywords: 'notes binder print' },
       { id: 'p-bookmarks', label: 'Bookmarks', group: 'Pages', icon: Bookmark, run: go('/bookmarks'), requiresAuth: true, keywords: 'saved' },
@@ -51,6 +54,10 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       { id: 'p-profile', label: 'Profile', group: 'Pages', icon: User, run: go('/profile'), requiresAuth: true },
       { id: 'p-settings', label: 'Settings', group: 'Pages', icon: Settings, run: go('/settings'), requiresAuth: true, keywords: 'theme color appearance' },
       { id: 'p-help', label: 'Help and FAQ', group: 'Pages', icon: HelpCircle, run: go('/help') },
+      { id: 'p-terms', label: 'Terms of Service', group: 'Pages', icon: FileText, run: go('/terms') },
+      { id: 'p-privacy', label: 'Privacy Policy', group: 'Pages', icon: ShieldCheck, run: go('/privacy') },
+      { id: 'p-guidelines', label: 'Community Guidelines', group: 'Pages', icon: HeartHandshake, run: go('/guidelines') },
+      { id: 'p-copyright', label: 'Copyright and takedowns', group: 'Pages', icon: Copyright, run: go('/copyright') },
       { id: 'p-about', label: 'About Sciolytics', group: 'Pages', icon: Info, run: go('/about') },
       { id: 'p-contact', label: 'Contact', group: 'Pages', icon: Mail, run: go('/contact') },
       { id: 'p-join', label: 'Join the team', group: 'Pages', icon: HeartHandshake, run: go('/join') },
@@ -91,13 +98,24 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       }] : []),
     ]);
 
+    const rules: Command[] = RULE_EVENTS.map(e => ({
+      id: `r-${e.slug}`,
+      label: `${e.name} rules`,
+      group: 'Study' as const,
+      icon: Scale,
+      color: e.color,
+      hint: 'Rules',
+      keywords: `2027 ${e.category} division ${e.divisions.join(' ')}`,
+      run: go(`/rules/${e.wikiId}`),
+    }));
+
     const actions: Command[] = [
       { id: 'a-dark', label: isDark ? 'Switch to light mode' : 'Switch to dark mode', group: 'Actions', icon: Moon, run: toggleDark, keywords: 'theme dark light' },
       { id: 'a-new', label: 'New custom test', group: 'Actions', icon: FilePlus, run: go('/create', { createNew: true }), requiresAuth: true },
       { id: 'a-partner', label: 'Start a partner session', group: 'Actions', icon: Handshake, run: go('/partner'), requiresAuth: true },
     ];
 
-    return [...actions, ...pages, ...practice, ...study].filter(c => currentUser || !c.requiresAuth);
+    return [...actions, ...pages, ...practice, ...study, ...rules].filter(c => currentUser || !c.requiresAuth);
   }, [navigate, currentUser, toggleDark, isDark]);
 
   const results = useMemo(() => {

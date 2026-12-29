@@ -46,6 +46,7 @@
 }
 
 /* a pill, so the legal line stays readable over any background */
+.shell-note a { margin-left: 2px; color: inherit; text-underline-offset: 2px; }
 .shell-note { width: fit-content; margin: 0 auto 20px; padding: 4px 12px; border-radius: 99px; background: color-mix(in srgb, var(--canvas) 78%, transparent); font-size: 12px; color: var(--text-tertiary); text-align: center; }
 
 .side {
@@ -298,7 +299,7 @@
 .page-loader { min-height: 56vh; display: grid; place-items: center; }
 
 @media print {
-  .side, .pn, .pf, .shell-note { display: none !important; }
+  .side, .pn, .pf, .shell-note, .skip-link { display: none !important; }
   .shell-body { margin-left: 0; }
   .main-content { padding: 0; max-width: none; }
 }

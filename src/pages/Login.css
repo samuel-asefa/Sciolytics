@@ -10,6 +10,7 @@
 .login-google:not(:disabled):hover { background: var(--bg-gray); border-color: var(--border-strong); }
 .login-google:disabled { opacity: 0.6; }
 .login-form .login-error { margin-top: 12px; font-size: 14px; color: var(--danger-ink); }
+.login-form .login-terms { margin-top: 14px; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); } .login-terms a { color: var(--text-primary); font-weight: 500; }
 .login-form ul { list-style: none; margin-top: 30px; padding-top: 24px; border-top: 2px solid var(--border-color); display: flex; flex-direction: column; gap: 11px; font-size: 14px; color: var(--text-secondary); }
 .login-form li { display: flex; align-items: center; gap: 10px; }
 .login-form li svg { color: var(--success); flex-shrink: 0; }

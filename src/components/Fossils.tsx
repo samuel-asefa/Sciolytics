@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 
 const f = (n: number) => n.toFixed(1);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -125,6 +126,15 @@ const FINDS: { id: string; name: string; age: string; art: ReactNode }[] = [
   { id: 'trilobite', name: 'Elrathia, a trilobite', age: 'Cambrian, 505 million years old', art: Trilobite },
 ];
 
+/** Slides a name tag sideways when its fossil is too close to the edge of the screen. */
+const keepOnScreen = ({ currentTarget }: { currentTarget: HTMLElement }) => {
+  const tag = currentTarget.querySelector<HTMLElement>('.fossil-tag');
+  if (!tag) return;
+  tag.style.marginLeft = '0px';
+  const { left, right } = tag.getBoundingClientRect(), edge = 12;
+  tag.style.marginLeft = `${Math.max(edge - left, 0) || Math.min(document.documentElement.clientWidth - edge - right, 0)}px`;
+};
+
 /** The bottom of the footer: five specimens to dig up, youngest nearest the surface. */
 export default function Fossils() {
   const [found, setFound] = useState<string[]>([]);
@@ -132,12 +142,15 @@ export default function Fossils() {
   return (
     <div className="pf-dig">
       {FINDS.map(s => (
-        <button key={s.id} type="button" className={`fossil fossil-${s.id}${found.includes(s.id) ? ' is-found' : ''}`} onClick={() => dig(s.id)} aria-label={`${s.name}. ${s.age}`}>
+        <button key={s.id} type="button" className={`fossil fossil-${s.id}${found.includes(s.id) ? ' is-found' : ''}`} onClick={() => dig(s.id)} onPointerEnter={keepOnScreen} onFocus={keepOnScreen} aria-label={`${s.name}. ${s.age}`}>
           <span className="fossil-art">{s.art}</span>
           <span className="fossil-tag"><b>{s.name}</b>{s.age}</span>
         </button>
       ))}
-      <p className="pf-found" role="status">{found.length === 0 ? '' : found.length < FINDS.length ? `${found.length} of ${FINDS.length} dug up` : 'That’s the whole collection. Good eye.'}</p>
+      <p className="pf-found">
+        <span role="status">{found.length === 0 ? 'Pick one to dig it up' : `${found.length} of ${FINDS.length} dug up`}</span>
+        {found.length === FINDS.length && <>. <Link to="/wiki/rocks-and-minerals">Read the Rocks and Minerals guide</Link></>}
+      </p>
     </div>
   );
 }

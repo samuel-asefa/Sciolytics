@@ -25,10 +25,11 @@
 <table>
   <tr><td nowrap><b>26,500+ questions</b></td><td>Easy, medium and hard, in multiple choice and free response, for every event of the 2027 season</td></tr>
   <tr><td nowrap><b>33 event guides</b></td><td>Illustrated, with worked examples, and open to read without an account</td></tr>
+  <tr><td nowrap><b>2027 rules</b></td><td>Every event’s rules in plain language, with 3D models of the build events you can turn and take apart</td></tr>
   <tr><td nowrap><b>1,850+ flashcards</b></td><td>Key terms on a spaced repetition schedule, plus a card for every question</td></tr>
   <tr><td nowrap><b>AI feedback</b></td><td>Written answers are compared with the answer key, and you can ask why you missed something</td></tr>
   <tr><td nowrap><b>Partner tests</b></td><td>Take one test together on a shared answer sheet, live</td></tr>
-  <tr><td nowrap><b>Team tools</b></td><td>Rosters, assignments, a calendar and announcements in one place</td></tr>
+  <tr><td nowrap><b>Team chat</b></td><td>Channels for each event, threads, polls and mentions, next to rosters, assignments and a calendar</td></tr>
 </table>
 
 ## See a question, then ask why
@@ -66,14 +67,27 @@ Highlight a passage, add a note, or turn a guide into a cheat sheet.
 - **Cheat sheets** with a live 8.5×11 preview, 1–4 columns, guide import, and a meter that shows whether it fits.
 - **Analytics** that point to your weakest subtopics.
 
+### Rules
+- **Rule sheets** for every event in Division B and C, plus the general rules: 1,004 rules in our own words, each with its number and page in the official manual.
+- **Packing checklists**, a table that compares every event, and a filter for what is new in 2027.
+- **3D models** of 10 events that you can turn, take apart and resize.
+- **Your own manual**: open your copy of the official PDF and search it. The file never leaves your browser.
+
 ### Together
 - **Partner mode**: share a 6-character code and answer one test on the same live sheet.
 - **Teams**: join codes, rosters that flag conflicts, assignments with due dates, roles and a shared calendar.
+- **Team chat**: channels, threads, reactions, polls, pinned messages, search and mentions. Share a test, guide or rule sheet into any channel. Every message can be reported.
 - **Test builder**: write questions by hand or import them from your notes with AI, then share the test with the community.
 
 ### Make it yours
 - 9 accent colors, 6 brightness modes and 9 backgrounds. It follows your device’s light or dark setting on the first visit.
 - `⌘K` or `Ctrl+K` jumps to any page, event, guide or deck.
+
+---
+
+## Privacy
+
+No ads and no trackers. Download everything or delete your account from your profile. Accounts are for people 13 and older, and the guides and rules are open without one. Read the [privacy policy](https://sciolytics.vercel.app/privacy), [terms](https://sciolytics.vercel.app/terms) and [community guidelines](https://sciolytics.vercel.app/guidelines).
 
 ---
 
@@ -94,6 +108,7 @@ Highlight a passage, add a note, or turn a guide into a cheat sheet.
 | Build | Vite 6 (route-level `lazy()` + vendor chunks) |
 | Styling | Vanilla CSS with design tokens (`src/index.css`), per-page CSS |
 | Icons / charts | lucide-react, Recharts |
+| 3D / PDF | three.js for the rule models, PDF.js for reading your own manual |
 | Auth / DB | Firebase Authentication (Google), Cloud Firestore |
 | AI | Gemini via **Firebase AI Logic** (`firebase/ai`); no API key in the client |
 | Fonts | DM Sans, Inter, Noto Serif, Geist Mono |
@@ -107,6 +122,7 @@ npm run build      # type-check + production build to dist/
 npm run lint
 npm run questions  # rebuild and check the question bank
 npm run guides     # check every guide and flashcard deck
+npm run rules      # check every rule sheet
 ```
 
 Requires Node 18+.
@@ -129,7 +145,7 @@ Then in the Firebase console:
 1. **Authentication** → enable the Google provider and add your domains (e.g. `localhost`, `sciolytics.vercel.app`) to authorized domains.
 2. **Firestore** → create a database.
 3. **AI Logic** → enable the Gemini Developer API (used for FRQ grading, AI import, AI question editing and the tutor).
-4. **Deploy the security rules** (required for community ratings and partner mode):
+4. **Deploy the security rules** (required for community ratings, partner mode and team chat):
 
 ```bash
 firebase deploy --only firestore:rules
@@ -142,7 +158,7 @@ src/
 ├── components/        Layout (nav, drawer, footer), CommandPalette, TestRunner, Logo, Toast, loaders
 ├── contexts/          Auth, Theme, UserData providers
 ├── data/              bank/ (one question file per event, built), questionBank.ts (past tournament
-│                      questions), guides/ (event guides and flashcards)
+│                      questions), guides/ (event guides and flashcards), rules/ (rule sheets)
 ├── lib/               events.ts (event metadata/icons/colors), sheetMarkup.tsx, testMeta.ts
 ├── pages/             one file (+ optional .css) per route
 ├── services/          firestoreService, studyService (flashcards, cheat sheets, wiki notes),
@@ -173,7 +189,11 @@ src/
 | `customTests/{id}` | title, questions, isPublic, event, division, folder |
 | `customTests/{id}/ratings/{uid}` | `{ stars: 1–5 }` |
 | `partnerSessions/{CODE}` | questionIds, participants, shared answers, flags, results |
-| `teams/**` | teams, subteams, stream, assignments, events, roles |
+| `users/{uid}/partner/{CODE}` | your partner sessions, so they can be deleted with your account |
+| `teams/{id}` | teams, subteams, assignments, events, roles |
+| `teams/{id}/stream/*` | messages in #general |
+| `teams/{id}/channels/{channelId}/messages/*` | messages in every other channel |
+| `teams/{id}/reports/*` | reported messages, for people who moderate |
 | `officialQuestions/*` | admin-approved community questions |
 
 ### Design system

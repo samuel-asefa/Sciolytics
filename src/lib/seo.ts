@@ -6,6 +6,8 @@
 import { EVENTS } from './events';
 import { BLURBS } from '../data/guides/blurbs';
 import { GUIDE_COUNTS } from '../data/guides/counts';
+import { RULE_EVENTS } from './ruleEvents';
+import { RULE_FACTS } from '../data/rules/facts';
 
 export const SITE_URL = 'https://sciolytics.vercel.app';
 
@@ -30,6 +32,14 @@ const guides: PageMeta[] = EVENTS.filter(e => e.wikiId).map(e => ({
   heading: `${e.name}: Science Olympiad 2027 guide`,
 }));
 
+const models = RULE_EVENTS.filter(e => RULE_FACTS[e.wikiId].model).length;
+const rules: PageMeta[] = RULE_EVENTS.map(e => ({
+  path: `/rules/${e.wikiId}`,
+  title: `${e.name} rules 2027, explained | Sciolytics`,
+  description: `${RULE_FACTS[e.wikiId].sum} The 2027 Science Olympiad rules in plain words with rule numbers${RULE_FACTS[e.wikiId].model ? ' and a 3D model' : ''}, ${e.divisions.length > 1 ? 'Divisions B and C' : `Division ${e.divisions[0]}`}.`,
+  heading: `${e.name} rules 2027, explained`,
+}));
+
 export const PUBLIC_PAGES: PageMeta[] = [
   HOME,
   {
@@ -39,6 +49,13 @@ export const PUBLIC_PAGES: PageMeta[] = [
     heading: 'Science Olympiad 2027 event guides',
   },
   ...guides,
+  {
+    path: '/rules',
+    title: 'Science Olympiad 2027 rules, explained | Sciolytics',
+    description: `The 2027 rules for ${rules.length} events in plain words, Division B and C, with rule numbers, checklists and ${models} 3D models. Search them all at once.`,
+    heading: 'Science Olympiad 2027 rules, explained',
+  },
+  ...rules,
   {
     path: '/help',
     title: 'Help and FAQ | Sciolytics',
@@ -62,6 +79,30 @@ export const PUBLIC_PAGES: PageMeta[] = [
     title: 'Join us | Sciolytics',
     description: 'Help build Sciolytics: write questions, improve event guides, design or code.',
     heading: 'Join Sciolytics',
+  },
+  {
+    path: '/terms',
+    title: 'Terms of Service | Sciolytics',
+    description: 'The agreement for using Sciolytics: accounts, what you write, teams, study material and AI feedback, in plain language.',
+    heading: 'Terms of Service',
+  },
+  {
+    path: '/privacy',
+    title: 'Privacy Policy | Sciolytics',
+    description: 'What Sciolytics keeps about you, who can see it, and how to download or delete it. No ads, no trackers, nothing sold.',
+    heading: 'Privacy Policy',
+  },
+  {
+    path: '/guidelines',
+    title: 'Community Guidelines | Sciolytics',
+    description: 'How to treat people in Sciolytics team chat and public tests, and how to report a problem.',
+    heading: 'Community Guidelines',
+  },
+  {
+    path: '/copyright',
+    title: 'Copyright and Takedowns | Sciolytics',
+    description: 'Where Sciolytics material comes from, and how to ask for something of yours to be removed.',
+    heading: 'Copyright and Takedowns',
   },
 ];
 

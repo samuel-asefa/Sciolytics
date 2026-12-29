@@ -1,7 +1,7 @@
 {
   "name": "sciolytics-react-app",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,21 +9,25 @@
     "lint": "eslint .",
     "questions": "node --experimental-strip-types --no-warnings scripts/build-questions.mjs",
     "guides": "node --experimental-strip-types --no-warnings scripts/check-guides.mjs",
+    "rules": "node --experimental-strip-types --no-warnings scripts/check-rules.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
     "firebase": "^12.6.0",
     "lucide-react": "^0.556.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.10.1",
     "recharts": "^3.5.1",
+    "three": "^0.188.0",
     "uuid": "^14.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.188.0",
     "@types/uuid": "^10.0.0",
     "@vitejs/plugin-react": "^4.4.1",
     "eslint": "^9.25.0",

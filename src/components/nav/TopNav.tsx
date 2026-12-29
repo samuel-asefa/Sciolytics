@@ -7,7 +7,8 @@ import Logo from '../Logo';
 import Sticker from '../Sticker';
 import GoalFlask from './GoalFlask';
 import LiquidTube from './LiquidTube';
-import { AccountMenu, Avatar, NotifMenu } from './menus';
+import { AccountMenu, Avatar, ChatBadge, NotifMenu } from './menus';
+import { useChatFeed } from '../../contexts/ChatContext';
 import { TABS, tabOf } from './links';
 import { useHoverMenu } from './useHoverMenu';
 import { useScrolled } from './useScrolled';
@@ -30,7 +31,8 @@ export default function TopNav({ focus, notifications, menu, setMenu, onSearch }
   const { open, lean, area, toggle, close } = useHoverMenu(pathname);
   const active = tabOf(pathname);
   const scrolled = useScrolled();
-  const unread = notifications.filter(n => !n.read).length;
+  const { mentions } = useChatFeed();
+  const unread = notifications.filter(n => !n.read).length + mentions;
 
   return (
     <header className={`top${focus ? ' is-focus' : ''}${scrolled ? ' is-scrolled' : ''}`}>
@@ -43,13 +45,13 @@ export default function TopNav({ focus, notifications, menu, setMenu, onSearch }
               <NavLink key={t.id} to={t.to} data-tab={t.id} className={`tube-tab${active === t.id ? ' is-active' : ''}`} {...area(t.id, false)}>{t.label}</NavLink>
             ) : (
               <div key={t.id} className="tube-drop" {...area(t.id)}>
-                <button data-tab={t.id} className={`tube-tab${active === t.id ? ' is-active' : ''}`} aria-expanded={open === t.id} onClick={toggle(t.id)}>{t.label}<ChevronDown size={14} /></button>
+                <button data-tab={t.id} className={`tube-tab${active === t.id ? ' is-active' : ''}`} aria-expanded={open === t.id} onClick={toggle(t.id)}>{t.label}{t.id === 'team' && <ChatBadge dot />}<ChevronDown size={14} /></button>
                 {open === t.id && (
                   <div className="tube-panel">
                     {t.items!.map(i => (
                       <NavLink key={i.to} to={i.to} onClick={close} className={({ isActive }) => `pn-item${isActive ? ' is-here' : ''}`}>
                         <Sticker name={i.sticker} size={46} />
-                        <span><span className="pn-item-title">{i.label}{i.isNew && <span className="ui-new">New</span>}</span><span className="pn-item-text">{i.text}</span></span>
+                        <span><span className="pn-item-title">{i.label}{i.isNew && <span className="ui-new">New</span>}{i.to === '/teams' && <ChatBadge />}</span><span className="pn-item-text">{i.text}</span></span>
                       </NavLink>
                     ))}
                   </div>

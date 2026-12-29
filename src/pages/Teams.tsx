@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   Calendar, Settings, Users, UserPlus, Download, LogOut, Trash2,
-  ChevronRight, Pencil, Send, Plus, Pin, Edit2, X, Check, MoreHorizontal,
+  ChevronRight, Pencil, Plus, RefreshCw, UserMinus, X,
   Shield, Tag, Image, Copy, Crown, MessageSquare, ClipboardList, AlertTriangle, LayoutGrid, FileText,
 } from 'lucide-react';
 import { useToast } from '../components/Toast';
@@ -11,31 +11,29 @@ import './Teams.css';
 import { useAuth } from '../contexts/AuthContext';
 import {
   firestoreService,
-  type Team, type Subteam, type StreamMessage, type TeamAssignment,
+  type Team, type Subteam, type TeamAssignment,
   type TeamRole, type EventCategory, type CustomTest
 } from '../services/firestoreService';
 import { PageHead } from '../components/PageHead';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import Bunsen from '../components/Bunsen';
+import TeamChat from '../components/chat/TeamChat';
+import { initials } from '../components/chat/view';
+import { useChatFeed } from '../contexts/ChatContext';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function formatTime(ts: unknown): string {
-  if (!ts) return '';
-  const t = ts as { toDate?: () => Date };
-  const d: Date = typeof t.toDate === 'function' ? t.toDate() : new Date(ts as string | number);
-  return d.toLocaleString('default', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-}
-
 const BANNER_PRESETS = ['#23506f', '#1f6f78', '#2f6b45', '#7a5a14', '#9a4a1c', '#a53c50', '#8d3468', '#5b3ca8', '#31406b'];
 
 const EMOJIS = ['🧪','🔬','⚗️','🧬','🦠','⚡','🔭','🌿','🏗️','🧲','📐','🌊','🔥','💡','🏆'];
 const CAT_COLORS = ['#1f6feb','#06b6d4','#10b981','#f59e0b','#ef4444','#ec4899','#6366f1'];
 
-function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
-}
-
 const ROLE_COLORS = ['#2563eb','#16a34a','#9333ea','#dc2626','#ea580c','#db2777','#0891b2'];
+
+const TAB_IDS = ['chat', 'roster', 'assignments', 'people', 'settings'];
+const PERMISSION_LABELS: Record<string, string> = {
+  manageRoster: 'Manage roster', manageEvents: 'Manage events', manageAssignments: 'Manage assignments',
+  manageStream: 'Manage chat', manageMembers: 'Manage members', manageSettings: 'Manage settings',
+};
 
 const DEFAULT_PERMISSIONS = {
   manageRoster: false, manageEvents: false, manageAssignments: false,
@@ -57,14 +55,12 @@ export default function Teams() {
   const [subteams, setSubteams] = useState<Subteam[]>([]);
   const [activeSubteam, setActiveSubteam] = useState<Subteam | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('roster');
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('tab') === 'stream' ? 'chat' : params.get('tab');
+  const activeTab = asked && TAB_IDS.includes(asked) ? asked : 'chat';
+  const chat = useChatFeed();
 
   const [teamMembers, setTeamMembers] = useState<Record<string, string[]>>({});
-  const [streamMessages, setStreamMessages] = useState<StreamMessage[]>([]);
-  const [newStreamMsg, setNewStreamMsg] = useState('');
-  const [editingMsgId, setEditingMsgId] = useState<string | null>(null);
-  const [editMsgContent, setEditMsgContent] = useState('');
-  const [openMsgMenu, setOpenMsgMenu] = useState<string | null>(null);
 
   const [assignments, setAssignments] = useState<TeamAssignment[]>([]);
   const [showAssignmentModal, setShowAssignmentModal] = useState(false);
@@ -104,7 +100,21 @@ export default function Teams() {
   const [editCatEvents, setEditCatEvents] = useState<string[]>([]);
   const [newEventInput, setNewEventInput] = useState('');
 
-  const menuRef = useRef<HTMLDivElement>(null);
+  /** The page's address holds the team, tab and channel, so links and the back button work. */
+  const go = useCallback((next: { team?: string | null; tab?: string; channel?: string | null; message?: string | null }, replace = false) => {
+    setParams(old => {
+      const p = new URLSearchParams(old);
+      p.delete('message');
+      if ('team' in next) p.delete('channel');
+      if (next.tab && next.tab !== 'chat') p.delete('channel');
+      for (const [k, v] of Object.entries(next)) if (v) p.set(k, v); else p.delete(k);
+      return p;
+    }, { replace });
+  }, [setParams]);
+  const setActiveTab = (tab: string) => go({ tab });
+  const openTeam = (t: Team | null) => { setActiveTeam(t); go({ team: t?.id ?? null }); };
+
+  const openChannel = useCallback((channel: string | null, message?: string) => go({ tab: 'chat', channel, message }), [go]);
 
   // ── Auth helpers ──
   const isAdmin = (team: Team) =>
@@ -140,16 +150,37 @@ export default function Teams() {
     loadSubteams(activeTeam.id);
     loadRoles(activeTeam.id);
     loadEventCategories(activeTeam.id);
-    if (activeTab === 'stream') loadStream(activeTeam.id);
     if (activeTab === 'assignments') loadAssignments(activeTeam.id);
-    if (activeTab === 'people') loadNames(activeTeam);
-  }, [activeTeam]);
+  }, [activeTeam?.id]);
+
+  // Who is on the team, live: someone joining shows up in chat and People straight away
+  const live = chat.teams.find(t => t.id === activeTeam?.id);
+  useEffect(() => {
+    if (!live) return;
+    setActiveTeam(t => (t && t.id === live.id ? { ...t, ...live } : t));
+    setTeams(ts => ts.map(t => (t.id === live.id ? { ...t, ...live } : t)));
+  }, [live]);
+  useEffect(() => { if (activeTeam) return firestoreService.watchMemberNames(activeTeam, setNames); }, [activeTeam?.id]);
+
+  // A link, the back button or the team menu picked another team
+  const wanted = params.get('team');
+  const shownTeam = useRef<string | null>(null);
+  // On a phone the tabs scroll sideways, so keep the open one in view
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const on = tabs.current?.querySelector<HTMLElement>('.is-active');
+    if (on) tabs.current!.scrollLeft = on.offsetLeft - tabs.current!.offsetLeft - (tabs.current!.clientWidth - on.offsetWidth) / 2;
+  }, [activeTab, activeTeam?.id]);
+  useEffect(() => {
+    if (!wanted || wanted === shownTeam.current) return;
+    shownTeam.current = wanted;
+    const t = teams.find(x => x.id === wanted) ?? chat.teams.find(x => x.id === wanted);
+    if (t) setActiveTeam(t);
+  }, [wanted, teams, chat.teams]);
 
   useEffect(() => {
     if (!activeTeam) return;
-    if (activeTab === 'stream') loadStream(activeTeam.id);
     if (activeTab === 'assignments') loadAssignments(activeTeam.id);
-    if (activeTab === 'people') loadNames(activeTeam);
     if (activeTab === 'roster') loadEventCategories(activeTeam.id);
   }, [activeTab]);
 
@@ -157,22 +188,14 @@ export default function Teams() {
     if (activeSubteam) setTeamMembers(activeSubteam.roster || {});
   }, [activeSubteam]);
 
-  // close message menu on outside click
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpenMsgMenu(null);
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
   // ── Loaders ──
   const loadTeams = async () => {
     setLoading(true);
     try {
       const ts = await firestoreService.getUserTeams(uid);
       setTeams(ts);
-      if (ts.length > 0 && !activeTeam) setActiveTeam(ts[0]);
+      const linked = ts.find(t => t.id === params.get('team'));
+      if (ts.length > 0 && !activeTeam) setActiveTeam(linked ?? ts[0]);
       else if (ts.length === 0) setActiveTeam(null);
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
@@ -186,18 +209,8 @@ export default function Teams() {
     } catch (err) { console.error(err); }
   };
 
-  const loadStream = async (teamId: string) => {
-    try { setStreamMessages(await firestoreService.getStreamMessages(teamId)); }
-    catch (err) { console.error(err); }
-  };
-
   const loadAssignments = async (teamId: string) => {
     try { setAssignments(await firestoreService.getAssignments(teamId)); }
-    catch (err) { console.error(err); }
-  };
-
-  const loadNames = async (team: Team) => {
-    try { setNames(await firestoreService.getMemberNames(team)); }
     catch (err) { console.error(err); }
   };
 
@@ -218,7 +231,7 @@ export default function Teams() {
       const t = await firestoreService.createTeam(uid, createNameInput, createDivisionInput);
       setCreateNameInput('');
       await loadTeams();
-      setActiveTeam(t);
+      openTeam(t);
     } catch { toast('Failed to create team', 'error'); }
   };
 
@@ -226,18 +239,22 @@ export default function Teams() {
     if (!joinCodeInput) return;
     try {
       const t = await firestoreService.joinTeam(uid, joinCodeInput);
-      if (t) { setJoinCodeInput(''); await loadTeams(); setActiveTeam(t); toast(`Joined ${t.name}`); }
+      if (t) { setJoinCodeInput(''); await loadTeams(); openTeam(t); toast(`Joined ${t.name}`); }
       else toast('Invalid join code', 'error');
     } catch { toast('Failed to join team', 'error'); }
   };
 
   const handleLeaveTeam = async () => {
     if (!activeTeam) return;
-    if (!window.confirm(activeTeam.ownerId === uid ? 'Delete this team permanently?' : 'Leave this team?')) return;
-    if (activeTeam.ownerId === uid) await firestoreService.deleteTeam(activeTeam.id);
-    else await firestoreService.leaveTeam(uid, activeTeam.id);
-    setActiveTeam(null);
-    loadTeams();
+    const owner = activeTeam.ownerId === uid;
+    if (!window.confirm(owner ? `Delete ${activeTeam.name}? Its chat, rosters, assignments and calendar are erased for everyone. This can’t be undone.` : 'Leave this team?')) return;
+    try {
+      if (owner) await firestoreService.deleteTeam(activeTeam.id);
+      else await firestoreService.leaveTeam(uid, activeTeam.id);
+      openTeam(null);
+      loadTeams();
+      toast(owner ? 'Team deleted' : 'You left the team');
+    } catch (err) { console.error(err); toast(owner ? 'Could not delete the team' : 'Could not leave the team', 'error'); }
   };
 
   const updateMember = async (eventName: string, idx: number, value: string) => {
@@ -271,32 +288,31 @@ export default function Teams() {
     } catch { toast('Could not save subteam', 'error'); }
   };
 
-  const handleSendStreamMessage = async () => {
-    if (!activeTeam || !newStreamMsg.trim()) return;
-    const authorName = names[uid] || currentUser?.displayName || 'Teammate';
-    await firestoreService.addStreamMessage(activeTeam.id, uid, authorName, newStreamMsg.trim());
-    setNewStreamMsg('');
-    loadStream(activeTeam.id);
+  const handleRemoveMember = async (memberId: string, name: string) => {
+    if (!activeTeam || !window.confirm(`Remove ${name} from ${activeTeam.name}? They lose access right away. The join code changes too, so they can’t come back with the old one.`)) return;
+    try {
+      const joinCode = await firestoreService.removeMember(activeTeam, memberId);
+      setActiveTeam(t => (t ? { ...t, joinCode, members: t.members.filter(m => m !== memberId) } : t));
+      toast(`Removed ${name}. Your new join code is ${joinCode}.`);
+    } catch (err) { console.error(err); toast('Could not remove them', 'error'); }
   };
 
-  const handleEditMsg = async (msg: StreamMessage) => {
-    if (!activeTeam || !msg.id) return;
-    await firestoreService.editStreamMessage(activeTeam.id, msg.id, editMsgContent);
-    setEditingMsgId(null);
-    loadStream(activeTeam.id);
+  const handleMakeOwner = async (memberId: string, name: string) => {
+    if (!activeTeam || !window.confirm(`Make ${name} the owner of ${activeTeam.name}? Only they can undo this. You’ll stay on the team as a member.`)) return;
+    try {
+      await firestoreService.giveOwnership(activeTeam.id, memberId);
+      setActiveTeam(t => (t ? { ...t, ownerId: memberId } : t));
+      toast(`${name} owns the team now`);
+    } catch (err) { console.error(err); toast('Could not change the owner', 'error'); }
   };
 
-  const handleDeleteMsg = async (msg: StreamMessage) => {
-    if (!activeTeam || !msg.id) return;
-    if (!window.confirm('Delete this message?')) return;
-    await firestoreService.deleteStreamMessage(activeTeam.id, msg.id);
-    loadStream(activeTeam.id);
-  };
-
-  const handlePinMsg = async (msg: StreamMessage) => {
-    if (!activeTeam || !msg.id) return;
-    await firestoreService.pinStreamMessage(activeTeam.id, msg.id, !msg.pinnedAt);
-    loadStream(activeTeam.id);
+  const handleNewCode = async () => {
+    if (!activeTeam || !window.confirm('Make a new join code? The old one stops working.')) return;
+    try {
+      const joinCode = await firestoreService.changeJoinCode(activeTeam);
+      setActiveTeam(t => (t ? { ...t, joinCode } : t));
+      toast(`Your new join code is ${joinCode}`);
+    } catch (err) { console.error(err); toast('Could not change the code', 'error'); }
   };
 
   const handleAddAssignment = async () => {
@@ -373,16 +389,15 @@ export default function Teams() {
     return roles.find(r => r.id === roleId) || null;
   };
 
-  const pinnedMessages = streamMessages.filter(m => m.pinnedAt);
-  const unpinnedMessages = streamMessages.filter(m => !m.pinnedAt);
-
   if (loading) return <PageLoadingScreen loading label="Loading your teams" />;
 
   const myName = names[uid] || currentUser?.displayName || 'You';
   const canAdmin = !!activeTeam && isAdmin(activeTeam);
+  const unread = activeTeam ? Object.values(chat.unread(activeTeam.id)).reduce((n, u) => n + (u.count || 1), 0) : 0;
+  const inChat = !!activeTeam && activeTab === 'chat';
   const TABS: { id: string; label: string; icon: React.ReactNode; count?: number }[] = [
+    { id: 'chat', label: 'Chat', icon: <MessageSquare size={16} />, count: unread || undefined },
     { id: 'roster', label: 'Roster', icon: <LayoutGrid size={16} /> },
-    { id: 'stream', label: 'Stream', icon: <MessageSquare size={16} />, count: streamMessages.length || undefined },
     { id: 'assignments', label: 'Assignments', icon: <ClipboardList size={16} />, count: assignments.length || undefined },
     { id: 'people', label: 'People', icon: <Users size={16} />, count: activeTeam?.members?.length },
     { id: 'settings', label: 'Settings', icon: <Settings size={16} /> },
@@ -397,11 +412,11 @@ export default function Teams() {
 
   // ─── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="ui-page">
-      <PageHead icon={Users} title="Teams">Rosters, assignments, a team stream and a shared calendar.</PageHead>
-      <div className="tm">
+    <div className={`ui-page${inChat ? ' is-chat' : ''}`}>
+      {inChat ? <h1 className="sr-only">{activeTeam.name} chat</h1> : <PageHead icon={Users} title="Teams">Chat, rosters, assignments and a shared calendar.</PageHead>}
+      <div className={`tm${inChat ? ' is-chat' : ''}`}>
       {/* ── Sidebar ── */}
-      <aside className="tm-side ui-card">
+      {!inChat && <aside className="tm-side ui-card">
         <h2 className="tm-side-title">Your teams</h2>
         {teams.length > 0 && (
           <div className="tm-team-list">
@@ -409,7 +424,7 @@ export default function Teams() {
               <button
                 key={team.id}
                 className={`tm-team${activeTeam?.id === team.id ? ' is-active' : ''}`}
-                onClick={() => setActiveTeam(team)}
+                onClick={() => openTeam(team)}
               >
                 <span className="tm-team-badge" style={{ background: team.bannerColor || 'var(--deep)' }}>{initials(team.name)}</span>
                 <span className="tm-team-text">
@@ -421,7 +436,7 @@ export default function Teams() {
           </div>
         )}
 
-        <button className={`tm-team tm-team-new${!activeTeam ? ' is-active' : ''}`} onClick={() => setActiveTeam(null)}>
+        <button className={`tm-team tm-team-new${!activeTeam ? ' is-active' : ''}`} onClick={() => openTeam(null)}>
           <span className="tm-team-badge is-ghost"><Plus size={16} /></span>
           <span className="tm-team-text"><span className="tm-team-name">Join or create</span></span>
         </button>
@@ -436,7 +451,7 @@ export default function Teams() {
             </button>
           )}
         </div>
-      </aside>
+      </aside>}
 
       {/* ── Main ── */}
       <section className="tm-main">
@@ -471,7 +486,7 @@ export default function Teams() {
         ) : (
           <>
             {/* ── Header ── */}
-            <header className="tm-hero" style={{ background: activeTeam.bannerColor || 'var(--deep)' }}>
+            {!inChat && <header className="tm-hero" style={{ background: activeTeam.bannerColor || 'var(--deep)' }}>
               <div className="tm-hero-text">
                 <div className="tm-hero-chips">
                   <span className="tm-hero-chip">Division {activeTeam.division}</span>
@@ -491,10 +506,10 @@ export default function Teams() {
                   {activeTeam.ownerId === uid ? <Trash2 size={18} /> : <LogOut size={18} />}
                 </button>
               </div>
-            </header>
+            </header>}
 
             {/* ── Tabs ── */}
-            <nav className="tm-tabs" role="tablist">
+            <nav ref={tabs} className="tm-tabs" role="tablist">
               {TABS.map(t => (
                 <button key={t.id} role="tab" aria-selected={activeTab === t.id} className={`tm-tab${activeTab === t.id ? ' is-active' : ''}`} onClick={() => setActiveTab(t.id)}>
                   {t.icon} {t.label}
@@ -574,50 +589,10 @@ export default function Teams() {
               </div>
             )}
 
-            {/* ═══════════ STREAM ═══════════ */}
-            {activeTab === 'stream' && (
-              <div className="tm-panel tm-narrow">
-                <form className="ui-card tm-composer" onSubmit={e => { e.preventDefault(); handleSendStreamMessage(); }}>
-                  <span className="tm-avatar">{initials(myName)}</span>
-                  <input className="ui-input" placeholder="Post to the team" value={newStreamMsg} onChange={e => setNewStreamMsg(e.target.value)} aria-label="New message" />
-                  <button className="ui-btn ui-btn-ink" disabled={!newStreamMsg.trim()}><Send size={16} /> Post</button>
-                </form>
-
-                {pinnedMessages.length > 0 && (
-                  <div className="tm-pinned">
-                    <span className="tm-section-label"><Pin size={16} /> Pinned</span>
-                    {pinnedMessages.map(msg => (
-                      <StreamMsgCard key={msg.id} msg={msg} uid={uid} isAdmin={canAdmin}
-                        editingMsgId={editingMsgId} editMsgContent={editMsgContent}
-                        openMsgMenu={openMsgMenu} menuRef={menuRef}
-                        setEditingMsgId={setEditingMsgId} setEditMsgContent={setEditMsgContent}
-                        setOpenMsgMenu={setOpenMsgMenu}
-                        onEdit={handleEditMsg} onDelete={handleDeleteMsg} onPin={handlePinMsg}
-                        pinned />
-                    ))}
-                  </div>
-                )}
-
-                {unpinnedMessages.length === 0 && pinnedMessages.length === 0 ? (
-                  <div className="ui-card ui-empty">
-                    <Bunsen size={84} mood="sleep" />
-                    <h3>No messages yet</h3>
-                    <p>Post practice times, reminders or shout-outs. Share custom tests here from the Create page.</p>
-                  </div>
-                ) : (
-                  <div className="tm-list">
-                    {unpinnedMessages.map(msg => (
-                      <StreamMsgCard key={msg.id} msg={msg} uid={uid} isAdmin={canAdmin}
-                        editingMsgId={editingMsgId} editMsgContent={editMsgContent}
-                        openMsgMenu={openMsgMenu} menuRef={menuRef}
-                        setEditingMsgId={setEditingMsgId} setEditMsgContent={setEditMsgContent}
-                        setOpenMsgMenu={setOpenMsgMenu}
-                        onEdit={handleEditMsg} onDelete={handleDeleteMsg} onPin={handlePinMsg}
-                        pinned={false} />
-                    ))}
-                  </div>
-                )}
-              </div>
+            {/* ═══════════ CHAT ═══════════ */}
+            {inChat && (
+              <TeamChat team={activeTeam} uid={uid} myName={myName} names={names} roles={roles} channelId={params.get('channel')} message={params.get('message')}
+                onChannel={openChannel} onTeam={id => { const t = chat.teams.find(x => x.id === id); if (t) openTeam(t); }} onAdd={() => openTeam(null)} />
             )}
 
             {/* ═══════════ ASSIGNMENTS ═══════════ */}
@@ -701,7 +676,10 @@ export default function Teams() {
                     <h2>People</h2>
                     <p className="ui-muted">{activeTeam.members?.length || 0} members. Invite more with the join code <b>{activeTeam.joinCode}</b>.</p>
                   </div>
-                  <button className="ui-btn ui-btn-outline" onClick={copyJoinCode}><Copy size={16} /> Copy invite code</button>
+                  <div className="tm-toolbar-actions">
+                    {canAdmin && <button className="ui-btn ui-btn-ghost" onClick={handleNewCode}><RefreshCw size={16} /> New code</button>}
+                    <button className="ui-btn ui-btn-outline" onClick={copyJoinCode}><Copy size={16} /> Copy invite code</button>
+                  </div>
                 </div>
                 <div className="ui-card tm-people">
                   {activeTeam.members?.map(memberId => {
@@ -734,6 +712,12 @@ export default function Teams() {
                             <option value="">Member</option>
                             {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                           </select>
+                        )}
+                        {activeTeam.ownerId === uid && memberId !== uid && (
+                          <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => handleMakeOwner(memberId, name)} aria-label={`Make ${name} the owner`} title="Make them the owner"><Crown size={16} /></button>
+                        )}
+                        {canAdmin && memberId !== activeTeam.ownerId && memberId !== uid && (
+                          <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon tm-del" onClick={() => handleRemoveMember(memberId, name)} aria-label={`Remove ${name} from the team`} title="Remove from the team"><UserMinus size={16} /></button>
                         )}
                       </div>
                     );
@@ -775,7 +759,7 @@ export default function Teams() {
                       <div key={r.id} className="tm-row">
                         <span className="tm-dot" style={{ background: r.color }} />
                         <span className="tm-row-title">{r.name}</span>
-                        <span className="tm-row-meta">{Object.entries(r.permissions).filter(([, v]) => v).map(([k]) => k.replace('manage', '')).join(', ') || 'No permissions'}</span>
+                        <span className="tm-row-meta">{Object.entries(r.permissions).filter(([, v]) => v).map(([k]) => PERMISSION_LABELS[k]?.replace('Manage ', '') ?? k).join(', ') || 'No permissions'}</span>
                         {canAdmin && (
                           <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label={`Delete role ${r.name}`}
                             onClick={async () => { if (r.id) { await firestoreService.deleteTeamRole(activeTeam.id, r.id); setRoles(p => p.filter(x => x.id !== r.id)); } }}>
@@ -785,7 +769,7 @@ export default function Teams() {
                       </div>
                     ))}
                   </div>
-                  <div className="tm-subform">
+                  {canAdmin && <div className="tm-subform">
                     <span className="tm-subform-title">New role</span>
                     <input className="ui-input" placeholder="Role name, e.g. Captain" value={newRoleName} onChange={e => setNewRoleName(e.target.value)} />
                     <div className="tm-colors">
@@ -797,14 +781,14 @@ export default function Teams() {
                       {(Object.keys(DEFAULT_PERMISSIONS) as (keyof typeof DEFAULT_PERMISSIONS)[]).map(perm => (
                         <label key={perm} className="tm-perm">
                           <input type="checkbox" className="ui-switch" checked={newRolePerms[perm]} onChange={e => setNewRolePerms(p => ({ ...p, [perm]: e.target.checked }))} />
-                          {perm.replace('manage', 'Manage ')}
+                          {PERMISSION_LABELS[perm]}
                         </label>
                       ))}
                     </div>
                     <div className="tm-form-actions">
                       <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={handleCreateRole} disabled={!newRoleName.trim()}><Plus size={16} /> Create role</button>
                     </div>
-                  </div>
+                  </div>}
                 </Section>
 
                 <Section icon={<Tag size={16} />} title="Event blocks" desc="Conflict blocks shown on the roster. Each event gets two partner slots.">
@@ -840,7 +824,7 @@ export default function Teams() {
                               <div className="tm-cat-actions">
                                 <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label={`Edit ${cat.name}`}
                                   onClick={() => { setEditingCatId(cat.id || null); setEditCatName(cat.name); setEditCatIcon(cat.icon || ''); setEditCatEvents(cat.events); setNewEventInput(''); }}>
-                                  <Edit2 size={16} />
+                                  <Pencil size={16} />
                                 </button>
                                 <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label={`Delete ${cat.name}`}
                                   onClick={async () => { if (cat.id && confirm(`Delete block “${cat.name}”?`)) { await firestoreService.deleteEventCategory(activeTeam.id, cat.id); setEventCategories(p => p.filter(c => c.id !== cat.id)); } }}>
@@ -943,72 +927,5 @@ function EmojiPicker({ value, onChange }: { value: string; onChange: (v: string)
         {value && <button type="button" className="tm-emoji-clear" onClick={() => onChange('')}>Clear</button>}
       </div>
     </div>
-  );
-}
-
-function StreamMsgCard({ msg, uid, isAdmin, editingMsgId, editMsgContent, openMsgMenu, menuRef,
-  setEditingMsgId, setEditMsgContent, setOpenMsgMenu, onEdit, onDelete, onPin, pinned }: {
-  msg: StreamMessage; uid: string; isAdmin: boolean;
-  editingMsgId: string | null; editMsgContent: string;
-  openMsgMenu: string | null; menuRef: React.RefObject<HTMLDivElement | null>;
-  setEditingMsgId: (id: string | null) => void;
-  setEditMsgContent: (c: string) => void;
-  setOpenMsgMenu: (id: string | null) => void;
-  onEdit: (msg: StreamMessage) => void;
-  onDelete: (msg: StreamMessage) => void;
-  onPin: (msg: StreamMessage) => void;
-  pinned: boolean;
-}) {
-  const canModify = msg.authorId === uid || isAdmin;
-  const isEditing = editingMsgId === msg.id;
-
-  return (
-    <article className={`ui-card tm-msg${pinned ? ' is-pinned' : ''}`}>
-      <span className="tm-avatar">{initials(msg.authorName || '?')}</span>
-      <div className="tm-msg-body">
-        <div className="tm-msg-head">
-          <span className="tm-msg-author">{msg.authorName}</span>
-          <span className="tm-msg-time">{formatTime(msg.timestamp)}{msg.editedAt ? ' · edited' : ''}</span>
-          {pinned && <Pin size={12} className="tm-msg-pin" />}
-          {canModify && (
-            <div className="tm-msg-menu-wrap" ref={openMsgMenu === msg.id ? menuRef : undefined}>
-              <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" aria-label="Message actions" onClick={() => setOpenMsgMenu(openMsgMenu === msg.id ? null : (msg.id || null))}>
-                <MoreHorizontal size={16} />
-              </button>
-              {openMsgMenu === msg.id && (
-                <div className="tm-menu">
-                  {msg.authorId === uid && (
-                    <button onClick={() => { setEditingMsgId(msg.id || null); setEditMsgContent(msg.content); setOpenMsgMenu(null); }}><Edit2 size={16} /> Edit</button>
-                  )}
-                  <button onClick={() => { onPin(msg); setOpenMsgMenu(null); }}><Pin size={16} /> {msg.pinnedAt ? 'Unpin' : 'Pin'}</button>
-                  <button className="danger" onClick={() => { onDelete(msg); setOpenMsgMenu(null); }}><Trash2 size={16} /> Delete</button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {isEditing ? (
-          <form className="tm-inline" onSubmit={e => { e.preventDefault(); onEdit(msg); }}>
-            <input className="ui-input" value={editMsgContent} onChange={e => setEditMsgContent(e.target.value)} autoFocus />
-            <button className="ui-btn ui-btn-ink ui-btn-sm ui-btn-icon" aria-label="Save"><Check size={16} /></button>
-            <button type="button" className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => setEditingMsgId(null)} aria-label="Cancel"><X size={16} /></button>
-          </form>
-        ) : (
-          <p className="tm-msg-text">{msg.content}</p>
-        )}
-
-        {msg.customTestId && (
-          <div className="tm-attach">
-            <span className="tm-attach-icon"><FileText size={16} /></span>
-            <div className="tm-attach-text">
-              <span className="tm-attach-title">{msg.customTestTitle || 'Custom test'}</span>
-              <span className="tm-attach-sub">Shared test</span>
-            </div>
-            <Link to={`/test/${msg.customTestId}`} className="ui-btn ui-btn-ink ui-btn-sm">Take test</Link>
-          </div>
-        )}
-      </div>
-    </article>
   );
 }

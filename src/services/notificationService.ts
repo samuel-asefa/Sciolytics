@@ -98,8 +98,8 @@ export const notificationService = {
 
   /**
    * Sync real notifications from team activity.
-   * Checks each team the user belongs to for recent stream messages,
-   * assignments, and events - creates notifications for new ones only.
+   * Checks each team the user belongs to for assignments and events, and
+   * creates notifications for new ones only. Chat has its own live feed (ChatContext).
    */
   async syncFromTeamActivity(uid: string): Promise<void> {
     try {
@@ -118,41 +118,6 @@ export const notificationService = {
       let added = 0;
 
       for (const team of teams) {
-        // ── Stream messages (most recent 3, excluding own messages) ─────────
-        try {
-          const msgSnap = await getDocs(collection(db, 'teams', team.id, 'stream'));
-          const messages = msgSnap.docs
-            .map((d) => ({ ...d.data(), id: d.id }))
-            .filter((m: any) => m.authorId !== uid)
-            .sort((a: any, b: any) => {
-              const tA = (a.timestamp as Timestamp)?.toMillis?.() ?? 0;
-              const tB = (b.timestamp as Timestamp)?.toMillis?.() ?? 0;
-              return tB - tA;
-            })
-            .slice(0, 3);
-
-          for (const msg of messages as any[]) {
-            const sourceId = `stream-${msg.id}`;
-            if (existingSourceIds.has(sourceId)) continue;
-
-            const newRef = doc(notificationsCol(uid));
-            const content: string = msg.content ?? '';
-            batch.set(newRef, {
-              title: `New message in ${team.name}`,
-              message: `${msg.authorName}: ${content.slice(0, 80)}${content.length > 80 ? '…' : ''}`,
-              read: false,
-              type: 'team',
-              teamId: team.id,
-              teamName: team.name,
-              sourceId,
-              createdAt: msg.timestamp ?? serverTimestamp(),
-            });
-            added++;
-          }
-        } catch (_) {
-          // stream collection may not exist yet
-        }
-
         // ── Assignments ──────────────────────────────────────────────────────
         try {
           const assignSnap = await getDocs(collection(db, 'teams', team.id, 'assignments'));

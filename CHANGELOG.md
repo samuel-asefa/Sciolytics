@@ -2,14 +2,38 @@
 
 All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.2.0] - 2026-12-29
+
+### Team chat
+- Every team has a chat with channels, threads, reactions, polls, pinned messages and search
+- Make a channel for an event and its guide, rules and flashcards are one click away
+- Mention someone with @, or everyone with @team. Unread messages show in the menu, the tab title and the bell
+- Share a test, guide, rule sheet or deck straight into a channel
+- Announcement channels, a chat role for moderators, and a Report option on every message
+- Messages from the old team stream are now in #general
+
+### 2027 rules
+- A plain-language rule sheet for every event in Division B and C, plus the general rules: 1,004 rules, each pointing to its page in the official manual
+- Packing checklists, a table that compares every event, search across every rule, and a filter for what is new in 2027
+- 3D models you can turn, take apart and resize for 10 events
+- Open your own copy of the manual and search it. The file stays in your browser
+
+### Privacy and safety
+- Terms of Service, Privacy Policy, Community Guidelines and a copyright page
+- Download all your data, or delete your account, from your profile
+- Accounts are for people 13 and older. Guides and rules stay open to everyone
+- Team owners can remove someone, change the join code and hand the team to another member
+- Partner sessions are deleted after 30 days
 
 ### Fixed
 - Contact and Join forms use a working email address
 - Browsers and search engines that ask for `favicon.ico` get the current logo
+- The fossil count and name tags in the footer are no longer cut off
+- The lava at the bottom of the page flows without skipping
 
 ### Improved
 - New preview image when a Sciolytics link is shared
+- Sharp, matching school logos on the homepage at any screen size
 - Simpler About and Contact pages
 
 ## [2.1.0] - 2026-12-28
@@ -80,6 +104,7 @@ A full rebuild of Sciolytics, with a complete guide for every 2027 event.
 
 First release.
 
+[2.2.0]: https://github.com/sciolytics/Sciolytics/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/sciolytics/Sciolytics/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/sciolytics/Sciolytics/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/sciolytics/Sciolytics/compare/v1.0.0...v2.0.0

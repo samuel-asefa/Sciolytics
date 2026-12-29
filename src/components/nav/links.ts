@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   Bookmark, BookOpen, Calendar, CalendarCheck, ChartColumn, CircleHelp, FileText, Globe, Handshake,
-  House, KeyRound, Layers, SquarePen, Users, Zap,
+  House, KeyRound, Layers, Scale, SquarePen, Users, Zap,
 } from 'lucide-react';
 import type { StickerName } from '../Sticker';
 
@@ -23,13 +23,14 @@ export const TABS: NavTab[] = [
       { to: '/planner', label: 'Study planner', text: 'A week built around tournament day', icon: CalendarCheck, sticker: 'planner', isNew: true },
       { to: '/flashcards', label: 'Flashcards', text: 'Your misses come back sooner', icon: Layers, sticker: 'cards' },
       { to: '/wiki', label: 'Event wiki', text: 'Notes you can highlight', icon: BookOpen, sticker: 'wiki' },
+      { to: '/rules', label: '2027 rules', text: 'Plain words, with 3D models', icon: Scale, sticker: 'rules', isNew: true },
       { to: '/cheatsheets', label: 'Cheat sheets', text: 'Fill one page, both sides', icon: FileText, sticker: 'notes' },
       { to: '/bookmarks', label: 'Bookmarks', text: 'Questions you saved', icon: Bookmark, sticker: 'bookmark' },
     ],
   },
   {
     id: 'team', label: 'Team', icon: Users, items: [
-      { to: '/teams', label: 'Team HQ', text: 'Rosters, stream and assignments', icon: Users, sticker: 'team' },
+      { to: '/teams', label: 'Team HQ', text: 'Chat, rosters and assignments', icon: Users, sticker: 'team' },
       { to: '/upcoming', label: 'Team calendar', text: 'Practices, meetings and due dates', icon: Calendar, sticker: 'calendar' },
       { to: '/create', label: 'Create a test', text: 'Write one, or draft it from notes', icon: SquarePen, sticker: 'builder' },
       { to: '/load-test', label: 'Open a shared test', text: 'Paste the link or code', icon: KeyRound, sticker: 'key' },

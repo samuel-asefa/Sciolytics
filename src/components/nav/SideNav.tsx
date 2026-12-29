@@ -6,7 +6,8 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { usePlanner } from '../../lib/planner';
 import type { AppNotification } from '../../services/notificationService';
 import Logo, { LogoMark } from '../Logo';
-import { AccountMenu, Avatar, NotifMenu } from './menus';
+import { AccountMenu, Avatar, ChatBadge, NotifMenu } from './menus';
+import { useChatFeed } from '../../contexts/ChatContext';
 import { TABS } from './links';
 import type { OpenMenu } from './TopNav';
 
@@ -29,7 +30,8 @@ export default function SideNav({ focus, notifications, menu, setMenu, onSearch 
     try { return localStorage.getItem(SIDE_KEY) === 'folded'; } catch { return false; }
   });
   const isFolded = folded || focus;
-  const unread = notifications.filter(n => !n.read).length;
+  const { mentions } = useChatFeed();
+  const unread = notifications.filter(n => !n.read).length + mentions;
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const toggleFold = () => setFolded(f => {
     try { localStorage.setItem(SIDE_KEY, f ? 'open' : 'folded'); } catch { /* storage unavailable */ }
@@ -56,6 +58,7 @@ export default function SideNav({ focus, notifications, menu, setMenu, onSearch 
                 <i.icon size={18} strokeWidth={2.1} />
                 <span className="side-label">{i.label}</span>
                 {i.isNew && <span className="side-new">New</span>}
+                {i.to === '/teams' && <ChatBadge />}
               </NavLink>
             ))}
           </div>

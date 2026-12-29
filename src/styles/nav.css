@@ -112,6 +112,13 @@
 .top-icon:hover, .top-icon[aria-expanded="true"] { background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
 .top-dot { position: absolute; top: 7px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: #ffc53d; border: 2px solid var(--canvas); }
 .side .top-dot { border-color: var(--side-bg); }
+/* Unread team chat */
+.chat-badge { flex: none; display: inline-block; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: var(--primary-color); color: #fff; font-size: 11.5px; font-weight: 500; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+.chat-badge.is-dot { min-width: 0; width: 8px; height: 8px; padding: 0; border-radius: 50%; background: #ffc53d; }
+.side-link .chat-badge { margin-left: auto; }
+.side.is-folded .side-link { position: relative; }
+.side.is-folded .side-link .chat-badge { position: absolute; top: 5px; right: 5px; }
+.dock-tab .chat-badge { position: absolute; top: 6px; left: calc(50% + 7px); margin: 0; }
 .top-avatar { margin-left: 6px; padding: 2px; border: 0; border-radius: 50%; background: none; }
 .top-avatar:hover, .top-avatar[aria-expanded="true"] { background: var(--bright); }
 .top-count { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 99px; font-size: 14px; font-weight: 500; text-decoration: none; }
@@ -187,11 +194,13 @@
     width: min(440px, calc(100vw - 20px));
     transform: translateX(-50%);
   }
+  body:has(.shell:not(.is-focus)) .ui-toast-stack { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
   .dock-tube { height: 60px; }
   .shell .dock-tube { --glass: color-mix(in srgb, var(--surface-solid) 91%, transparent); }
   .dock-tube .tube-glass { border-radius: 30px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }
   .dock-tube .tube-tabs { width: 100%; padding: 0 4px; }
   .dock-tab {
+    position: relative;
     flex: 1;
     min-width: 0;
     display: flex;

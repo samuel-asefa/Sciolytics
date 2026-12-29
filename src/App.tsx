@@ -22,6 +22,7 @@ const PracticeTest = lazy(() => import('./pages/PracticeTest'));
 const PracticeResults = lazy(() => import('./pages/PracticeResults'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const Teams = lazy(() => import('./pages/Teams'));
+const Legal = lazy(() => import('./pages/Legal'));
 const UpcomingEvents = lazy(() => import('./pages/UpcomingEvents'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Help = lazy(() => import('./pages/Help'));
@@ -36,6 +37,9 @@ const TakeTest = lazy(() => import('./pages/TakeTest'));
 const Community = lazy(() => import('./pages/Community'));
 const Wiki = lazy(() => import('./pages/Wiki'));
 const EventWiki = lazy(() => import('./pages/EventWiki'));
+const Rules = lazy(() => import('./pages/Rules'));
+const EventRules = lazy(() => import('./pages/EventRules'));
+const RulesManual = lazy(() => import('./pages/RulesManual'));
 const Settings = lazy(() => import('./pages/Settings'));
 const Flashcards = lazy(() => import('./pages/Flashcards'));
 const FlashcardSession = lazy(() => import('./pages/FlashcardSession'));
@@ -62,6 +66,8 @@ const PAGE_TITLES: Record<string, string> = {
   '/settings': 'Settings',
   '/bookmarks': 'Bookmarks',
   '/wiki': 'Event wiki',
+  '/rules': '2027 rules',
+  '/rules/manual': 'Your rules manual',
   '/flashcards': 'Flashcards',
   '/cheatsheets': 'Cheat sheets',
   '/partner': 'Partner mode',
@@ -129,6 +135,13 @@ function App() {
                       {/* Public */}
                       <Route path="/wiki" element={<Wiki />} />
                       <Route path="/wiki/:eventId" element={<EventWiki />} />
+                      <Route path="/rules" element={<Rules />} />
+                      <Route path="/rules/manual" element={<RulesManual />} />
+                      <Route path="/rules/:eventId" element={<EventRules />} />
+                      <Route path="/terms" element={<Legal page="terms" />} />
+                      <Route path="/privacy" element={<Legal page="privacy" />} />
+                      <Route path="/guidelines" element={<Legal page="guidelines" />} />
+                      <Route path="/copyright" element={<Legal page="copyright" />} />
                       <Route path="/help" element={<Help />} />
                       <Route path="/about" element={<AboutUs />} />
                       <Route path="/contact" element={<ContactUs />} />

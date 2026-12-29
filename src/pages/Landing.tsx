@@ -34,7 +34,7 @@ const NOTES: { text: string; who: string; role: string; face: ReactNode }[] = [
   { text: 'It is free for the whole team, from the captain who runs eight events to the sixth grader who just joined.', who: 'Quartz', role: 'Treasurer, budget of $0', face: <Buddy kind="quartz" size={52} shadow={false} /> },
 ];
 
-const SCHOOLS: [string, string][] = [['mit', 'MIT'], ['stanford', 'Stanford'], ['harvard', 'Harvard'], ['princeton', 'Princeton'], ['yale', 'Yale'], ['columbia', 'Columbia'], ['upenn', 'Penn'], ['cornell', 'Cornell'], ['berkeley', 'UC Berkeley'], ['cmu', 'Carnegie Mellon']];
+const SCHOOLS: [string, string][] = [['mit', 'MIT'], ['stanford', 'Stanford'], ['harvard', 'Harvard'], ['princeton', 'Princeton'], ['yale', 'Yale'], ['columbia', 'Columbia'], ['penn', 'Penn'], ['cornell', 'Cornell'], ['berkeley', 'UC Berkeley'], ['cmu', 'Carnegie Mellon']];
 
 const EXTRAS: { sticker: StickerName; title: string; text: string }[] = [
   { sticker: 'cards', title: 'Flashcards', text: 'Spaced repetition on the questions you miss' },
@@ -49,10 +49,10 @@ const EXTRAS: { sticker: StickerName; title: string; text: string }[] = [
 
 const FAQS: { q: string; a: ReactNode }[] = [
   { q: 'Is Sciolytics really free?', a: 'Yes. Practice, analytics, flashcards, cheat sheets, partner mode, teams and the wiki are all free. Sign in with Google and you can start right away.' },
-  { q: 'Where do the questions come from?', a: 'Most come from past invitational tests, Scioly.org Summer Study Session exams and practice tests, each tagged with its source and year where known. Community members publish tests too, and admins review them before anything joins the official bank.' },
+  { q: 'Where do the questions come from?', a: 'Most are our own, marked “Sciolytics original”. The rest come from past invitational tests, Scioly.org Summer Study Session exams and practice tests, each tagged with its source and year where known. Community members publish tests too, and admins review them before anything joins the official bank.' },
   { q: 'How is AI used?', a: 'Multiple choice is graded exactly, with no AI. AI grades free-response answers against the official key, answers follow-up questions when you ask Bunsen, turns your notes into practice questions, and helps edit questions in the test builder. The official key is always shown next to AI feedback.' },
   { q: 'Does it cover Division B and Division C?', a: 'Both. Practice opens on your own division, taken from your team or graduation year, and you can filter by difficulty, subtopic and question type, or only questions you haven’t seen.' },
-  { q: 'Can my whole team use it?', a: 'Yes. Captains and coaches get a team with a join code, rosters by conflict block, a team stream, assignments with due dates, roles and a shared calendar.' },
+  { q: 'Can my whole team use it?', a: 'Yes. Captains and coaches get a team with a join code, team chat with a channel for every event, rosters by conflict block, assignments with due dates, roles and a shared calendar.' },
   { q: 'Is this an official Science Olympiad product?', a: 'No. Sciolytics is an independent, student-built project and is not affiliated with or endorsed by Science Olympiad, Inc. Always check the official rules manual for your season.' },
 ];
 
@@ -259,7 +259,7 @@ export default function Landing() {
         {/* Invitational hosts */}
         <section className="lp-schools">
           <p>Get ready for invitationals hosted at</p>
-          <div>{SCHOOLS.map(([f, n]) => <img key={f} src={`/${f}.png`} alt={n} width={583} height={172} loading="lazy" />)}</div>
+          <div>{SCHOOLS.map(([f, n]) => <img key={f} src={`/schools/${f}.svg`} alt={n} width={208} height={60} loading="lazy" />)}</div>
         </section>
 
         <Feature
@@ -291,7 +291,7 @@ export default function Landing() {
         <Feature
           id="teams" icon={<Handshake size={22} />} tone="#c93a7c" label="Partners and teams"
           title="Built for an event you take in pairs"
-          text="Share a six-character code and work one answer sheet together. Captains get rosters, conflict blocks, assignments and a team stream."
+          text="Share a six-character code and work one answer sheet together. Captains get team chat, rosters, conflict blocks and assignments."
           cta="Bring your team" onCta={signIn}
         >
           <div className="lp-bento is-two">

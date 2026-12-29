@@ -16,9 +16,13 @@ import {
   arrayUnion,
   arrayRemove,
   deleteField,
+  orderBy,
+  limit,
+  onSnapshot,
 } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import type { Question } from '../data/questionBank';
+import { chatService } from './chatService';
 
 export const ADMIN_EMAIL = 'samuelasefa20@gmail.com';
 export function isAdmin(user: any): boolean {
@@ -81,18 +85,6 @@ export interface Subteam {
   id: string;
   name: string;
   roster: Record<string, string[]>; // event -> [member1, member2]
-}
-
-export interface StreamMessage {
-  id?: string;
-  authorId: string;
-  authorName: string;
-  content: string;
-  timestamp: Timestamp | ReturnType<typeof serverTimestamp>;
-  editedAt?: Timestamp | null;
-  pinnedAt?: Timestamp | null;
-  customTestId?: string;
-  customTestTitle?: string;
 }
 
 export interface TeamAssignment {
@@ -501,14 +493,19 @@ export const firestoreService = {
   },
 
   /** Names by user id. Someone who hasn't signed in lately may only be known from their messages. */
-  async getMemberNames(team: Team): Promise<Record<string, string>> {
-    const snap = await getDocs(collection(db, 'teams', team.id, 'people'));
-    const names: Record<string, string> = {};
-    snap.forEach(d => { names[d.id] = d.data().name as string; });
-    if (team.members.some(m => !names[m])) {
-      for (const msg of await this.getStreamMessages(team.id)) names[msg.authorId] ??= msg.authorName;
-    }
-    return names;
+  watchMemberNames(team: Team, cb: (names: Record<string, string>) => void): () => void {
+    let names: Record<string, string> = {};
+    let older: Record<string, string> | undefined;
+    return onSnapshot(collection(db, 'teams', team.id, 'people'), snap => {
+      names = Object.fromEntries(snap.docs.map(d => [d.id, d.data().name as string]));
+      cb({ ...older, ...names });
+      if (older || team.members.every(m => names[m])) return;
+      older = {};
+      void getDocs(query(collection(db, 'teams', team.id, 'stream'), orderBy('timestamp', 'desc'), limit(100))).then(recent => {
+        recent.forEach(d => { const m = d.data(); if (m.authorName) older![m.authorId] ??= m.authorName; });
+        cb({ ...older, ...names });
+      }, console.error);
+    }, console.error);
   },
 
   async getTeamSubteams(teamId: string): Promise<Subteam[]> {
@@ -540,7 +537,43 @@ export const firestoreService = {
     namesShared.delete(`${teamId}/${uid}`);
   },
 
+  /** Hands the team to another member. The old owner stays on as a member. */
+  async giveOwnership(teamId: string, memberId: string): Promise<void> {
+    await updateDoc(doc(db, 'teams', teamId), { ownerId: memberId });
+  },
+
+  /** Swaps the join code, so an old one that got around stops working. */
+  async changeJoinCode(team: Team, others: Record<string, unknown> = {}): Promise<string> {
+    const old = doc(db, 'teamCodes', team.joinCode);
+    const registered = (await getDoc(old)).data()?.teamId === team.id;
+    for (let attempt = 1; ; attempt++) {
+      const joinCode = newJoinCode();
+      const batch = writeBatch(db);
+      batch.update(doc(db, 'teams', team.id), { ...others, joinCode });
+      batch.set(doc(db, 'teamCodes', joinCode), { teamId: team.id });
+      if (registered) batch.delete(old);
+      try { await batch.commit(); return joinCode; } catch (err) { if (attempt === 3) throw err; }
+    }
+  },
+
+  /** Takes someone off the team and changes the join code they know. Returns the new code. */
+  async removeMember(team: Team, memberId: string): Promise<string> {
+    const code = await this.changeJoinCode(team, { members: arrayRemove(memberId), [`memberRoles.${memberId}`]: deleteField() });
+    await Promise.all(['people', 'typing'].map(c => deleteDoc(doc(db, 'teams', team.id, c, memberId)).catch(() => {})));
+    return code;
+  },
+
   async deleteTeam(teamId: string): Promise<void> {
+    // Deleting a team doesn't delete what's stored under it, so clear that first
+    await chatService.deleteAll(teamId);
+    for (const name of ['assignments', 'events', 'eventConfig', 'subteams', 'roles', 'people']) {
+      const { docs } = await getDocs(collection(db, 'teams', teamId, name));
+      for (let i = 0; i < docs.length; i += 400) {
+        const group = writeBatch(db);
+        docs.slice(i, i + 400).forEach(d => group.delete(d.ref));
+        await group.commit();
+      }
+    }
     const teamRef = doc(db, 'teams', teamId);
     const joinCode = (await getDoc(teamRef)).data()?.joinCode as string | undefined;
     const batch = writeBatch(db);
@@ -551,56 +584,6 @@ export const firestoreService = {
     }
     batch.delete(teamRef);
     await batch.commit();
-  },
-
-  // Stream methods
-  async getStreamMessages(teamId: string): Promise<StreamMessage[]> {
-    const snap = await getDocs(collection(db, 'teams', teamId, 'stream'));
-    return snap.docs
-      .map(d => ({ ...d.data(), id: d.id } as StreamMessage))
-      .sort((a, b) => {
-        const timeA = (a.timestamp as any)?.toMillis?.() || 0;
-        const timeB = (b.timestamp as any)?.toMillis?.() || 0;
-        return timeB - timeA;
-      });
-  },
-
-  async addStreamMessage(
-    teamId: string, 
-    authorId: string, 
-    authorName: string, 
-    content: string,
-    customTestId?: string,
-    customTestTitle?: string
-  ): Promise<void> {
-    const data: any = {
-      authorId,
-      authorName,
-      content,
-      timestamp: serverTimestamp(),
-      editedAt: null,
-      pinnedAt: null,
-    };
-    if (customTestId) data.customTestId = customTestId;
-    if (customTestTitle) data.customTestTitle = customTestTitle;
-    await addDoc(collection(db, 'teams', teamId, 'stream'), data);
-  },
-
-  async editStreamMessage(teamId: string, msgId: string, content: string): Promise<void> {
-    await updateDoc(doc(db, 'teams', teamId, 'stream', msgId), {
-      content,
-      editedAt: serverTimestamp(),
-    });
-  },
-
-  async deleteStreamMessage(teamId: string, msgId: string): Promise<void> {
-    await deleteDoc(doc(db, 'teams', teamId, 'stream', msgId));
-  },
-
-  async pinStreamMessage(teamId: string, msgId: string, pin: boolean): Promise<void> {
-    await updateDoc(doc(db, 'teams', teamId, 'stream', msgId), {
-      pinnedAt: pin ? serverTimestamp() : null,
-    });
   },
 
   // Assignment methods
@@ -720,6 +703,9 @@ export const firestoreService = {
   },
 
   async deleteCustomTest(testId: string): Promise<void> {
+    // Its ratings would outlive it otherwise
+    const ratings = await getDocs(collection(db, 'customTests', testId, 'ratings'));
+    for (const r of ratings.docs) await deleteDoc(r.ref).catch(() => {});
     await deleteDoc(doc(db, 'customTests', testId));
   },
 

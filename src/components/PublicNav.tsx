@@ -23,6 +23,7 @@ const STUDY: MenuEntry[] = [
   { to: '/planner', title: 'Study planner', text: 'A week built around tournament day', sticker: 'planner', isNew: true },
   { to: '/flashcards', title: 'Flashcards', text: 'Spaced repetition that brings back your misses', sticker: 'cards' },
   { to: '/wiki', title: 'Event wiki', text: 'Notes you can highlight and annotate', sticker: 'wiki' },
+  { to: '/rules', title: '2027 rules', text: 'Every event in plain words, with 3D models', sticker: 'rules', isNew: true },
   { to: '/cheatsheets', title: 'Cheat sheets', text: 'Fill one page, front and back', sticker: 'notes' },
 ];
 
@@ -49,7 +50,7 @@ export default function PublicNav({ onSearch, onSignIn, signingIn }: { onSearch?
   }, [menu]);
 
   // the tube fills for the open menu, or for the page you're reading
-  const active = open ?? (pathname.startsWith('/wiki') ? 'study' : pathname === '/about' ? 'about' : null);
+  const active = open ?? (/^\/(wiki|rules)/.test(pathname) ? 'study' : pathname === '/about' ? 'about' : null);
 
   const dropdown = (id: string, label: string, items: MenuEntry[]) => (
     <div className="tube-drop" {...area(id)}>

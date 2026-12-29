@@ -358,6 +358,40 @@ const ART: Record<string, (g: string) => ReactNode> = {
       <Live a="eaBob 1.8s ease-in-out infinite"><rect x="124" y="62" width="34" height="24" rx="5" fill="#ff9a6b" /><rect x="134" y="56" width="12" height="7" rx="2" fill="#ff9a6b" /></Live>
     </>
   ),
+  hydraulics: g => (
+    <>
+      <path d="M20 122H164" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity="0.5" />
+      <path d="M52 112C40 78 46 60 74 58" stroke="#8fe3ff" strokeWidth="6" fill="none" strokeLinecap="round" opacity="0.85" />
+      <rect x="66" y="96" width="60" height="24" rx="8" fill={`url(#${g})`} />
+      <Live a="eaSway 2.4s ease-in-out infinite" o={[96, 98]}>
+        <path d="M90 100L104 44" stroke="#fff" strokeWidth="13" strokeLinecap="round" /><path d="M104 44L152 34" stroke="#ffe3a6" strokeWidth="11" strokeLinecap="round" />
+        <circle cx="104" cy="44" r="8" fill="#ffd45e" /><path d="M152 34L164 24M152 34L166 42" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+      </Live>
+      <circle cx="96" cy="98" r="9" fill="#ffd45e" />
+      <g transform="rotate(-28 36 104)"><rect x="12" y="92" width="50" height="22" rx="6" fill="#fff" opacity="0.92" /><Live a="eaDrift 2.4s ease-in-out infinite"><rect x="4" y="96" width="34" height="14" rx="3" fill="#59c6ef" /><path d="M4 88V118" stroke="#fff" strokeWidth="6" strokeLinecap="round" /></Live></g>
+    </>
+  ),
+  'junkyard-challenge': g => (
+    <>
+      <path d="M150 14V40" stroke="#fff" strokeWidth="5" opacity="0.55" />
+      <Live a="eaBob 2s ease-in-out infinite">
+        <path d="M78 84V46A28 28 0 0 1 134 46V84H114V48A8 8 0 0 0 98 48V84Z" fill="#ff7b6b" /><path d="M78 68H98V84H78ZM114 68H134V84H114Z" fill="#fff" />
+      </Live>
+      <Live a="eaHover 1s ease-in-out infinite"><circle cx="88" cy="103" r="11" fill={`url(#${g})`} stroke="#fff" strokeWidth="3" /><circle cx="88" cy="103" r="4" fill="var(--ev)" /></Live>
+      <Live a="eaHover 1.300s ease-in-out infinite"><path d="M116 96l12-5 8 9-4 12-13 1-7-9z" fill="#ffd45e" /><circle cx="123" cy="103" r="4" fill="var(--ev)" /></Live>
+      <circle cx="44" cy="112" r="17" fill="#fff" opacity="0.9" /><circle cx="44" cy="112" r="6" fill="var(--ev)" /><path d="M44 90v8M44 126v8M22 112h8M58 112h8" stroke="#fff" strokeWidth="8" strokeLinecap="round" opacity="0.9" />
+      <rect x="140" y="112" width="30" height="16" rx="4" fill="#ffe3bb" />
+    </>
+  ),
+  'protein-builders': g => (
+    <>
+      <path d="M24 108C38 70 60 118 74 82C88 46 104 96 120 62C132 36 148 50 162 26" stroke={`url(#${g})`} strokeWidth="15" fill="none" strokeLinecap="round" />
+      <path d="M24 108C38 70 60 118 74 82C88 46 104 96 120 62C132 36 148 50 162 26" stroke="#ffd45e" strokeWidth="4" fill="none" strokeLinecap="round" strokeDasharray="1 11" />
+      <Live a="eaPulse 1.8s ease-in-out infinite" o={[74, 82]}><circle cx="74" cy="82" r="14" fill="#8fe3ff" /><circle cx="70" cy="78" r="4" fill="#fff" opacity="0.8" /></Live>
+      <circle cx="24" cy="108" r="12" fill="#ff9ac6" /><circle cx="120" cy="62" r="13" fill="#b9f27c" /><circle cx="162" cy="26" r="11" fill="#fff" />
+      <Live a="eaBob 2s ease-in-out infinite"><path d="M128 98l14-8 14 8v16l-14 8-14-8z" fill="#fff" opacity="0.92" /><path d="M136 102l6-3.500 6 3.500v8l-6 3.500-6-3.500z" fill="var(--ev)" opacity="0.65" /></Live>
+    </>
+  ),
 };
 
 /** Illustration for one event, drawn to sit on that event's colour. */
