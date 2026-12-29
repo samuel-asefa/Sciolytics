@@ -61,7 +61,7 @@ Highlight a passage, add a note, or turn a guide into a cheat sheet.
 - **Graded free response** and an **Explain my mistake** tutor for missed multiple choice.
 - **Question Rush**: race the clock on one event and earn up to three stars. Send a run to a teammate as a duel on the same questions.
 - **Levels and quests**: studying earns XP and moves you through the periodic table, one element per level. Three daily quests, a streak with freezes, and 62 badges.
-- **Leaderboards**: a weekly board for your team with a shared goal and high fives, and five public leagues where you play under a made-up name. Both are opt-in.
+- **Leaderboards**: a weekly board for your team with a shared goal and high fives, and five public leagues where you play under your own name and school. Both are opt-in.
 - **Results** by subtopic, with **retry missed** and **send misses to flashcards**.
 
 ### Study

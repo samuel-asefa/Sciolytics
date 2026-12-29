@@ -29,7 +29,7 @@
 .lb-scale li.is-now { background: var(--bg-gray); color: var(--text-primary); font-weight: 600; }
 
 .lb-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 170px)); justify-content: center; align-items: end; gap: 10px; margin: 6px 0 22px; }
-.lb-podium > div { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; } .lb-podium b { max-width: 100%; font-weight: 500; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-podium > div { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; } .lb-podium b, .lb-podium small { max-width: 100%; font-weight: 500; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lb-podium small { margin-top: -6px; font-size: 13px; font-weight: 400; color: var(--text-secondary); }
 .lb-crown { color: #f5ae22; margin-bottom: -10px; z-index: 1; }
 .lb-step { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 16px 16px 5px 5px; font-size: 14px; font-weight: 500; }
 .lb-step em { font-family: var(--font-display); font-style: normal; font-size: 32px; font-weight: 600; line-height: 1; }
@@ -39,7 +39,7 @@
 
 .lb-list { list-style: none; }
 .lb-list li { display: grid; grid-template-columns: 30px 44px minmax(0, 1fr) 52px 104px 76px; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 16px; }
-.lb-list.is-league li { grid-template-columns: 30px 44px minmax(0, 1fr) 104px; }
+.lb-list.is-league li { grid-template-columns: 30px 44px minmax(0, 1fr) 104px; } .lb-list.is-staff li { grid-template-columns: 36px minmax(0, 1fr) 36px; } .lb-staff-tiers { max-width: 100%; overflow-x: auto; margin-bottom: 14px; }
 .lb-list li + li { margin-top: 2px; }
 .lb-list li:hover { background: var(--bg-gray); } .lb-list li.is-me { background: var(--tint); }
 .lb-place { font-family: var(--font-display); font-size: 18px; font-weight: 500; color: var(--text-secondary); text-align: center; }
@@ -54,7 +54,14 @@
 .lb-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; color: var(--text-secondary); } .lb-foot svg { flex-shrink: 0; }
 .lb-leave { margin-top: 12px; font-size: 13px; color: var(--text-secondary); } .lb-body > .lb-leave { margin-top: -6px; }
 .lb-leave button, .lb-duel-out button { border: 0; background: none; padding: 4px; font: inherit; font-weight: 500; color: var(--primary-ink); text-decoration: underline; text-underline-offset: 3px; }
-.lb-alias { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; font-size: 15px; } .lb-alias b { font-weight: 600; } .lb-alias .ui-btn { margin-left: auto; }
+.lb-leave a { padding: 4px; font-weight: 500; color: var(--primary-ink); text-decoration: underline; text-underline-offset: 3px; }
+.lb-head-act { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+.lb-as { align-items: flex-start; } .lb-as form { flex: 1; min-width: 0; }
+.lb-as-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; max-width: 640px; margin-top: 18px; } .lb-as .ui-input { background: var(--bg-white); }
+.lb-as-wrong { display: block; min-height: 20px; padding-top: 4px; font-size: 13px; line-height: 1.3; color: var(--danger-ink); }
+.lb-as-how.ui-segment { margin-bottom: 18px; max-width: 100%; background: var(--bg-white); } .lb-as-how.ui-segment button.is-active { background: var(--tint); box-shadow: none; } .lb-as-how button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-as-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; max-width: 640px; margin-top: 6px; padding: 10px 16px; border-radius: 16px; background: var(--bg-white); }
 .lb-empty { padding: 40px 20px; }
 
 .lb-duels { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
@@ -66,12 +73,14 @@
 .lb-duel-out { min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 12px; background: var(--bg-gray); font-size: 15px; font-weight: 500; } .is-won .lb-duel-out { background: var(--success-soft); color: var(--success-ink); }
 
 @media (max-width: 900px) {
-  .lb-list li { grid-template-columns: 26px 44px minmax(0, 1fr) auto auto; gap: 10px; } .lb-list.is-league li { grid-template-columns: 30px 44px minmax(0, 1fr) auto; }
+  .lb-list li { grid-template-columns: 26px 44px minmax(0, 1fr) auto auto; gap: 10px; } .lb-list.is-league li { grid-template-columns: 30px 44px minmax(0, 1fr) auto; } .lb-list.is-staff li { grid-template-columns: 36px minmax(0, 1fr) 36px; }
   .lb-list:not(.is-league) .lb-act { grid-column: 3 / -1; justify-content: flex-start; } .lb-list .lb-act:empty { display: none; }
 }
 @media (max-width: 620px) {
   .lb-goal, .lb-league, .lb-join, .lb-duel-head { flex-direction: column; align-items: flex-start; gap: 14px; padding: 22px 20px; } .lb-goal > div, .lb-league > div, .lb-join > div { width: 100%; }
   .lb-league .league-badge { width: 104px; height: 104px; } .lb-list li { padding: 10px 6px; } .lb-list { margin: 0 -6px; }
+  .lb-podium b { white-space: normal; text-align: center; line-height: 1.25; } .lb-podium small { display: none; }
+  .lb-as form { width: 100%; } .lb-as-fields { grid-template-columns: minmax(0, 1fr); } .lb-as-how { display: flex; } .lb-as-how button { flex: 1; }
   .lb-tabs { display: flex; } .lb-tabs button { flex: 1; justify-content: center; }
   .lb-who b { font-size: 15px; white-space: normal; text-wrap: balance; } .lb-who span { white-space: normal; }
   .lb-list:not(.is-league) li { grid-template-columns: 26px 44px minmax(0, 1fr) auto; row-gap: 6px; }

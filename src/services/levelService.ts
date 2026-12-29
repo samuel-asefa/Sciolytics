@@ -2,23 +2,25 @@
  * Reads and writes for levels, team boards, leagues, high fives and duels.
  *
  * users/{uid}/level/y2026      what was studied on each day of that year (private)
- * users/{uid}/level/me         badges, choices and the league alias (private)
+ * users/{uid}/level/me         badges, choices and how they appear in the leagues (private)
  * teams/{id}/scores/{uid}      weekly XP, level and streak, for people who joined their team's board
  * teams/{id}/cheers/{id}       one high five per pair per day
  * teams/{id}/duels/{id}        two people, the same Rush questions
- * boards/{week_tier}/people/{pid}  the public leagues. `pid` is random and says nothing about whose it is.
- * boardIds/{pid}               which account a pid belongs to. Only that account can read it.
+ * boards/{week_tier}/people/{pid}  the public leagues: name, school, level and XP, for people who joined. `pid` is random.
+ * boardIds/{pid}               which account a pid belongs to. Only that account can read it. Deleting it takes them off for good.
  */
 import {
   arrayUnion, collection, deleteDoc, deleteField, doc, getCountFromServer, getDoc, getDocs, getDocsFromServer, increment, limit, orderBy, query,
   serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
+import { shift } from '../lib/days';
 import { watchQuery } from '../lib/live';
 import { PEAKS, readDay, SUMS, type Days, type Delta } from '../lib/level/engine';
-import type { Alias } from '../lib/level/names';
+import type { Shown } from '../lib/level/names';
 
-export interface BoardMe extends Alias { pid: string; face: number; on: boolean; /** Boards this account still has an entry on */ entries?: string[] }
+/** `name` is missing on accounts that joined when the leagues used made-up names. They're asked again. */
+export interface BoardMe extends Partial<Shown> { pid: string; on: boolean; /** Boards this account still has an entry on */ entries?: string[] }
 export interface Me {
   since: string;
   /** badge id → the day it was earned */
@@ -41,7 +43,7 @@ export interface TeamScore { uid: string; week: string; xp: number; last: number
 export interface Cheer { id: string; from: string; to: string; day: string; seen: boolean }
 export interface DuelScore { score: number; right: number; total: number }
 export interface Duel { id: string; teamId: string; from: string; to: string; event: string; ids: string[]; at: number; scores: Record<string, DuelScore> }
-export interface BoardRow extends Alias { pid: string; xp: number; level: number; face: number }
+export interface BoardRow { pid: string; name: string; school: string; xp: number; level: number; face: number }
 
 const levelCol = (uid: string) => collection(db, 'users', uid, 'level');
 const meRef = (uid: string) => doc(db, 'users', uid, 'level', 'me');
@@ -150,8 +152,8 @@ export const levelService = {
     await setDoc(ref, { uid });
     return ref.id;
   },
-  async post(board: string, pid: string, row: Omit<BoardRow, 'pid'>): Promise<void> {
-    await setDoc(doc(db, 'boards', board, 'people', pid), { ...row, at: serverTimestamp() });
+  async post(board: string, pid: string, { school, ...row }: Omit<BoardRow, 'pid'>): Promise<void> {
+    await setDoc(doc(db, 'boards', board, 'people', pid), { ...row, ...(school ? { school } : {}), at: serverTimestamp() });
   },
   async unpost(boards: string[], pid: string): Promise<void> {
     await Promise.all(boards.map(b => deleteDoc(doc(db, 'boards', b, 'people', pid))));
@@ -161,7 +163,16 @@ export const levelService = {
   },
   async top(board: string, most = 50): Promise<BoardRow[]> {
     const snap = await getDocs(query(collection(db, 'boards', board, 'people'), orderBy('xp', 'desc'), limit(most)));
-    return snap.docs.map(d => { const r = d.data(); return { pid: d.id, xp: int(r.xp), level: int(r.level) || 1, face: int(r.face), a: int(r.a), b: int(r.b), n: int(r.n) }; });
+    return snap.docs.map(d => { const r = d.data(); return { pid: d.id, name: String(r.name ?? ''), school: String(r.school ?? ''), xp: int(r.xp), level: int(r.level) || 1, face: int(r.face) }; }).filter(r => r.name);
+  },
+  /** For the people who run the site: takes someone off this week's and last week's boards and stops that id from posting again */
+  async removeFromLeagues(week: string, pid: string): Promise<void> {
+    await deleteDoc(doc(db, 'boardIds', pid));
+    await this.unpost([week, shift(week, -7)].flatMap(w => [0, 1, 2, 3, 4].map(tier => `${w}_${tier}`)), pid);
+  },
+  /** False once staff have taken this id off the leagues */
+  async canPost(pid: string): Promise<boolean> {
+    return (await getDoc(doc(db, 'boardIds', pid))).exists();
   },
   /** Where someone outside the top rows stands */
   async rankOf(board: string, xp: number): Promise<number> {

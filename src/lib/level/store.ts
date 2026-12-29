@@ -6,7 +6,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Question } from '../../data/questionBank';
 import { firestoreService, type Team } from '../../services/firestoreService';
-import { levelService, type BoardMe, type Me } from '../../services/levelService';
+import { levelService, type Me } from '../../services/levelService';
 import { shift, toKey, todayKey, weekOf } from '../days';
 import { loadAnswers, noteAnswer } from '../stats';
 import { badgesOf, type Badge } from './badges';
@@ -15,7 +15,7 @@ import {
   type Act, type Days, type Delta, type Known, type Try,
 } from './engine';
 import { leagueOf } from './league';
-import { newAlias } from './names';
+import { shownName, tidy, type Shown } from './names';
 import { ALL_XP, questsOf, weekQuestOf } from './quests';
 
 export type Moment =
@@ -96,7 +96,7 @@ async function open(uid: string | null) {
   waiting = [];
   jobs.forEach(run => run());
   celebrate();
-  void publish();
+  void retireMadeUp().then(() => publish());
 }
 
 /** First visit since levels arrived: what they already studied counts */
@@ -298,7 +298,7 @@ export function myTeams(uid: string) {
 /** Sends the week's XP to the boards this account joined, at most every 40 seconds */
 async function publish(now = false): Promise<void> {
   const { uid, me, ready } = state;
-  if (!uid || !ready || (!me.team && !me.board?.on)) return;
+  if (!uid || !ready || (!me.team && !inLeague(me))) return;
   const wait = postedAt + GAP - Date.now();
   clearTimeout(postTimer);
   if (!now && wait > 0) { postTimer = setTimeout(() => { void publish(); }, wait); return; }
@@ -310,9 +310,9 @@ async function publish(now = false): Promise<void> {
   posted = what; postedAt = Date.now();
   const jobs: Promise<unknown>[] = [];
   if (me.team) jobs.push(myTeams(uid).then(list => Promise.all(list.map(t => levelService.shareScore(t.id, uid, mine)))));
-  if (me.board?.on) {
+  if (me.board && inLeague(me)) {
     const b = me.board, here = boardOf(week, league.tier), last = shift(week, -7);
-    if (mine.xp) jobs.push(levelService.post(here, b.pid, { xp: mine.xp, level: mine.level, face, a: b.a, b: b.b, n: b.n }));
+    if (mine.xp) jobs.push(levelService.post(here, b.pid, { xp: mine.xp, level: mine.level, face, name: shownName({ name: b.name!, short: !!b.short }), school: b.school ?? '' }));
     // Last week's entry stays up so the result can be seen. Older ones go.
     const old = (b.entries ?? []).filter(e => e.slice(0, 10) < last);
     const entries = [...new Set([...(b.entries ?? []).filter(e => !old.includes(e)), ...(mine.xp ? [here] : [])])];
@@ -321,6 +321,9 @@ async function publish(now = false): Promise<void> {
   }
   const results = await Promise.allSettled(jobs);
   for (const r of results) if (r.status === 'rejected') { console.warn('Could not update a leaderboard:', r.reason); posted = ''; }
+  // Taken off the leagues by staff: stop posting
+  const b = me.board;
+  if (b && inLeague(me) && results.some(r => r.status === 'rejected') && !(await levelService.canPost(b.pid).catch(() => true)) && state.uid === uid) save({ board: { ...b, on: false, entries: [] } });
 }
 
 /** Says yes or no to sharing weekly XP, level and streak with teams */
@@ -331,25 +334,37 @@ export async function setTeamSharing(on: boolean): Promise<void> {
   save({ team: on });
   if (on) { posted = ''; await publish(true); } else await Promise.all((await myTeams(uid)).map(t => levelService.hideScore(t.id, uid)));
 }
-export async function joinLeague(): Promise<void> {
+/** On the public league boards under their own name */
+export const inLeague = (me: Me) => !!me.board?.on && !!me.board.name;
+
+/** Joins the leagues, or changes how someone already in them appears */
+/** False if staff have taken this person off the leagues */
+export async function joinLeague(as: Shown): Promise<boolean> {
   const { uid, me } = state;
-  if (!uid) return;
-  const board: BoardMe = me.board ? { ...me.board, on: true } : { ...newAlias(), pid: await levelService.claimBoardId(uid), face: 0, on: true };
-  save({ board });
+  if (!uid) return true;
+  if (me.board && !(await levelService.canPost(me.board.pid))) { save({ board: { ...me.board, on: false, entries: [] } }); return false; }
+  const shown = { name: tidy(as.name), school: tidy(as.school), short: as.short };
+  const old = me.board, { week, league } = summarize(uid, state.days).league, here = boardOf(week, league.tier);
+  // Last week's entry still has the old name on it
+  const stale = (old?.entries ?? []).filter(e => e !== here);
+  if (old && stale.length) await levelService.unpost(stale, old.pid);
+  const pid = old?.pid ?? await levelService.claimBoardId(uid);
+  if (state.uid !== uid) return true;
+  save({ board: { pid, on: true, entries: (old?.entries ?? []).filter(e => e === here), ...shown } });
   posted = '';
   await publish(true);
+  return true;
 }
 export async function leaveLeague(): Promise<void> {
-  const b = state.me.board;
+  const { uid } = state, b = state.me.board;
   if (!b) return;
   await levelService.unpost(b.entries ?? [], b.pid);
-  save({ board: { ...b, on: false, entries: [] } });
+  if (state.uid === uid) save({ board: { ...b, on: false, entries: [] } });
 }
-export function newName(): void {
-  if (!state.me.board) return;
-  save({ board: { ...state.me.board, ...newAlias() } });
-  posted = ''; clearTimeout(postTimer);
-  postTimer = setTimeout(() => { void publish(true); }, 12000);
+/** The leagues used made-up names at first. Those entries come off, and nobody's real name goes up until they say so. */
+async function retireMadeUp(): Promise<void> {
+  if (!state.me.board?.on || state.me.board.name) return;
+  try { await leaveLeague(); } catch (err) { console.warn('Could not take down an old league entry:', err); }
 }
 export function pickFace(face: number): void {
   save({ face });

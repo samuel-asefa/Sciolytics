@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Check, Settings as SettingsIcon } from 'lucide-react';
 import { useTheme, type BackgroundStyle, type BrightnessMode, type ColorTheme, type NavStyle } from '../contexts/ThemeContext';
 import BackgroundRenderer, { BackgroundThumb } from '../components/BackgroundRenderer';
 import { PageHead } from '../components/PageHead';
 import Bunsen from '../components/Bunsen';
 import { useToast } from '../components/Toast';
-import { joinLeague, leaveLeague, setQuiet, setTeamSharing, useLevel } from '../lib/level/store';
-import { aliasName } from '../lib/level/names';
+import { inLeague, leaveLeague, setQuiet, setTeamSharing, useLevel } from '../lib/level/store';
+import { shownName } from '../lib/level/names';
 import './Settings.css';
 
 const THEMES: { id: ColorTheme; name: string; primary: string; bright: string; deep: string }[] = [
@@ -52,18 +52,19 @@ const MENUS: { id: NavStyle; name: string; desc: string }[] = [
 function LevelSettings() {
   const { ready, me } = useLevel();
   const { hash } = useLocation();
+  const navigate = useNavigate();
   const toast = useToast();
   const [busy, setBusy] = useState('');
   useEffect(() => { if (ready && hash === '#levels') document.getElementById('levels')?.scrollIntoView({ block: 'start' }); }, [ready, hash]);
   const change = async (id: string, act: () => Promise<void>, done: string) => {
     setBusy(id);
-    try { await act(); toast(done); } catch { toast('Could not change that. Check your connection and try again.', 'error'); } finally { setBusy(''); }
+    try { await act(); if (done) toast(done); } catch { toast('Could not change that. Check your connection and try again.', 'error'); } finally { setBusy(''); }
   };
-  const league = !!me.board?.on;
+  const league = inLeague(me);
   const rows = [
     { id: 'pop', on: !me.quiet, name: 'Celebrations', desc: 'Pop-ups for XP, new levels, badges and high fives', set: async () => setQuiet(!me.quiet), done: me.quiet ? 'Celebrations are on' : 'Celebrations are off' },
     { id: 'team', on: !!me.team, name: 'Team leaderboard', desc: 'Shows your name, weekly XP, level and streak to people on your teams', set: () => setTeamSharing(!me.team), done: me.team ? 'You’re off your team’s board' : 'You’re on your team’s board' },
-    { id: 'league', on: league, name: 'Public league', desc: league && me.board ? `You appear as ${aliasName(me.board)}. Nobody sees your real name.` : 'Puts you in a weekly league under a made-up name', set: league ? leaveLeague : joinLeague, done: league ? 'You left the public league' : 'You’re in the public league' },
+    { id: 'league', on: league, name: 'Public league', desc: league && me.board ? `Everyone signed in sees you as ${shownName({ name: me.board.name!, short: !!me.board.short })}${me.board.school ? `, ${me.board.school}` : ''}` : 'Ranks you by weekly XP under your name and school. You see how it looks before you join', set: league ? leaveLeague : async () => { navigate('/leaderboard?tab=leagues'); }, done: league ? 'You left the public league' : '' },
   ];
   return (
     <section id="levels" className="set-levels">

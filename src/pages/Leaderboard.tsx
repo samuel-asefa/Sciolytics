@@ -1,20 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Crown, Dices, Flame, Hand, RefreshCw, Swords, Timer, Trophy, Users, Zap } from 'lucide-react';
+import { Check, Crown, Flame, Hand, Pencil, RefreshCw, Swords, Timer, Trash2, Trophy, Users, Zap } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import Bunsen from '../components/Bunsen';
+import { Dialog } from '../components/Dialog';
 import PageLoadingScreen from '../components/PageLoadingScreen';
 import { PageHead } from '../components/PageHead';
 import Sticker from '../components/Sticker';
 import { useToast } from '../components/Toast';
 import BoardFace from '../components/level/BoardFace';
 import LeagueBadge from '../components/level/LeagueBadge';
+import LeagueForm from '../components/level/LeagueForm';
 import { LEAGUES } from '../lib/level/league';
-import { aliasName, FACES } from '../lib/level/names';
+import { FACES, shownName } from '../lib/level/names';
 import { nameIn, outcomeOf, useSocial, type TeamLive } from '../lib/level/social';
-import { boardOf, joinLeague, leaveLeague, newName, pickFace, recordCheer, recordTeamGoal, setTeamSharing, TEAM_XP, useLevel, type LevelView } from '../lib/level/store';
+import { boardOf, inLeague, leaveLeague, pickFace, recordCheer, recordTeamGoal, setTeamSharing, TEAM_XP, useLevel, type LevelView } from '../lib/level/store';
 import { eventMeta } from '../lib/events';
 import { fromKey, shift, todayKey } from '../lib/days';
+import { SUPPORT_EMAIL } from '../lib/site';
+import { isAdmin } from '../services/firestoreService';
 import { levelService, type BoardRow, type Cheer, type Duel, type TeamScore } from '../services/levelService';
 import './Leaderboard.css';
 
@@ -35,6 +39,22 @@ function Faces({ lv, onClose }: { lv: LevelView; onClose: () => void }) {
           return <button key={f.name} disabled={!open} className={(lv.me.face ?? 0) === i ? 'is-active' : ''} aria-pressed={(lv.me.face ?? 0) === i} onClick={() => pickFace(i)}><BoardFace face={i} size={56} locked={!open} /><span>{open ? f.name : `Level ${f.level}`}</span></button>;
         })}
       </div>
+    </div>
+  );
+}
+
+/** First, second and third. The list under it says the same, so screen readers skip this. */
+function Podium({ top }: { top: { id: string; name: string; sub?: string; face: number; xp: number }[] }) {
+  return (
+    <div className="lb-podium" aria-hidden="true">
+      {[top[1], top[0], top[2]].map((r, i) => (
+        <div key={r.id} data-p={[2, 1, 3][i]}>
+          {i === 1 && <Crown size={26} fill="currentColor" className="lb-crown" />}
+          <BoardFace face={r.face} size={i === 1 ? 84 : 64} />
+          <b>{r.name}</b>{r.sub && <small>{r.sub}</small>}
+          <span className="lb-step"><em>{[2, 1, 3][i]}</em><span className="ui-tnum">{r.xp.toLocaleString()} XP</span></span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -109,11 +129,7 @@ function TeamBoard({ live, lv, uid }: { live: TeamLive; lv: LevelView; uid: stri
         <div className="panel-head">
           <div><h2>This week</h2><p>{daysLeft(week)}{champion?.last ? `. ${champion.uid === uid ? 'You' : champion.name.split(' ')[0]} won last week with ${champion.last.toLocaleString()} XP.` : '. Starts over every Monday.'}</p></div>
         </div>
-        {showPodium && (
-          <div className="lb-podium" aria-hidden="true">
-            {[podium[1], podium[0], podium[2]].map((r, i) => <div key={r.uid} data-p={[2, 1, 3][i]}>{i === 1 && <Crown size={26} fill="currentColor" className="lb-crown" />}<BoardFace face={r.face} size={i === 1 ? 84 : 64} /><b>{r.uid === uid ? 'You' : r.name.split(' ')[0]}</b><span className="lb-step"><em>{[2, 1, 3][i]}</em><span className="ui-tnum">{r.xp.toLocaleString()} XP</span></span></div>)}
-          </div>
-        )}
+        {showPodium && <Podium top={podium.map(r => ({ id: r.uid, name: r.uid === uid ? 'You' : r.name.split(' ')[0], face: r.face, xp: r.xp }))} />}
         <ol className="lb-list">
           {rows.map((r, i) => {
             const done = sent.some(c => c.to === r.uid);
@@ -183,14 +199,55 @@ function Scale({ tier }: { tier: number }) {
   );
 }
 
+/** Only the people who run the site see this: every name in a league this week and last, with a way to take one down */
+function StaffNames({ week, start }: { week: string; start: number }) {
+  const toast = useToast();
+  const [tier, setTier] = useState(start);
+  const [rows, setRows] = useState<BoardRow[] | null>(null);
+  const [removing, setRemoving] = useState<BoardRow | null>(null);
+  useEffect(() => {
+    let gone = false;
+    setRows(null);
+    Promise.all([week, shift(week, -7)].map(w => levelService.top(boardOf(w, tier), 200))).then(([now, last]) => {
+      if (!gone) setRows([...now, ...last.filter(r => !now.some(n => n.pid === r.pid))]);
+    }).catch(err => { console.error('Could not load the names:', err); if (!gone) { setRows([]); toast('The names didn’t load. Try again.', 'error'); } });
+    return () => { gone = true; };
+  }, [week, tier, toast]);
+  const remove = async (r: BoardRow) => {
+    setRemoving(null);
+    try { await levelService.removeFromLeagues(week, r.pid); setRows(old => old?.filter(x => x.pid !== r.pid) ?? null); toast(`${r.name} is off the leagues`); }
+    catch (err) { console.error(err); toast('Could not remove them. Try again.', 'error'); }
+  };
+  return (
+    <section className="panel lb-board">
+      <div className="panel-head"><div><h2>Names on the leagues</h2><p>Only staff see this. Names from this week and last week.</p></div></div>
+      <div className="ui-segment lb-staff-tiers" role="group" aria-label="League">{LEAGUES.map((l, i) => <button key={l.name} className={i === tier ? 'is-active' : ''} aria-pressed={i === tier} onClick={() => setTier(i)}>{l.name}</button>)}</div>
+      {!rows ? <div className="ui-skeleton" style={{ height: 120 }} /> : !rows.length ? <p className="ui-muted">No names in this league.</p> : (
+        <ol className="lb-list is-league is-staff">
+          {rows.map(r => (
+            <li key={r.pid}>
+              <BoardFace face={r.face} size={36} />
+              <span className="lb-who"><b>{r.name}</b><span>{r.school || 'No school shown'}</span></span>
+              <button className="ui-btn ui-btn-sm ui-btn-icon ui-btn-ghost" onClick={() => setRemoving(r)} aria-label={`Remove ${r.name} from the leagues`} title="Remove"><Trash2 size={16} /></button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {removing && <Dialog title={`Remove ${removing.name}?`} sub="Their entries come off and this account can’t join the leagues again." onClose={() => setRemoving(null)} onSubmit={() => void remove(removing)} foot={<><button type="button" className="ui-btn ui-btn-ghost" onClick={() => setRemoving(null)}>Cancel</button><button className="ui-btn ui-btn-ink">Remove</button></>}><p>{removing.school || 'No school shown'}, level {removing.level}</p></Dialog>}
+    </section>
+  );
+}
+
 function LeagueTab({ lv }: { lv: LevelView }) {
   const toast = useToast();
-  const { league, week, xp, moves } = lv.league, b = lv.me.board, on = !!b?.on;
-  const board = boardOf(week, league.tier);
+  const { currentUser } = useAuth();
+  const { league, week, xp, moves } = lv.league, b = lv.me.board, on = inLeague(lv.me);
+  const board = boardOf(week, league.tier), before = boardOf(shift(week, -7), league.tier);
   const [rows, setRows] = useState<BoardRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [rank, setRank] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [champion, setChampion] = useState<BoardRow | null>(null);
+  const [editing, setEditing] = useState(false);
   const [loads, setLoads] = useState(0);
 
   useEffect(() => {
@@ -207,13 +264,21 @@ function LeagueTab({ lv }: { lv: LevelView }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, board, loads, b?.pid]);
 
+  useEffect(() => {
+    if (!on) return;
+    let gone = false;
+    setChampion(null);
+    levelService.top(before, 1).then(([r]) => { if (!gone) setChampion(r ?? null); }).catch(err => console.error('Could not load last week’s winner:', err));
+    return () => { gone = true; };
+  }, [on, before]);
+
   // Your own row is always up to date, even before the board has heard about it
   const list = useMemo(() => {
     const others = (rows ?? []).filter(r => r.pid !== b?.pid);
-    return (b && xp ? [...others, { pid: b.pid, a: b.a, b: b.b, n: b.n, xp, level: lv.level.level, face: lv.me.face ?? 0 }] : others).sort((x, y) => y.xp - x.xp).slice(0, 50);
+    return (b?.name && xp ? [...others, { pid: b.pid, name: shownName({ name: b.name, short: !!b.short }), school: b.school ?? '', xp, level: lv.level.level, face: lv.me.face ?? 0 }] : others).sort((x, y) => y.xp - x.xp).slice(0, 50);
   }, [rows, b, xp, lv.level.level, lv.me.face]);
 
-  const join = async () => { setBusy(true); try { await joinLeague(); setLoads(n => n + 1); } catch { toast('Could not join. Check your connection and try again.', 'error'); } finally { setBusy(false); } };
+  const report = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Report a league name')}&body=${encodeURIComponent(`${league.name} league, week of ${week}\nThe name on the board: \nWhat’s wrong with it: `)}`;
   const me = list.findIndex(r => r.pid === b?.pid), ahead = me > 0 ? list[me - 1] : null;
 
   return (
@@ -232,39 +297,34 @@ function LeagueTab({ lv }: { lv: LevelView }) {
       </section>
       <Scale tier={league.tier} />
 
-      {!on ? (
-        <section className="lb-join">
-          <Sticker name="trophy" size={104} />
-          <div>
-            <h2>See who else is in {league.name}</h2>
-            <p>This board is public to everyone signed in, so it never shows who you are. You get a made-up name like “{aliasName({ a: 0, b: 0, n: 42 })}” and a drawn face. Your real name, picture, team and school stay off it, and nobody can message you.</p>
-            <div className="lb-join-act"><button className="ui-btn ui-btn-ink ui-btn-lg" disabled={busy} onClick={() => void join()}>Join the league</button><span>You can move up without joining.</span></div>
-          </div>
-        </section>
-      ) : (
+      {!on ? <LeagueForm lv={lv} league={league.name} onDone={() => setLoads(n => n + 1)} /> : editing ? <LeagueForm lv={lv} league={league.name} onDone={() => { setEditing(false); setLoads(n => n + 1); }} onCancel={() => setEditing(false)} /> : (
         <section className="panel lb-board">
           <div className="panel-head">
-            <div><h2>{league.name} this week</h2><p>{ahead ? `${(ahead.xp - xp + 1).toLocaleString()} XP to pass ${aliasName(ahead)}` : me === 0 && list.length > 1 ? 'You’re in first.' : 'Everyone here has the same target.'}</p></div>
-            <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={() => setLoads(n => n + 1)}><RefreshCw size={15} /> Refresh</button>
+            <div><h2>{league.name} this week</h2><p>{ahead ? `${(ahead.xp - xp + 1).toLocaleString()} XP to pass ${ahead.name}${ahead.name.endsWith('.') ? '' : '.'}` : me === 0 && list.length > 1 ? 'You’re in first.' : 'Everyone here has the same target.'}{champion && ` ${champion.pid === b?.pid ? 'You' : `${champion.name}${champion.school && ` from ${champion.school}`}`} won last week with ${champion.xp.toLocaleString()} XP.`}</p></div>
+            <span className="lb-head-act">
+              <button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={() => setEditing(true)}><Pencil size={15} /> Edit your name</button>
+              <button className="ui-btn ui-btn-outline ui-btn-sm" onClick={() => setLoads(n => n + 1)}><RefreshCw size={15} /> Refresh</button>
+            </span>
           </div>
-          {b && <div className="lb-alias"><BoardFace face={lv.me.face ?? 0} size={44} /><span>You’re <b>{aliasName(b)}</b> here</span><button className="ui-btn ui-btn-ghost ui-btn-sm" onClick={newName}><Dices size={16} /> New name</button></div>}
-          {failed ? <p className="ui-muted">The league didn’t load. Check your connection and refresh.</p> : !rows ? <div className="ui-skeleton" style={{ height: 200 }} /> : list.length ? (
+          {failed ? <p className="ui-muted">The league didn’t load. Check your connection and refresh.</p> : !rows ? <div className="ui-skeleton" style={{ height: 200 }} /> : list.length ? <>
+            {list.length > 2 && <Podium top={list.slice(0, 3).map(r => ({ id: r.pid, name: r.name, sub: r.school, face: r.face, xp: r.xp }))} />}
             <ol className="lb-list is-league">
               {list.map((r, i) => (
                 <li key={r.pid} className={r.pid === b?.pid ? 'is-me' : ''}>
                   <span className="lb-place ui-tnum" data-p={i + 1}>{i + 1}</span>
                   <BoardFace face={r.face} size={44} />
-                  <span className="lb-who"><b>{aliasName(r)}{r.pid === b?.pid && ' (you)'}</b><span>Level {r.level}</span></span>
+                  <span className="lb-who"><b>{r.name}{r.pid === b?.pid && ' (you)'}</b><span>Level {r.level}{r.school && `, ${r.school}`}</span></span>
                   <span className="lb-xp ui-tnum"><b>{r.xp.toLocaleString()}</b> XP</span>
                 </li>
               ))}
             </ol>
-          ) : <div className="ui-empty"><LeagueBadge tier={league.tier} size={76} /><h3>Nobody’s on the board yet this week</h3><p>Earn some XP and the top spot is yours.</p><Link to="/practice" className="ui-btn ui-btn-ink">Start practicing</Link></div>}
+          </> : <div className="ui-empty"><LeagueBadge tier={league.tier} size={76} /><h3>Nobody’s on the board yet this week</h3><p>Earn some XP and the top spot is yours.</p><Link to="/practice" className="ui-btn ui-btn-ink">Start practicing</Link></div>}
           {rank && <p className="lb-foot"><Trophy size={16} />You’re {place(rank)} this week.</p>}
           {rows && list.length === 1 && me === 0 && <p className="lb-foot"><Users size={16} />Just you so far. The league is new, and it fills up as people join.</p>}
-          <p className="lb-leave">Only this made-up name is shown. <button onClick={() => { leaveLeague().then(() => { setRows(null); toast('You’ve left the league board'); }).catch(() => toast('Could not leave. Try again.', 'error')); }}>Leave the board</button></p>
+          <p className="lb-leave">Everyone signed in can see this board. <button onClick={() => { leaveLeague().then(() => { setRows(null); toast('You’ve left the league board'); }).catch(() => toast('Could not leave. Try again.', 'error')); }}>Leave the board</button> <a href={report}>Report a name</a></p>
         </section>
       )}
+      {isAdmin(currentUser) && <StaffNames week={week} start={league.tier} />}
     </>
   );
 }

@@ -4,6 +4,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
+    // Whoever runs the site
+    function isStaff() { return signedIn() && request.auth.token.email == 'samuelasefa20@gmail.com' && request.auth.token.email_verified == true; }
 
     // ── Users ────────────────────────────────────────────────────────────────
     // Everything under a user (profile, progress, sessions, bookmarks, flashcards,
@@ -328,10 +330,20 @@ service cloud.firestore {
     }
 
     // ── Public leagues ───────────────────────────────────────────────────────
-    // boards/2026-12-28_3 is one league (0 to 4) in one week. Entries carry a made-up name under a random id.
-    // boardIds/{pid} says whose id that is, and only its owner can open it.
+    // boards/2026-12-28_3 is one league (0 to 4) in one week. Entries carry the name and school their owner chose to
+    // show, under a random id. boardIds/{pid} says whose id that is, and only its owner can open it. Staff can delete
+    // both, which takes someone off for good.
     function ownsBoardId(pid) {
       return signedIn() && get(/databases/$(database)/documents/boardIds/$(pid)).data.uid == request.auth.uid;
+    }
+    // Letters only, so no phone numbers, emails or links. The site checks the same things in level/names.ts.
+    function isName(v) {
+      return v is string && v.size() >= 2 && v.size() <= 60
+        && v.matches("^\\p{L}[\\p{L}\\p{M} .'’-]*$") && !v.matches('.*[.]\\p{L}{2}.*');
+    }
+    function isSchool(v) {
+      return v is string && v.size() >= 2 && v.size() <= 80
+        && v.matches("^[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N} .,'’&()/#-]*$") && !v.matches('.*[.]\\p{L}{2}.*') && !v.matches('.*[0-9]{4}.*');
     }
     // Days that have started somewhere on Earth since Monday, at 1,500 XP each
     function mostXp(start) {
@@ -343,19 +355,21 @@ service cloud.firestore {
       return board.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])_[0-4]$')
         && start.dayOfWeek() == 1
         && request.time > start - duration.value(15, 'h') && request.time < start + duration.value(8, 'd')
-        && d.keys().hasOnly(['xp', 'level', 'face', 'a', 'b', 'n', 'at']) && d.at == request.time
+        && d.keys().hasOnly(['xp', 'level', 'face', 'name', 'school', 'at']) && d.at == request.time
         && count(d.xp, 10500) && d.xp <= mostXp(start)
         && count(d.level, 118) && d.level >= 1 && count(d.face, 11)
-        && count(d.a, 63) && count(d.b, 63) && count(d.n, 99) && d.n >= 1;
+        && isName(d.name) && (!('school' in d) || isSchool(d.school));
     }
     match /boards/{board}/people/{pid} {
       allow read: if signedIn();
       allow create: if ownsBoardId(pid) && validEntry(board);
       allow update: if ownsBoardId(pid) && validEntry(board) && request.resource.data.xp >= resource.data.xp;
-      allow delete: if ownsBoardId(pid);
+      // An entry whose id is gone was taken down by staff, so anyone may finish clearing it
+      allow delete: if signedIn() && (isStaff() || !exists(/databases/$(database)/documents/boardIds/$(pid)) || ownsBoardId(pid));
     }
     match /boardIds/{pid} {
-      allow get, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow get: if signedIn() && (resource == null || resource.data.uid == request.auth.uid);
+      allow delete: if signedIn() && (isStaff() || resource == null || resource.data.uid == request.auth.uid);
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
     }
 
@@ -403,7 +417,7 @@ service cloud.firestore {
     // ── Official bank ────────────────────────────────────────────────────────
     match /officialQuestions/{document=**} {
       allow read: if signedIn();
-      allow write: if signedIn() && request.auth.token.email == 'samuelasefa20@gmail.com';
+      allow write: if isStaff();
     }
   }
 }

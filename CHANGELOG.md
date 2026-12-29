@@ -2,6 +2,14 @@
 
 All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [2.4.1] - 2026-12-29
+
+### Changed
+- Public leagues show real names and schools instead of made-up names, so people get credit for their work. You see how your entry looks before you join, and can use just your last initial or leave your school off
+- Anyone who joined under a made-up name is asked again. No real name goes up until they say so
+- Leagues have a podium for the top three and show who won last week
+- The terms, privacy policy and community guidelines cover names on leagues, with a way to report one and have it taken down
+
 ## [2.4.0] - 2026-12-29
 
 ### Levels
@@ -146,6 +154,7 @@ A full rebuild of Sciolytics, with a complete guide for every 2027 event.
 
 First release.
 
+[2.4.1]: https://github.com/sciolytics/Sciolytics/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/sciolytics/Sciolytics/compare/v2.3.1...v2.4.0
 [2.3.1]: https://github.com/sciolytics/Sciolytics/compare/v2.3.0...v2.3.1
 [2.3.0]: https://github.com/sciolytics/Sciolytics/compare/v2.2.0...v2.3.0

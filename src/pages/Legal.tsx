@@ -47,6 +47,7 @@ const TERMS: Doc = {
     { id: 'content', title: 'What you make here', body: <>
       <p>Tests, cheat sheets, notes, chat messages and anything else you write belong to you. You give us permission to store, copy, format and display them, only as far as running Sciolytics takes, and only to the people you share them with. That permission ends when you delete the content or your account.</p>
       <p>When you make a test public, any signed-in person can take it, rate it and see your name on it. If you make it private again or delete it, new people can’t open it, though results people already have stay with them.</p>
+      <p>If you join a public league, any signed-in person can see the name and school you enter, with your level and weekly XP. Use your own name and your own school. We may take down an entry that’s fake, rude or someone else’s, or that got there by cheating, and stop that account from joining again.</p>
       <p>Only post what you have the right to share. That rules out tests under an embargo or from a tournament that hasn’t happened yet, and material whose owner hasn’t allowed it to be copied. The <Link to="/copyright">copyright page</Link> explains how to report a problem.</p>
     </> },
     { id: 'conduct', title: 'Using it fairly', body: <>
@@ -98,7 +99,7 @@ const PRIVACY: Doc = {
   short: [
     'No ads and no trackers, and we never sell your information.',
     'Your answers, scores, notes and plans are private to you. Your team sees your name and what you post to it.',
-    'Leaderboards are up to you. You’re on one only after you press Join, and public ones use a made-up name.',
+    'Leaderboards are up to you. You’re on one only after you press Join. The public ones show the name and school you choose to anyone signed in.',
     'Your rules manual stays in your browser. It is never uploaded.',
     'You can download everything or delete your account yourself, from your profile.',
     'Accounts are for people 13 and older.',
@@ -112,7 +113,7 @@ const PRIVACY: Doc = {
         ['Study activity: answers, scores, times, bookmarks, flashcards, study plan, build event runs, wiki notes and cheat sheets', 'To grade you, chart your progress and bring back what you missed', 'Only you'],
         ['XP, level, streak, quests and badges, worked out from your study activity', 'To show how far you’ve come', 'Only you, unless you join a leaderboard'],
         ['Team leaderboard, if you join: XP this week, last week and today, level, streak and the face you picked', 'So teammates can compare and cheer each other on', 'People on your teams, next to your name'],
-        ['Public league, if you join: XP this week, level, a face and a made-up name such as “Quiet Falcon 27”', 'To rank people at about the same level', 'Anyone signed in. Your real name, team and school aren’t part of it.'],
+        ['Public league, if you join: the name you enter, in full or with just your last initial, your school unless you leave it blank, XP this week, level and the face you picked', 'To rank people at about the same level and give them credit for it', 'Anyone signed in. You see exactly what they will before you join. Your email, picture, team and answers aren’t part of it.'],
         ['High fives and Question Rush duels: who sent it, the questions and both scores', 'To deliver them', 'You and the teammate. People who manage the team can also open them.'],
         ['Tests you write, and star ratings you give', 'So you can use and share them', 'Only you, until you share a test. Public tests show your name to anyone signed in.'],
         ['Team details: name, members, roles, rosters, assignments and calendar', 'To run your team', 'People on that team'],
@@ -163,7 +164,7 @@ const PRIVACY: Doc = {
     </> },
     { id: 'keep', title: 'How long we keep it', body: <>
       <p>Your account information stays until you delete it or your account. Deleting your account erases your profile, study history, notes, tests, ratings and chat messages right away. If one of your messages had replies, it’s replaced with “This message was deleted.” Things you typed into shared team pages, such as an assignment or a name on a roster, belong to the team and stay until the team removes them. A report you sent stays with the team’s managers until they close it.</p>
-      <p>Leaving a leaderboard takes your entry off it right away, and so does deleting your account. Public league entries older than last week go the next time you study. Duels go after two weeks. Leaving a team also removes your high fives and duels there.</p>
+      <p>Leaving a leaderboard takes your entry off it right away, and so does deleting your account. Changing your name or school there takes the old one down too. Public league entries older than last week go the next time you study. Duels go after two weeks. Leaving a team also removes your high fives and duels there.</p>
       <p>Partner tests are erased when their host deletes their account, or the next time that host starts a new one after 30 days. Google says it can take up to 180 days for deleted sign-in details to leave its backups, and that sign-in IP addresses are kept for a few weeks.</p>
     </> },
     { id: 'choices', title: 'Your choices', body: <>
@@ -171,14 +172,15 @@ const PRIVACY: Doc = {
         <li><b>See it or take it with you.</b> <Link to="/profile#data">Download your data</Link> as a file.</li>
         <li><b>Fix it.</b> Edit your <Link to="/profile">profile</Link>, tests, notes and messages.</li>
         <li><b>Delete it.</b> Delete single items where they are, or your <Link to="/profile#data">whole account</Link>.</li>
-        <li><b>Get off a leaderboard.</b> Turn sharing off in <Link to="/settings#levels">settings</Link>.</li>
+        <li><b>Change how you appear, or get off a leaderboard.</b> Edit your name and school on the <Link to="/leaderboard?tab=leagues">leagues page</Link>, or turn sharing off in <Link to="/settings#levels">settings</Link>.</li>
         <li><b>Ask us.</b> Email <Mail about="Privacy request" /> from the address on your account. We’ll answer within 30 days.</li>
       </ul>
       <p>Depending on where you live, such as California, the UK or the European Union, the law may give you more rights, including to object to how your information is used or to complain to a regulator. We’ll honor these rights wherever you live. We use your information because you asked for the service, because you agreed, or because we need it to keep the site safe.</p>
     </> },
     { id: 'children', title: 'Children, parents and schools', body: <>
       <p>Science Olympiad has younger competitors, so the wiki, the rules and the help pages work with no account and we don’t collect names or contact details there. Accounts are only for people 13 and older. We ask for a birth month and year before an account can be used. If the answer is under 13, the account and anything in it are deleted.</p>
-      <p>If you’re a parent or guardian and think your child under 13 has an account, email <Mail about="Child’s account" />. We’ll show you what we have, delete it and stop collecting more. You can ask the same for a teenager in your care.</p>
+      <p>If you’re a parent or guardian and think your child under 13 has an account, email <Mail about="Child’s account" />. We’ll show you what we have, delete it and stop collecting more. You can ask the same for a teenager in your care, including taking their name off a leaderboard.</p>
+      <p>If you’re under 18, check with a parent or guardian before you put your name and school on a public league. You can study, earn XP and move up without joining one.</p>
       <p>Schools: we aren’t under contract with any school and we don’t collect education records from one. Coaches choose to use Sciolytics on their own.</p>
     </> },
     { id: 'safe', title: 'Keeping it safe', body: <>
@@ -192,7 +194,7 @@ const PRIVACY: Doc = {
 
 const GUIDELINES: Doc = {
   path: '/guidelines', name: 'Community', title: 'Community Guidelines', icon: HeartHandshake,
-  lead: 'For team chat, public tests, partner mode and anywhere else people meet on Sciolytics.',
+  lead: 'For team chat, public tests, leaderboards, partner mode and anywhere else people meet on Sciolytics.',
   short: [
     'Treat people the way you’d want your teammates treated.',
     'Keep private details private, yours and other people’s.',
@@ -212,7 +214,8 @@ const GUIDELINES: Doc = {
       <li><b>Private information.</b> No addresses, phone numbers, passwords, schedules or photos of someone who didn’t agree.</li>
       <li><b>Encouraging harm,</b> such as self-harm, eating disorders, drugs, weapons or dangerous stunts.</li>
       <li><b>Unreleased or stolen tests,</b> or asking for answers during a tournament.</li>
-      <li><b>Spam, scams and pretending</b> to be someone else.</li>
+      <li><b>Spam, scams and pretending</b> to be someone else, including a fake name or school on a league.</li>
+      <li><b>Using the leagues to find people.</b> Don’t look up, contact or bother someone because you saw their name and school there.</li>
     </ul> },
     { id: 'adults', title: 'Adults and students', body: <>
       <p>Teams often mix students and coaches, so Sciolytics has no private one-to-one messages. Adults should talk to students in channels the whole team can read, keep it about the team, and never ask a student to move to a private app.</p>
@@ -220,7 +223,7 @@ const GUIDELINES: Doc = {
     </> },
     { id: 'report', title: 'How to report something', body: <>
       <p>In team chat, open the menu on a message and choose <b>Report</b>. It goes to the people who manage your team. You can also choose <b>Hide their messages</b> from someone’s picture. They won’t be told.</p>
-      <p>If the problem is with a manager, a public test or something your team isn’t handling, email <Mail about="Report" />. Say where it happened and what was said. A screenshot helps. We won’t tell the person who reported them.</p>
+      <p>If the problem is with a manager, a public test, a name on a league or something your team isn’t handling, email <Mail about="Report" />. Say where it happened and what was said. A screenshot helps. We won’t tell the person who reported them.</p>
     </> },
     { id: 'act', title: 'What happens next', body: <p>Depending on how serious it is, we may remove the content, give a warning, remove someone from a team or close their account. Serious threats and anything that puts a child at risk go to the authorities.</p> },
     { id: 'help', title: 'If someone needs help now', body: <>

@@ -13,7 +13,7 @@ const E = await lib('level/engine.ts');
 const { questsOf, weekQuestOf } = await lib('level/quests.ts');
 const { LEAGUES, leagueOf } = await lib('level/league.ts');
 const { badgesOf, nearest } = await lib('level/badges.ts');
-const { aliasName, FACES, FIRST, newAlias, SECOND } = await lib('level/names.ts');
+const { FACES, guessName, nameProblem, schoolProblem, shortName, shownName } = await lib('level/names.ts');
 
 const problems = [];
 let checks = 0;
@@ -161,8 +161,14 @@ ok('steps go up', badges.every((b, i) => b.metal === null || !b.metal || b.need 
 is('closest next', nearest(badges, 1)[0].id, 'hard-1');
 
 // ── Names ──
-is('name lists', [FIRST.length, SECOND.length, new Set(FIRST).size, new Set(SECOND).size], [64, 64, 64, 64]);
-ok('names read well', /^[A-Z][a-z]+ [A-Z][a-z]+ \d{1,2}$/.test(aliasName(newAlias())));
+for (const n of ['Priya Shah', 'Elena Kowalczyk-Fernandez', 'Seán O’Brien', "Mary O'Neil", 'J.R. Smith', 'Martin King Jr.', 'José', '李小龙', 'Nguyễn Thị Minh', '  Tom   Okafor ']) is(`${n} is a name`, nameProblem(n), null);
+for (const n of ['', ' ', 'A', 'x'.repeat(61), '555 123 4567', 'me@school.org', 'www.site.com', 'Ben 2009', '<b>Ben</b>', '-Ben', 'Ben_S', 'Ben 🔥']) ok(`${n || 'nothing'} isn’t a name`, nameProblem(n));
+for (const s of ['', 'Cedar Ridge High School', 'P.S. 118', 'St. Mary’s Prep (Lower)', 'Texas A&M Junior High', 'École Secondaire No. 4', "Bishop O'Dowd"]) is(`${s || 'nothing'} is fine as a school`, schoolProblem(s), null);
+for (const s of ['x', 'x'.repeat(81), 'troy.edu', 'https://troy.edu', 'call 5551234567', 'Troy 😀', 'a@b']) ok(`${s} isn’t a school`, schoolProblem(s));
+is('school account names', ['Shah, Priya (Student)', 'PRIYA SHAH 27', 'Priya Shah [CRHS]', 'priya.shah', '12345', 'Shah, Priya, M', 'Priya Shah'].map(guessName), ['Priya Shah', 'PRIYA SHAH', 'Priya Shah', '', '', 'Shah Priya M', 'Priya Shah']);
+is('last initials', ['Priya Shah', 'Elena Maria Kowalczyk-Fernandez', 'José', 'ben li', '李 小龙'].map(shortName), ['Priya S.', 'Elena K.', 'José', 'ben L.', '李 小.']);
+is('what’s shown', [shownName({ name: ' Priya  Shah ', short: false }), shownName({ name: 'Priya Shah', short: true })], ['Priya Shah', 'Priya S.']);
+ok('a short name still passes the check', ['Priya Shah', 'Elena Maria Kowalczyk-Fernandez', 'José'].every(n => !nameProblem(shortName(n))));
 ok('faces open in order', FACES.every((f, i) => !i || f.level >= FACES[i - 1].level));
 
 if (problems.length) { console.error(problems.slice(0, 40).join('\n')); console.error(`\n${problems.length} of ${checks} checks failed`); process.exit(1); }

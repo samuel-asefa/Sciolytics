@@ -1,17 +1,47 @@
 /**
- * Names for the public leagues. They're picked from these two lists and never typed, so nobody can put
- * a real name, a school or anything rude on the board. The database only stores the positions in the
- * lists: add new words at the end, and never remove or reorder any.
+ * Names and schools on the public leagues. They're real, so people type them. What they can hold is
+ * checked here for a clear message, and again in firestore.rules.
  */
-export const FIRST = 'Quiet Swift Bright Calm Bold Clever Steady Brave Quick Silent Golden Silver Amber Scarlet Crimson Violet Emerald Sapphire Copper Ivory Misty Frosty Sunny Stormy Northern Southern Eastern Western Coastal Alpine Arctic Desert Wild Noble Lucky Happy Gentle Mighty Rapid Agile Nimble Sharp Keen Patient Curious Daring Loyal Proud Humble Cosmic Lunar Solar Stellar Electric Midnight Morning Evening Winter Summer Autumn Royal Rustic Modern Hidden'.split(' ');
-export const SECOND = 'Falcon Otter Fox Wolf Hawk Owl Bear Lynx Raven Heron Eagle Tiger Panther Jaguar Leopard Cheetah Lion Puma Cougar Bobcat Badger Beaver Bison Moose Elk Deer Hare Rabbit Marten Seal Dolphin Orca Whale Shark Marlin Salmon Turtle Penguin Puffin Pelican Crane Swan Sparrow Robin Finch Wren Osprey Condor Kestrel Kingfisher Gecko Iguana Cobra Viper Python Panda Koala Horse Mustang Stallion Zebra Gazelle Antelope Mongoose'.split(' ');
-
-export interface Alias { a: number; b: number; n: number }
-export const aliasName = ({ a, b, n }: Alias) => `${FIRST[a] ?? FIRST[0]} ${SECOND[b] ?? SECOND[0]} ${n}`;
-export function newAlias(): Alias {
-  const r = crypto.getRandomValues(new Uint32Array(3));
-  return { a: r[0] % FIRST.length, b: r[1] % SECOND.length, n: 1 + (r[2] % 99) };
+export interface Shown {
+  name: string;
+  /** Empty when they'd rather not say */
+  school: string;
+  /** "Priya S." instead of "Priya Shah" */
+  short: boolean;
 }
+export const NAME_MAX = 60, SCHOOL_MAX = 80;
+
+export const tidy = (s: string) => s.normalize('NFC').replace(/\s+/g, ' ').trim();
+/** A dot with letters right after it is a web address, not an initial */
+const LINK = /\.\p{L}{2}/u;
+
+export function nameProblem(raw: string): string | null {
+  const name = tidy(raw);
+  if (!name) return 'Type your name.';
+  if (name.length < 2 || name.length > NAME_MAX) return `Use 2 to ${NAME_MAX} letters.`;
+  return /^\p{L}[\p{L}\p{M} .'’-]*$/u.test(name) && !LINK.test(name) ? null : 'Use letters only, the way your name is written.';
+}
+export function schoolProblem(raw: string): string | null {
+  const school = tidy(raw);
+  if (!school) return null;
+  if (school.length < 2 || school.length > SCHOOL_MAX) return `Use 2 to ${SCHOOL_MAX} characters.`;
+  return /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,'’&()/#-]*$/u.test(school) && !LINK.test(school) && !/\d{4}/.test(school) ? null : 'Use the school’s name, with no links or long numbers.';
+}
+
+/** The name on a Google account, without the extras schools add: "Shah, Priya (Student) 27" is Priya Shah */
+export function guessName(raw: string): string {
+  const plain = tidy(raw.replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').replace(/[^\p{L}\p{M} .,'’-]/gu, ' '));
+  const [last, first, ...more] = plain.split(',').map(tidy);
+  const name = first && !more.length ? `${first} ${last}` : tidy(plain.replace(/,/g, ' '));
+  return nameProblem(name) ? '' : name;
+}
+
+/** First name and last initial. One-word names stay whole. */
+export function shortName(full: string): string {
+  const words = tidy(full).split(' ');
+  return words.length > 1 ? `${words[0]} ${[...words[words.length - 1]][0].toUpperCase()}.` : words[0];
+}
+export const shownName = (s: Pick<Shown, 'name' | 'short'>) => (s.short ? shortName(s.name) : tidy(s.name));
 
 /** Faces for the board. More open up as you level. */
 export const FACES: { name: string; level: number }[] = [
