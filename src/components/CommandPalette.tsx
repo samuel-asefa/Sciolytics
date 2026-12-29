@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Search, CornerDownLeft, LayoutDashboard, PenTool, BarChart3, Users, Globe, PlusSquare, BookOpen,
   Layers, FileText, Bookmark, Handshake, User, Settings, HelpCircle, Info, Mail, HeartHandshake, Moon,
-  FilePlus, CalendarCheck, Zap, Scale, FileSearch, Copyright, ShieldCheck,
+  FilePlus, CalendarCheck, Zap, Scale, FileSearch, Copyright, ShieldCheck, Calculator, Route,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
@@ -11,6 +11,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { EVENTS, hasQuestions } from '../lib/events';
 import { BLURBS } from '../data/guides';
 import { RULE_EVENTS } from '../lib/ruleEvents';
+import { BUILD_EVENTS, PLANNER_NAMES, hasBuildTool } from '../lib/buildTools/events';
 
 interface Command {
   id: string;
@@ -47,6 +48,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       { id: 'p-wiki', label: 'Event wiki', group: 'Pages', icon: BookOpen, run: go('/wiki'), keywords: 'guides notes' },
       { id: 'p-rules', label: '2027 rules', group: 'Pages', icon: Scale, run: go('/rules'), keywords: 'manual limits calculator goggles eye protection compare general' },
       { id: 'p-manual', label: 'Your rules manual', group: 'Pages', icon: FileSearch, run: go('/rules/manual'), keywords: 'pdf search official reader' },
+      { id: 'p-build', label: 'Build tools', group: 'Pages', icon: Calculator, run: go('/build'), keywords: 'score calculator scoring runs log practice device flight stopwatch track simulator predict' },
       { id: 'p-flash', label: 'Flashcards', group: 'Pages', icon: Layers, run: go('/flashcards'), requiresAuth: true, keywords: 'review memorize' },
       { id: 'p-cheat', label: 'Cheat sheets', group: 'Pages', icon: FileText, run: go('/cheatsheets'), requiresAuth: true, keywords: 'notes binder print' },
       { id: 'p-bookmarks', label: 'Bookmarks', group: 'Pages', icon: Bookmark, run: go('/bookmarks'), requiresAuth: true, keywords: 'saved' },
@@ -109,13 +111,22 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
       run: go(`/rules/${e.wikiId}`),
     }));
 
+    const build: Command[] = RULE_EVENTS.filter(e => hasBuildTool(e.wikiId)).flatMap(e => {
+      const { planner } = BUILD_EVENTS[e.wikiId];
+      const row = { group: 'Practice' as const, color: e.color, hint: 'Build tools' };
+      return [
+        { ...row, id: `b-${e.slug}`, label: `${e.name} score calculator`, icon: Calculator, keywords: `run log build division ${e.divisions.join(' ')}`, run: go(`/build/${e.wikiId}`) },
+        ...(planner ? [{ ...row, id: `t-${e.slug}`, label: `${e.name} ${PLANNER_NAMES[planner].toLowerCase()}`, icon: Route, keywords: 'track simulator path planner drive aim misalignment', run: go(`/build/${e.wikiId}?view=track`) }] : []),
+      ];
+    });
+
     const actions: Command[] = [
       { id: 'a-dark', label: isDark ? 'Switch to light mode' : 'Switch to dark mode', group: 'Actions', icon: Moon, run: toggleDark, keywords: 'theme dark light' },
       { id: 'a-new', label: 'New custom test', group: 'Actions', icon: FilePlus, run: go('/create', { createNew: true }), requiresAuth: true },
       { id: 'a-partner', label: 'Start a partner session', group: 'Actions', icon: Handshake, run: go('/partner'), requiresAuth: true },
     ];
 
-    return [...actions, ...pages, ...practice, ...study, ...rules].filter(c => currentUser || !c.requiresAuth);
+    return [...actions, ...pages, ...practice, ...study, ...rules, ...build].filter(c => currentUser || !c.requiresAuth);
   }, [navigate, currentUser, toggleDark, isDark]);
 
   const results = useMemo(() => {

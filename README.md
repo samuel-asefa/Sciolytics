@@ -26,6 +26,7 @@
   <tr><td nowrap><b>26,500+ questions</b></td><td>Easy, medium and hard, in multiple choice and free response, for every event of the 2027 season</td></tr>
   <tr><td nowrap><b>33 event guides</b></td><td>Illustrated, with worked examples, and open to read without an account</td></tr>
   <tr><td nowrap><b>2027 rules</b></td><td>Every event’s rules in plain language, with 3D models of the build events you can turn and take apart</td></tr>
+  <tr><td nowrap><b>Build tools</b></td><td>Score calculators and practice logs for 11 build events, plus track simulators for Hovercraft, Scrambler and Electric Vehicle</td></tr>
   <tr><td nowrap><b>1,850+ flashcards</b></td><td>Key terms on a spaced repetition schedule, plus a card for every question</td></tr>
   <tr><td nowrap><b>AI feedback</b></td><td>Written answers are compared with the answer key, and you can ask why you missed something</td></tr>
   <tr><td nowrap><b>Partner tests</b></td><td>Take one test together on a shared answer sheet, live</td></tr>
@@ -72,6 +73,12 @@ Highlight a passage, add a note, or turn a guide into a cheat sheet.
 - **Packing checklists**, a table that compares every event, and a filter for what is new in 2027.
 - **3D models** of 10 events that you can turn, take apart and resize.
 - **Your own manual**: open your copy of the official PDF and search it. The file never leaves your browser.
+
+### Build events
+- **Score calculators** for 11 events, with the 2027 rules worked out part by part and a stopwatch built in.
+- **Practice log** with a chart of your runs, where your points go, a range for tournament day, and the chance of reaching your goal. Print it or save it as a spreadsheet.
+- **Hovercraft track simulator** that shows how far off your aim can be before a rail is touched, and what that costs.
+- **Scrambler and Electric Vehicle planners** for launch angle, driving distance and wheel turns.
 
 ### Together
 - **Partner mode**: share a 6-character code and answer one test on the same live sheet.
@@ -123,6 +130,7 @@ npm run lint
 npm run questions  # rebuild and check the question bank
 npm run guides     # check every guide and flashcard deck
 npm run rules      # check every rule sheet
+npm run scores     # check the build event scoring against the 2027 rules
 ```
 
 Requires Node 18+.

@@ -8,6 +8,7 @@ import { BLURBS } from '../data/guides/blurbs';
 import { GUIDE_COUNTS } from '../data/guides/counts';
 import { RULE_EVENTS } from './ruleEvents';
 import { RULE_FACTS } from '../data/rules/facts';
+import { BUILD_EVENTS, PLANNER_NAMES, hasBuildTool } from './buildTools/events';
 
 export const SITE_URL = 'https://sciolytics.vercel.app';
 
@@ -40,6 +41,16 @@ const rules: PageMeta[] = RULE_EVENTS.map(e => ({
   heading: `${e.name} rules 2027, explained`,
 }));
 
+const build: PageMeta[] = RULE_EVENTS.filter(e => hasBuildTool(e.wikiId)).map(e => {
+  const { planner } = BUILD_EVENTS[e.wikiId];
+  return {
+    path: `/build/${e.wikiId}`,
+    title: `${e.name} score calculator 2027 | Sciolytics`,
+    description: `Score ${/^[aeiou]/i.test(e.name) ? 'an' : 'a'} ${e.name} run with the 2027 Science Olympiad rules, log your practice and see what you would likely get on tournament day.${planner ? ` With a ${PLANNER_NAMES[planner].toLowerCase()}.` : ''} Free, ${e.divisions.length > 1 ? 'Divisions B and C' : `Division ${e.divisions[0]}`}.`,
+    heading: `${e.name} score calculator 2027`,
+  };
+});
+
 export const PUBLIC_PAGES: PageMeta[] = [
   HOME,
   {
@@ -56,6 +67,13 @@ export const PUBLIC_PAGES: PageMeta[] = [
     heading: 'Science Olympiad 2027 rules, explained',
   },
   ...rules,
+  {
+    path: '/build',
+    title: 'Science Olympiad 2027 build event score calculators | Sciolytics',
+    description: `Free score calculators and practice logs for ${build.length} Science Olympiad build events, with track simulators for Hovercraft, Scrambler and Electric Vehicle.`,
+    heading: 'Science Olympiad 2027 build event score calculators',
+  },
+  ...build,
   {
     path: '/help',
     title: 'Help and FAQ | Sciolytics',

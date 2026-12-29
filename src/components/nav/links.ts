@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  Bookmark, BookOpen, Calendar, CalendarCheck, ChartColumn, CircleHelp, FileText, Globe, Handshake,
+  Bookmark, BookOpen, Calendar, CalendarCheck, Calculator, ChartColumn, CircleHelp, FileText, Globe, Handshake,
   House, KeyRound, Layers, Scale, SquarePen, Users, Zap,
 } from 'lucide-react';
 import type { StickerName } from '../Sticker';
@@ -15,6 +15,7 @@ export const TABS: NavTab[] = [
       { to: '/practice', label: 'Question bank', text: 'Pick an event and build a test', icon: CircleHelp, sticker: 'questions' },
       { to: '/rush', label: 'Question Rush', text: 'Beat the clock for three stars', icon: Zap, sticker: 'rush', isNew: true },
       { to: '/partner', label: 'Partner mode', text: 'One answer sheet, two people', icon: Handshake, sticker: 'partner' },
+      { to: '/build', label: 'Build tools', text: 'Score runs and log practice', icon: Calculator, sticker: 'build', isNew: true },
       { to: '/community', label: 'Community tests', text: 'Take what other teams wrote', icon: Globe, sticker: 'medal' },
     ],
   },

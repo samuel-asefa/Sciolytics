@@ -13,7 +13,7 @@ import { firestoreService, type Team } from './firestoreService';
 import { partnerService } from './partnerService';
 
 /** Every collection under users/{uid} */
-const PRIVATE = ['profile', 'progress', 'answers', 'sessions', 'bookmarks', 'study', 'planner', 'cheatsheets', 'wikiNotes', 'notifications', 'partner', 'chat'] as const;
+const PRIVATE = ['profile', 'progress', 'answers', 'sessions', 'bookmarks', 'study', 'planner', 'cheatsheets', 'wikiNotes', 'notifications', 'partner', 'chat', 'builds'] as const;
 
 const plain = (v: unknown): unknown => {
   if (v instanceof Timestamp) return v.toDate().toISOString();

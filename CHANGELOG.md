@@ -2,6 +2,18 @@
 
 All notable changes to Sciolytics are listed here. Versions follow [semantic versioning](https://semver.org/).
 
+## [2.3.0] - 2026-12-29
+
+### Build tools
+- Score calculators for 11 build events, worked out part by part from the 2027 rules, with a stopwatch
+- A practice log for each one, with a chart of your runs, where your points go, a likely score for tournament day and the chance of reaching your goal. Print it or save it as a spreadsheet
+- A Hovercraft track simulator that shows how far off your aim can be before the craft touches a rail, and what that costs
+- Planners for Scrambler, with the launch angle and best can gap, and Electric Vehicle, with how far to drive out and back up
+- Works without an account. Signed in, your runs follow you to any device, and runs logged with no signal are sent once you’re back online
+
+### Fixed
+- Rule pages keep space for a 3D model while it loads, so the text below stays put
+
 ## [2.2.0] - 2026-12-29
 
 ### Team chat
@@ -104,6 +116,7 @@ A full rebuild of Sciolytics, with a complete guide for every 2027 event.
 
 First release.
 
+[2.3.0]: https://github.com/sciolytics/Sciolytics/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/sciolytics/Sciolytics/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/sciolytics/Sciolytics/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/sciolytics/Sciolytics/compare/v2.0.0...v2.0.1

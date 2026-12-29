@@ -8,6 +8,7 @@ import { loadRules } from '../data/rules';
 import { LEVELS, linesFor, newCount, pageOf, refFor, type Level, type RuleLine, type RuleSection, type RuleSheet } from '../lib/rulesFormat';
 import { ruleEvent } from '../lib/ruleEvents';
 import { hasQuestions, type Division } from '../lib/events';
+import { hasBuildTool } from '../lib/buildTools/events';
 import { useRulesDivision } from '../lib/useRulesDivision';
 import { useAuth } from '../contexts/AuthContext';
 import PageLoadingScreen from '../components/PageLoadingScreen';
@@ -173,6 +174,7 @@ export default function EventRules() {
           )}
           {fresh > 0 && <button className={`ui-chip${onlyNew ? ' is-active' : ''}`} aria-pressed={onlyNew} onClick={() => setOnlyNew(v => !v)}><Sparkles size={14} /> New for 2027 <span className="ui-tnum">{fresh}</span></button>}
           <span className="rl-bar-end">
+            {hasBuildTool(event.wikiId) && <Link to={`/build/${event.wikiId}`} className="ui-btn ui-btn-outline ui-btn-sm"><Calculator size={16} /> Score a run</Link>}
             {!sheet.trial && <Link to={`/wiki/${event.wikiId}`} className="ui-btn ui-btn-outline ui-btn-sm"><BookOpen size={16} /> Guide</Link>}
             {currentUser && hasQuestions(event.name) && <Link to="/practice" state={{ selectedEvent: event.name }} className="ui-btn ui-btn-ink ui-btn-sm"><PenTool size={16} /> Practice</Link>}
             <button className="ui-btn ui-btn-ghost ui-btn-sm ui-btn-icon" onClick={() => window.print()} aria-label="Print this page" title="Print"><Printer size={16} /></button>

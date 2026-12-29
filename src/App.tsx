@@ -39,6 +39,8 @@ const Wiki = lazy(() => import('./pages/Wiki'));
 const EventWiki = lazy(() => import('./pages/EventWiki'));
 const Rules = lazy(() => import('./pages/Rules'));
 const EventRules = lazy(() => import('./pages/EventRules'));
+const BuildTools = lazy(() => import('./pages/BuildTools'));
+const BuildTool = lazy(() => import('./pages/BuildTool'));
 const RulesManual = lazy(() => import('./pages/RulesManual'));
 const Settings = lazy(() => import('./pages/Settings'));
 const Flashcards = lazy(() => import('./pages/Flashcards'));
@@ -68,6 +70,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/wiki': 'Event wiki',
   '/rules': '2027 rules',
   '/rules/manual': 'Your rules manual',
+  '/build': 'Build tools',
   '/flashcards': 'Flashcards',
   '/cheatsheets': 'Cheat sheets',
   '/partner': 'Partner mode',
@@ -138,6 +141,8 @@ function App() {
                       <Route path="/rules" element={<Rules />} />
                       <Route path="/rules/manual" element={<RulesManual />} />
                       <Route path="/rules/:eventId" element={<EventRules />} />
+                      <Route path="/build" element={<BuildTools />} />
+                      <Route path="/build/:eventId" element={<BuildTool />} />
                       <Route path="/terms" element={<Legal page="terms" />} />
                       <Route path="/privacy" element={<Legal page="privacy" />} />
                       <Route path="/guidelines" element={<Legal page="guidelines" />} />

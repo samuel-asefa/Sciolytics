@@ -16,7 +16,9 @@ const PRACTICE: MenuEntry[] = [
   { to: '/practice', title: 'Question bank', text: 'Filter by event, division and difficulty', sticker: 'questions' },
   { to: '/rush', title: 'Question Rush', text: 'Beat the clock for three stars', sticker: 'rush', isNew: true },
   { to: '/partner', title: 'Partner mode', text: 'One answer sheet, two people', sticker: 'partner' },
+  { to: '/build', title: 'Build tools', text: 'Score a run and log your practice', sticker: 'build', isNew: true },
   { to: '/analytics', title: 'Analytics', text: 'See which topics cost you points', sticker: 'chart' },
+  { to: '/community', title: 'Community tests', text: 'Take what other teams wrote', sticker: 'medal' },
 ];
 
 const STUDY: MenuEntry[] = [

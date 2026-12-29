@@ -104,11 +104,11 @@ const PRIVACY: Doc = {
   ],
   sections: [
     { id: 'collect', title: 'What we keep, and why', body: <>
-      <p>You can read the wiki, rules and help pages without telling us anything. If you sign in, this is what gets saved:</p>
+      <p>You can use the wiki, rules, build tools and help pages without telling us anything. If you sign in, this is what gets saved:</p>
       <Facts head={['What', 'Why', 'Who can see it']} rows={[
         ['Name, email address and picture from your Google account', 'To sign you in and show who you are', 'You. Your teams and test partners see your name, and partners see your picture. Nobody else sees your email.'],
         ['Profile details: school, location, graduation year, division, bio', 'All optional. Your division picks which questions you get', 'Only you'],
-        ['Study activity: answers, scores, times, bookmarks, flashcards, study plan, wiki notes and cheat sheets', 'To grade you, chart your progress and bring back what you missed', 'Only you'],
+        ['Study activity: answers, scores, times, bookmarks, flashcards, study plan, build event runs, wiki notes and cheat sheets', 'To grade you, chart your progress and bring back what you missed', 'Only you'],
         ['Tests you write, and star ratings you give', 'So you can use and share them', 'Only you, until you share a test. Public tests show your name to anyone signed in.'],
         ['Team details: name, members, roles, rosters, assignments and calendar', 'To run your team', 'People on that team'],
         ['Team chat: messages, reactions, poll votes, edits, and when you’re typing', 'So the team can talk', 'People on that team. A removed message is erased for everyone.'],

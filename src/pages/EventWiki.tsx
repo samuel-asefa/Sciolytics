@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
-  ChevronLeft, Highlighter, StickyNote, Trash2, X, PenTool, Layers, FileText, LogIn, Clock, Users, ShieldCheck, GraduationCap, Scale,
+  ChevronLeft, Highlighter, StickyNote, Trash2, X, PenTool, Layers, FileText, LogIn, Clock, Users, ShieldCheck, GraduationCap, Scale, Calculator,
 } from 'lucide-react';
 import { ruleEvent } from '../lib/ruleEvents';
+import { hasBuildTool } from '../lib/buildTools/events';
 import { BLURBS, loadGuide } from '../data/guides';
 import { GUIDE_COUNTS } from '../data/guides/counts';
 import { loadDiagrams, type DiagramSet } from '../components/guide/diagrams';
@@ -293,6 +294,7 @@ export default function EventWiki() {
   const division = meta ? divisionLabel(meta.divisions) : undefined;
   const cards = GUIDE_COUNTS[data.id]?.cards ?? 0;
   const rulesLink = ruleEvent(data.id) && <Link to={`/rules/${data.id}`} className="ui-btn ui-btn-outline ui-btn-sm"><Scale size={16} /> 2027 rules</Link>;
+  const buildLink = hasBuildTool(data.id) && <Link to={`/build/${data.id}`} className="ui-btn ui-btn-outline ui-btn-sm"><Calculator size={16} /> Score a run</Link>;
 
   return (
     <div className="wiki-page-wrapper" ref={wrapperRef} style={{ ['--ev' as string]: color }} onMouseDown={e => {
@@ -319,13 +321,13 @@ export default function EventWiki() {
             <>
               {hasQuestions(data.name) && <button className="ui-btn ui-btn-ink ui-btn-sm" onClick={() => navigate('/practice', { state: { selectedEvent: data.name } })}><PenTool size={16} /> Practice</button>}
               {meta && cards > 0 && <Link to={`/flashcards/${meta.slug}?set=terms`} className={`ui-btn ${hasQuestions(data.name) ? 'ui-btn-outline' : 'ui-btn-ink'} ui-btn-sm`}><Layers size={16} /> {cards} flashcards</Link>}
-              {rulesLink}
+              {rulesLink}{buildLink}
               <span className="wiki-hint"><Highlighter size={16} /> Select any text to highlight or annotate</span>
             </>
           ) : (
             <Link to="/login" state={{ from: `/wiki/${eventId}` }} className="ui-btn ui-btn-ink ui-btn-sm"><LogIn size={16} /> Sign in to practice &amp; take notes</Link>
           )}
-          {!currentUser && rulesLink}
+          {!currentUser && <>{rulesLink}{buildLink}</>}
         </div>
       </header>
 

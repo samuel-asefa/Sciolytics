@@ -6,7 +6,7 @@ import Scene from './Scene';
 import '../styles/footer.css';
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
-  { title: 'Practice', links: [['Question bank', '/practice'], ['Question Rush', '/rush'], ['Partner mode', '/partner'], ['Analytics', '/analytics'], ['Community tests', '/community']] },
+  { title: 'Practice', links: [['Question bank', '/practice'], ['Question Rush', '/rush'], ['Partner mode', '/partner'], ['Build tools', '/build'], ['Analytics', '/analytics'], ['Community tests', '/community']] },
   { title: 'Study', links: [['2027 rules', '/rules'], ['Event wiki', '/wiki'], ['Study planner', '/planner'], ['Flashcards', '/flashcards'], ['Cheat sheets', '/cheatsheets'], ['Bookmarks', '/bookmarks']] },
   { title: 'Teams', links: [['Team HQ', '/teams'], ['Create a test', '/create'], ['Open a shared test', '/load-test'], ['Team calendar', '/upcoming']] },
   { title: 'About', links: [['About Sciolytics', '/about'], ['Join the team', '/join'], ['Contact us', '/contact'], ['Help and FAQ', '/help']] },

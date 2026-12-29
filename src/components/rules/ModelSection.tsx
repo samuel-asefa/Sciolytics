@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Division } from '../../lib/events';
+import '../models/models.css'; // here too, so the placeholder has its height before the viewer arrives
 
 const ModelViewer = lazy(() => import('../models/ModelViewer'));
 

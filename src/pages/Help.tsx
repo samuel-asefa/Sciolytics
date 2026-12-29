@@ -19,6 +19,7 @@ const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
     { q: 'How does the study planner decide what to schedule?', a: 'It works back from your tournament date and gives more time to events you miss more often. Each event moves from reading to practice, flashcards, a rush and a timed test. The last two days are light. You can move, remove or add anything, and export the plan to your calendar.' },
     { q: 'How do flashcards work?', a: 'Every question is also a card. After you flip one, rate it Again, Hard, Good or Easy. Cards you struggle with come back sooner. After a test, choose Make flashcards to send the ones you missed to your mistakes deck.' },
     { q: 'How do I make a cheat sheet?', a: 'Open Cheat sheets, pick an event, and start from the wiki notes or a blank template. Simple markup works: # for headings, - for lists, **bold**, ==highlight==, H~2~O and x^2^. The fit meter shows whether it fits on one 8.5×11 page, front and back. Always check your event’s rules for what’s allowed.' },
+    { q: 'How do the build tools work?', a: 'Pick a build event, type in what happened on a run and you get the score part by part, worked out from the 2027 rules. Save runs to see your trend, where your points go and what you’d likely get on the day. Without an account your runs stay in that browser. Hovercraft, Scrambler and Electric Vehicle also have a track to plan on.' },
     { q: 'Can I take notes in the wiki?', a: 'Yes. Sign in, select text on an event page, then highlight it or attach a note. Your notes can become a cheat sheet in one click.' },
   ] },
   { title: 'Your account', items: [
@@ -30,7 +31,7 @@ const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
     { q: 'What can I do in team chat?', a: 'Make a channel for each event, reply in threads, react, pin messages, run a poll, and mention someone with @ or everyone with @team. The + button shares a test, guide, rule sheet or deck. Press ↑ to edit your last message and Alt with ↑ or ↓ to change channels.' },
     { q: 'Why can’t I message one person privately?', a: 'Teams mix students and adults, so everything is said where the whole team can read it. To report a message, open its menu and choose Report. It goes to the people who manage your team.' },
     { q: 'How do I download or delete my data?', a: 'Open your profile and scroll to Your data. You can download everything as a file, or delete your account and all that’s in it.' },
-    { q: 'How old do I have to be?', a: 'You need to be 13 to have an account. The event guides, rules and 3D models are open to everyone without one.' },
+    { q: 'How old do I have to be?', a: 'You need to be 13 to have an account. The event guides, rules, 3D models and build tools are open to everyone without one.' },
   ] },
 ];
 

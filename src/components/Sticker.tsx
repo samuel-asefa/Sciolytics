@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Bunsen from './Bunsen';
 
 export type StickerName =
-  | 'questions' | 'rush' | 'notes' | 'cards' | 'chart' | 'partner' | 'planner' | 'wiki' | 'tutor' | 'team' | 'medal' | 'builder' | 'bookmark' | 'calendar' | 'key' | 'rules' | 'chat';
+  | 'questions' | 'rush' | 'notes' | 'cards' | 'chart' | 'partner' | 'planner' | 'wiki' | 'tutor' | 'team' | 'medal' | 'builder' | 'bookmark' | 'calendar' | 'key' | 'rules' | 'chat' | 'build';
 
 const SET: Record<StickerName, { bg: string; line: string; art: ReactNode }> = {
   questions: {
@@ -37,6 +37,18 @@ const SET: Record<StickerName, { bg: string; line: string; art: ReactNode }> = {
         <path d="M15 5H40A11 11 0 0 1 51 16V25A11 11 0 0 1 40 36H23L12 46V35.500A11 11 0 0 1 4 25V16A11 11 0 0 1 15 5Z" fill="#fff" />
         <circle cx="17" cy="20.500" r="3.600" fill="#2bb39b" /><circle cx="27.500" cy="20.500" r="3.600" fill="#2bb39b" /><circle cx="38" cy="20.500" r="3.600" fill="#2bb39b" />
         <circle cx="53" cy="14" r="7" fill="#ff6b5e" />
+      </>
+    ),
+  },
+  build: {
+    bg: '#e0f1f8', line: '#bbdfed',
+    art: (
+      <>
+        <path d="M6 58H58" stroke="#8cc6dc" strokeWidth="4" strokeLinecap="round" /><path d="M8 51H56L51 40H13Z" fill="#2f8fb3" />
+        <path d="M17 40V31A6 6 0 0 1 23 25H36L42 40Z" fill="#7cc3dd" /><path d="M23 30H33L36.5 38H22V31A1 1 0 0 1 23 30Z" fill="#fff" />
+        <path d="M46 40V20" stroke="#2f8fb3" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="46" cy="16" r="13" fill="#fff" /><circle cx="46" cy="16" r="13" fill="none" stroke="#ffc53d" strokeWidth="4" />
+        <path d="M46 16V9M46 16L51 19" stroke="#2f8fb3" strokeWidth="3" strokeLinecap="round" />
       </>
     ),
   },
